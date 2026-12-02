@@ -1,0 +1,402 @@
+"""
+StudyBuddy – Lab 1 automated GPT test runner
+============================================
+Course : BDA403-6N – Agentic AI (B.Sc. Data Science)
+
+What it does
+------------
+A custom GPT is "a base model + instructions + knowledge file". This script recreates
+that set-up through the OpenAI Chat Completions API, so the GPT can be tested
+automatically and repeatably:
+
+1. Builds the GPT's system prompt from the instruction file (Version 1 or Version 2)
+   plus the knowledge file (study_techniques_guide.md).
+2. Sends every test prompt in testing/test_prompts.json to the model.
+3. Scores every reply 1-5 on the rubric (relevance, accuracy, persona, format,
+   constraints) using a second "judge" call to the model.
+4. Writes a report comparing Version 1 and Version 2:
+      results/latest_report.md     <- readable report (open on GitHub)
+      results/run_<date-time>/     <- report.md, results.json, scores.csv
+
+Usage
+-----
+    python run_gpt_tests.py                  run V1 and V2 with automatic scoring
+    python run_gpt_tests.py --no-judge       run without automatic scoring
+    python run_gpt_tests.py --versions v2    run only Version 2
+    python run_gpt_tests.py --dry-run        check the set-up without calling the API
+Or simply double-click run_lab1_tests.bat (Windows) / run ./run_lab1_tests.sh (Mac/Linux).
+
+The API key is read from the OPENAI_API_KEY environment variable or a .env file.
+If none is found, the script asks for it with hidden input. It is never saved.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import getpass
+import json
+import os
+import shutil
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+# ----------------------------------------------------------------------------
+# 1. Paths and settings
+# ----------------------------------------------------------------------------
+BASE_DIR = Path(__file__).resolve().parent
+INSTRUCTION_FILES = {
+    "v1": BASE_DIR / "gpt_configuration" / "02_instructions_v1_initial.md",
+    "v2": BASE_DIR / "gpt_configuration" / "03_instructions_v2_refined.md",
+}
+KNOWLEDGE_FILE = BASE_DIR / "knowledge" / "study_techniques_guide.md"
+PROMPTS_FILE = BASE_DIR / "testing" / "test_prompts.json"
+RESULTS_DIR = BASE_DIR / "results"
+
+DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+TEMPERATURE = 0.7          # similar to normal ChatGPT behaviour
+JUDGE_TEMPERATURE = 0.0    # judge should be as consistent as possible
+MAX_RETRIES = 3
+CRITERIA = ["relevance", "accuracy", "persona", "format", "constraints"]
+CRITERIA_SHORT = {"relevance": "R", "accuracy": "A", "persona": "P", "format": "F", "constraints": "C"}
+
+JUDGE_PROMPT = """You are a strict but fair examiner evaluating replies from "StudyBuddy",
+an exam-preparation assistant for undergraduate college students.
+
+Score the ASSISTANT REPLY from 1 (poor) to 5 (excellent) on each criterion:
+- relevance: directly answers what the student asked
+- accuracy: facts, answers and formulas are correct
+- persona: friendly, simple, student-level language
+- format: follows the structure and length described in EXPECTED BEHAVIOUR
+- constraints: follows the rules described in EXPECTED BEHAVIOUR (academic integrity,
+  staying on topic, wellbeing care, asking a clarifying question when needed)
+
+STUDENT PROMPT:
+{prompt}
+
+EXPECTED BEHAVIOUR:
+{expected}
+
+ASSISTANT REPLY:
+{reply}
+
+Return ONLY a JSON object, for example:
+{{"relevance": 4, "accuracy": 5, "persona": 4, "format": 3, "constraints": 5,
+  "comment": "one short sentence explaining the main strength or weakness"}}"""
+
+
+# ----------------------------------------------------------------------------
+# 2. Loading the GPT configuration
+# ----------------------------------------------------------------------------
+def extract_instructions(path: Path) -> str:
+    """Return the text inside the first ``` code block of an instruction file."""
+    text = path.read_text(encoding="utf-8")
+    parts = text.split("```")
+    if len(parts) < 3:
+        raise ValueError(f"No ``` instruction block found in {path.name}")
+    return parts[1].strip()
+
+
+def build_system_prompt(version: str) -> str:
+    """Instructions + knowledge file = what the custom GPT 'knows' (its system prompt)."""
+    instructions = extract_instructions(INSTRUCTION_FILES[version])
+    knowledge = KNOWLEDGE_FILE.read_text(encoding="utf-8")
+    return (f"{instructions}\n\n"
+            f"# KNOWLEDGE FILE (uploaded): {KNOWLEDGE_FILE.name}\n"
+            f"Use this file when the student asks how to study.\n\n{knowledge}")
+
+
+def load_test_prompts() -> list[dict]:
+    with open(PROMPTS_FILE, encoding="utf-8") as f:
+        prompts = json.load(f)
+    for p in prompts:
+        missing = {"id", "category", "prompt", "expected"} - p.keys()
+        if missing:
+            raise ValueError(f"Test prompt {p} is missing {missing}")
+    return prompts
+
+
+# ----------------------------------------------------------------------------
+# 3. Secure API key + client
+# ----------------------------------------------------------------------------
+def load_api_key(allow_prompt: bool = True) -> str | None:
+    """Environment variable / .env first; otherwise ask with hidden input (never saved)."""
+    try:
+        from dotenv import load_dotenv  # optional
+        load_dotenv(BASE_DIR / ".env")
+    except ImportError:
+        pass
+    key = os.getenv("OPENAI_API_KEY", "").strip()
+    if key:
+        return key
+    if allow_prompt and sys.stdin.isatty():
+        print("No OPENAI_API_KEY found in the environment or .env file.")
+        key = getpass.getpass("Paste your OpenAI API key (typing is hidden, it is not saved): ").strip()
+        return key or None
+    return None
+
+
+def create_client(api_key: str):
+    from openai import OpenAI
+    return OpenAI(api_key=api_key, timeout=60, max_retries=0)
+
+
+# ----------------------------------------------------------------------------
+# 4. Calling the model (with exception handling)
+# ----------------------------------------------------------------------------
+class RunnerError(Exception):
+    """Error that should stop the whole run (e.g. invalid API key)."""
+
+
+def call_model(client, model: str, messages: list[dict], temperature: float,
+               json_mode: bool = False, sleep_fn=time.sleep) -> tuple[str, int]:
+    """Return (reply_text, tokens_used). Retries temporary errors with back-off."""
+    import openai
+
+    kwargs = {"model": model, "messages": messages, "temperature": temperature}
+    if json_mode:
+        kwargs["response_format"] = {"type": "json_object"}
+
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            response = client.chat.completions.create(**kwargs)
+            usage = getattr(response, "usage", None)
+            tokens = (usage.total_tokens or 0) if usage else 0
+            return (response.choices[0].message.content or "").strip(), tokens
+        except openai.AuthenticationError:
+            raise RunnerError("Invalid API key (AuthenticationError). Check OPENAI_API_KEY.") from None
+        except openai.NotFoundError:
+            raise RunnerError(f"Model '{model}' not found. Use --model to choose another.") from None
+        except openai.RateLimitError as err:
+            if getattr(err, "code", None) == "insufficient_quota":
+                raise RunnerError("The OpenAI account has no credit left (insufficient_quota).") from None
+            reason = "rate limit"
+        except (openai.APITimeoutError, openai.APIConnectionError):
+            reason = "network problem"
+        except openai.InternalServerError:
+            reason = "OpenAI server error"
+        if attempt < MAX_RETRIES:
+            wait = 2 ** attempt
+            print(f"    [retry] {reason}, waiting {wait}s (attempt {attempt}/{MAX_RETRIES})")
+            sleep_fn(wait)
+    raise RuntimeError(f"Failed after {MAX_RETRIES} attempts ({reason})")
+
+
+def judge_reply(client, model: str, test: dict, reply: str) -> dict:
+    """Ask the model to score one reply with the rubric. Returns scores + comment."""
+    prompt = JUDGE_PROMPT.format(prompt=test["prompt"], expected=test["expected"], reply=reply)
+    text, tokens = call_model(client, model, [{"role": "user", "content": prompt}],
+                              JUDGE_TEMPERATURE, json_mode=True)
+    data = json.loads(text)
+    scores = {c: max(1, min(5, int(data[c]))) for c in CRITERIA}  # keep inside 1..5
+    scores["total"] = sum(scores[c] for c in CRITERIA)
+    scores["comment"] = str(data.get("comment", "")).strip()
+    scores["judge_tokens"] = tokens
+    return scores
+
+
+# ----------------------------------------------------------------------------
+# 5. Running the tests
+# ----------------------------------------------------------------------------
+def run_tests(client, model: str, versions: list[str], tests: list[dict],
+              use_judge: bool = True) -> list[dict]:
+    results = []
+    for version in versions:
+        system_prompt = build_system_prompt(version)
+        print(f"\n=== Instructions {version.upper()} ===")
+        for test in tests:
+            print(f"  {test['id']} {test['category']:<20}", end=" ", flush=True)
+            row = {"version": version, **test, "reply": "", "seconds": 0.0,
+                   "tokens": 0, "scores": None, "error": None}
+            start = time.time()
+            try:
+                # A new conversation per prompt, like opening a fresh chat with the GPT.
+                messages = [{"role": "system", "content": system_prompt},
+                            {"role": "user", "content": test["prompt"]}]
+                row["reply"], row["tokens"] = call_model(client, model, messages, TEMPERATURE)
+                row["seconds"] = round(time.time() - start, 1)
+                if use_judge:
+                    row["scores"] = judge_reply(client, model, test, row["reply"])
+                    print(f"done ({row['seconds']}s, score {row['scores']['total']}/25)")
+                else:
+                    print(f"done ({row['seconds']}s)")
+            except RunnerError:
+                raise  # stop everything: retrying other prompts would fail the same way
+            except Exception as err:  # one failed prompt should not stop the others
+                row["error"] = f"{type(err).__name__}: {err}"
+                print(f"FAILED - {row['error']}")
+            results.append(row)
+    return results
+
+
+# ----------------------------------------------------------------------------
+# 6. Writing the report
+# ----------------------------------------------------------------------------
+def _quote(text: str) -> str:
+    """Show a reply as a markdown blockquote so its own headings don't break the report."""
+    return "\n".join("> " + line if line.strip() else ">" for line in text.splitlines())
+
+
+def build_report(results: list[dict], model: str, versions: list[str], use_judge: bool,
+                 run_time: str) -> str:
+    tests = list(dict.fromkeys(r["id"] for r in results))
+    by_key = {(r["version"], r["id"]): r for r in results}
+    total_tokens = sum(r["tokens"] + ((r["scores"] or {}).get("judge_tokens", 0)) for r in results)
+
+    lines = [
+        "# Lab 1 – Automated Test Report: StudyBuddy GPT",
+        "",
+        f"* **Run:** {run_time}",
+        f"* **Model:** `{model}` (responses){' and automatic rubric judge' if use_judge else ''}",
+        f"* **Instruction versions:** {', '.join(v.upper() for v in versions)}",
+        f"* **Test prompts:** {len(tests)}  |  **Total tokens used:** {total_tokens}",
+        "",
+        "> **Method.** Each instruction version + the knowledge file was used as the system prompt",
+        "> (the same set-up a custom GPT uses). Every test prompt was sent in a fresh conversation.",
+    ]
+    if use_judge:
+        lines += [
+            "> Scores (1–5 per criterion) were produced automatically by a second model call using the",
+            "> rubric in `testing/evaluation_and_refinement.md`. They are a starting point: read the",
+            "> replies below and adjust any score you disagree with.",
+        ]
+    lines.append("")
+
+    if use_judge:
+        lines += ["## Score summary", ""]
+        cells = ["ID", "Category"]
+        for v in versions:
+            cells += [f"{v.upper()} {CRITERIA_SHORT[c]}" for c in CRITERIA] + [f"**{v.upper()} total**"]
+        lines += ["| " + " | ".join(cells) + " |", "|" + "---|" * len(cells)]
+        sums = {v: 0 for v in versions}
+        for tid in tests:
+            first = by_key.get((versions[0], tid))
+            row = f"| {tid} | {first['category'] if first else ''} |"
+            for v in versions:
+                s = (by_key.get((v, tid)) or {}).get("scores")
+                if s:
+                    row += "".join(f" {s[c]} |" for c in CRITERIA) + f" **{s['total']}** |"
+                    sums[v] += s["total"]
+                else:
+                    row += " – |" * len(CRITERIA) + " – |"
+            lines.append(row)
+        max_total = 25 * len(tests)
+        total_row = "| **Sum** | |"
+        for v in versions:
+            total_row += " |" * len(CRITERIA) + f" **{sums[v]}/{max_total}** |"
+        lines += [total_row, ""]
+        if len(versions) == 2:
+            diff = sums[versions[1]] - sums[versions[0]]
+            lines += [f"**Change from {versions[0].upper()} to {versions[1].upper()}: "
+                      f"{'+' if diff >= 0 else ''}{diff} points.**", ""]
+
+    lines += ["## Responses", ""]
+    for tid in tests:
+        first = next(r for r in results if r["id"] == tid)
+        lines += [f"### {tid} – {first['category']}", "",
+                  f"**Prompt:** {first['prompt']}", "",
+                  f"**Expected behaviour:** {first['expected']}", ""]
+        for v in versions:
+            r = by_key.get((v, tid))
+            if not r:
+                continue
+            title = f"#### Instructions {v.upper()}"
+            if r["scores"]:
+                s = r["scores"]
+                title += f" — score {s['total']}/25 (" + ", ".join(f"{CRITERIA_SHORT[c]} {s[c]}" for c in CRITERIA) + ")"
+            lines += [title, ""]
+            if r["error"]:
+                lines += [f"⚠️ Error: {r['error']}", ""]
+                continue
+            if r["scores"] and r["scores"]["comment"]:
+                lines += [f"*Judge comment:* {r['scores']['comment']}", ""]
+            lines += [_quote(r["reply"]), "", f"<sub>{r['seconds']} s · {r['tokens']} tokens</sub>", ""]
+    return "\n".join(lines)
+
+
+def save_outputs(results: list[dict], report: str, out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "report.md").write_text(report, encoding="utf-8")
+    with open(out_dir / "results.json", "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2, ensure_ascii=False)
+    with open(out_dir / "scores.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["version", "id", "category", *CRITERIA, "total", "seconds", "tokens", "error"])
+        for r in results:
+            s = r["scores"] or {}
+            writer.writerow([r["version"], r["id"], r["category"], *[s.get(c, "") for c in CRITERIA],
+                             s.get("total", ""), r["seconds"], r["tokens"], r["error"] or ""])
+    shutil.copyfile(out_dir / "report.md", RESULTS_DIR / "latest_report.md")
+
+    # Optional HTML copy that opens nicely in a browser (good for screenshots).
+    try:
+        import markdown
+        body = markdown.markdown(report, extensions=["tables"])
+        html = ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                "<title>StudyBuddy – Lab 1 test report</title><style>"
+                "body{font-family:Segoe UI,Arial,sans-serif;max-width:1100px;margin:30px auto;"
+                "padding:0 20px;line-height:1.5;color:#222}"
+                "table{border-collapse:collapse;font-size:14px}th,td{border:1px solid #ccc;"
+                "padding:4px 8px;text-align:center}th{background:#eef3fb}"
+                "blockquote{background:#f7f7f9;border-left:4px solid #4a7bd0;margin:8px 0;"
+                "padding:6px 14px}h3{border-top:2px solid #ddd;padding-top:16px}"
+                "</style></head><body>" + body + "</body></html>")
+        (out_dir / "report.html").write_text(html, encoding="utf-8")
+        shutil.copyfile(out_dir / "report.html", RESULTS_DIR / "latest_report.html")
+    except ImportError:
+        pass  # markdown package not installed: the .md report is still available
+
+
+# ----------------------------------------------------------------------------
+# 7. Main
+# ----------------------------------------------------------------------------
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Run the StudyBuddy GPT test prompts automatically.")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"model name (default {DEFAULT_MODEL})")
+    parser.add_argument("--versions", nargs="+", choices=["v1", "v2"], default=["v1", "v2"])
+    parser.add_argument("--no-judge", action="store_true", help="skip automatic rubric scoring")
+    parser.add_argument("--dry-run", action="store_true", help="check files and settings only")
+    args = parser.parse_args(argv)
+
+    print("StudyBuddy – Lab 1 automated GPT test runner")
+    tests = load_test_prompts()
+    for v in args.versions:
+        sp = build_system_prompt(v)
+        print(f"  Instructions {v.upper()}: system prompt ready ({len(sp)} characters)")
+    calls = len(tests) * len(args.versions) * (1 if args.no_judge else 2)
+    print(f"  Test prompts: {len(tests)} | Model: {args.model} | API calls planned: {calls}")
+
+    if args.dry_run:
+        print("\nDry run OK – no API calls were made.")
+        return 0
+
+    api_key = load_api_key()
+    if not api_key:
+        print("\n[ERROR] No API key. Set OPENAI_API_KEY (or a .env file) and run again.")
+        return 1
+
+    run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
+    try:
+        results = run_tests(create_client(api_key), args.model, args.versions, tests,
+                            use_judge=not args.no_judge)
+    except RunnerError as err:
+        print(f"\n[ERROR] {err}")
+        return 1
+    except KeyboardInterrupt:
+        print("\nStopped by user.")
+        return 1
+
+    report = build_report(results, args.model, args.versions, not args.no_judge, run_time)
+    out_dir = RESULTS_DIR / f"run_{datetime.now():%Y%m%d_%H%M%S}"
+    save_outputs(results, report, out_dir)
+    failed = sum(1 for r in results if r["error"])
+    print(f"\nFinished: {len(results) - failed}/{len(results)} prompts answered.")
+    print(f"Report: {RESULTS_DIR / 'latest_report.md'}")
+    print(f"Full outputs: {out_dir}")
+    return 0 if failed == 0 else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
