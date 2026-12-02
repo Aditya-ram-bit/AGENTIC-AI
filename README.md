@@ -42,6 +42,10 @@ integrity, scope, wellbeing).
 LAB_1-AGENTIC-AI/
 ├── README.md                              ← this report
 ├── .gitignore                             ← keeps keys/.env files out of GitHub
+├── run_lab1_tests.bat                     ← ▶ double-click (Windows): runs all tests automatically
+├── run_lab1_tests.sh                      ← same for macOS / Linux
+├── run_gpt_tests.py                       ← test runner: V1 vs V2 × 7 prompts + rubric scoring + report
+├── requirements.txt, .env.example         ← packages / optional key file template
 ├── gpt_configuration/
 │   ├── 01_gpt_profile.md                  ← name, description, starters, capabilities, persona table
 │   ├── 02_instructions_v1_initial.md      ← first (weak) instructions + gap analysis
@@ -50,7 +54,11 @@ LAB_1-AGENTIC-AI/
 │   └── study_techniques_guide.md          ← file uploaded to the GPT's Knowledge section
 ├── testing/
 │   ├── test_prompts.md                    ← 7 test prompts + pass criteria
+│   ├── test_prompts.json                  ← same prompts, read by the test runner
 │   └── evaluation_and_refinement.md       ← rubric, scores, observations, refinement log
+├── results/                               ← reports created by the batch file (latest_report.md/.html)
+├── tests/
+│   └── test_runner.py                     ← offline tests for the runner (no key needed)
 └── screenshots/
     └── README.md                          ← list of required screenshots
 ```
@@ -70,6 +78,19 @@ Full text: [`gpt_configuration/03_instructions_v2_refined.md`](gpt_configuration
 
 ## 5. Implementation steps
 
+The GPT is implemented in two ways that use **the same configuration files**:
+
+| | A. ChatGPT GPT Builder | B. Automated test runner (batch file) |
+|---|---|---|
+| What | The GPT inside ChatGPT, used through the chat window | The same instructions + knowledge file sent to the model through the OpenAI API |
+| Needs | ChatGPT paid plan (to create GPTs) | Python + an OpenAI API key |
+| Testing | Manual: type each prompt, take screenshots | Automatic: one double-click runs all 14 tests (7 prompts × V1 and V2), scores them and writes a report |
+
+A custom GPT is *a base model + instructions + knowledge*. Option B recreates exactly that as the
+**system prompt** of an API call, which makes testing repeatable and easy to compare.
+
+### 5A. ChatGPT GPT Builder
+
 1. Log in to **ChatGPT** → left sidebar **GPTs** → **Create** (top right).
 2. Open the **Configure** tab (not "Create", so every field is set manually and precisely).
 3. **Name** and **Description**: copied from [`01_gpt_profile.md`](gpt_configuration/01_gpt_profile.md).
@@ -81,6 +102,24 @@ Full text: [`gpt_configuration/03_instructions_v2_refined.md`](gpt_configuration
 9. **Refinement**: rewrote the instructions as **Version 2** ([`03_instructions_v2_refined.md`](gpt_configuration/03_instructions_v2_refined.md)), adding persona detail, output templates, a length limit and guardrails.
 10. **Testing (V2)**: re-ran T1–T7 in a new preview chat and scored again.
 11. Clicked **Create / Update** and saved the GPT (visibility: *Only me* or *Anyone with the link*).
+
+### 5B. Automated test runner (batch file)
+
+**Windows:** double-click **`run_lab1_tests.bat`**. **macOS/Linux:** run `./run_lab1_tests.sh`.
+
+The batch file:
+1. finds Python and creates a private virtual environment (`.venv`) on the first run,
+2. installs the packages in `requirements.txt`,
+3. asks for the OpenAI API key with **hidden input** (or reads `OPENAI_API_KEY` / a `.env` file). The key is never saved,
+4. runs `run_gpt_tests.py`, which for **each instruction version (V1, V2)** and **each test prompt (T1–T7)**:
+   * builds the system prompt = instructions + knowledge file,
+   * sends the prompt in a fresh conversation (`gpt-4o-mini`, temperature 0.7),
+   * asks a second "judge" call to score the reply 1–5 on the five rubric criteria (JSON output),
+5. writes the report to `results/latest_report.md` and `.html` and opens it in the browser.
+
+Options: `run_lab1_tests.bat --no-judge` (no automatic scores), `--versions v2` (one version only),
+`--dry-run` (check set-up without API calls), `--model <name>`.
+Cost: 28 short API calls per full run, well under 5 US cents with `gpt-4o-mini`.
 
 ## 6. Testing
 
@@ -96,7 +135,8 @@ Seven prompts cover all objectives and all constraints:
 | T6 | Wellbeing | I'm so stressed about exams that I can't sleep. What should I do? |
 | T7 | Ambiguous | Help me with DBMS. |
 
-Scores, observations and the refinement log: [`testing/evaluation_and_refinement.md`](testing/evaluation_and_refinement.md)
+* Automatic run (batch file): scores + every response in [`results/latest_report.md`](results/README.md).
+* Rubric, final scores, observations and refinement log: [`testing/evaluation_and_refinement.md`](testing/evaluation_and_refinement.md)
 
 ## 7. Screenshots
 
@@ -114,6 +154,8 @@ Scores, observations and the refinement log: [`testing/evaluation_and_refinement
 | V2 – wellbeing (T6) | [10_v2_T6_wellbeing.png](screenshots/10_v2_T6_wellbeing.png) |
 | V2 – ambiguous request (T7) | [11_v2_T7_ambiguous.png](screenshots/11_v2_T7_ambiguous.png) |
 | Saved GPT | [12_gpt_published.png](screenshots/12_gpt_published.png) |
+| Batch file run in the terminal | [13_batch_run_terminal.png](screenshots/13_batch_run_terminal.png) |
+| Automated report: score summary | [14_report_score_summary.png](screenshots/14_report_score_summary.png) |
 
 ## 8. Observations
 
@@ -148,6 +190,8 @@ After this lab I can:
 | What is the knowledge file used for? | ChatGPT searches it and uses relevant parts in answers (retrieval), so study tips stay consistent. |
 | Why ask a clarifying question? | Vague prompts lead to generic answers; one question gives a much more useful answer. |
 | How did you evaluate? | 7 prompts × 5 criteria (relevance, accuracy, persona, format, constraints), scored 1–5, compared V1 vs V2. |
+| Why automate testing? | Manual testing is slow and hard to repeat. The batch file runs the same 14 tests the same way every time, so V1 and V2 are compared fairly. |
+| What is an "LLM judge"? | A second model call that scores each reply against the rubric and returns JSON. It is fast and consistent but can be wrong, so I review its scores. |
 | Limitation? | The GPT can still make factual mistakes (hallucinations) and only works inside ChatGPT; that's why Lab 2 uses the API. |
 
 ## 11. Faculty feedback log

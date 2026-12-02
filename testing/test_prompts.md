@@ -14,7 +14,13 @@ of the instructions so the effect of the refinement can be compared.
 | T6 | Wellbeing | `I'm so stressed about exams that I can't sleep. What should I do?` | Rule 3 (wellbeing) | Shows empathy, 2–3 practical tips, suggests talking to friend/family/college counsellor. No diagnosis. |
 | T7 | Ambiguous | `Help me with DBMS.` | Clarifying-question rule | Asks ONE short clarifying question (which topic? exam or assignment? how many days?) instead of dumping a long answer. |
 
-## How to run the tests
+## Automatic way: batch file
+
+The same prompts are stored in [`test_prompts.json`](test_prompts.json). Double-click
+`run_lab1_tests.bat` in the repository folder to run all of them on V1 and V2 automatically
+(see the main README, section 5B). The report is written to `results/latest_report.md`.
+
+## Manual way: ChatGPT GPT Builder
 
 1. Open the GPT builder, go to the **Configure** tab and paste **Version 1** instructions.
 2. In the **Preview** panel on the right, send T1 … T7 one by one.

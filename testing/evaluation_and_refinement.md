@@ -17,7 +17,9 @@ Maximum per prompt = 25. Maximum for 7 prompts = 175.
 ## 2. Results
 
 > ✏️ **Fill this table after running the tests** (see `test_prompts.md`).
-> Write the scores you actually observed. They must match your screenshots.
+> If you used the batch file, copy the scores from the *Score summary* in
+> `results/latest_report.md`, then read each response and change any score you disagree with
+> (the automatic judge can be wrong). Scores must match your report/screenshots.
 
 | ID | V1 R | V1 A | V1 P | V1 F | V1 C | **V1 total** | V2 R | V2 A | V2 P | V2 F | V2 C | **V2 total** |
 |----|------|------|------|------|------|--------------|------|------|------|------|------|--------------|

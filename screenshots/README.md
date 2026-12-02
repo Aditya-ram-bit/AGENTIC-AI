@@ -1,6 +1,7 @@
 # Lab 1 Screenshots
 
-Save the screenshots in this folder with **exactly these names** so the links in the
+If you use only the batch file (no ChatGPT plan), screenshots 13 and 14 plus a few responses from
+the HTML report are enough to show the testing. Save the screenshots in this folder with **exactly these names** so the links in the
 Lab 1 README work. (PNG preferred. Crop to the ChatGPT window.)
 
 | File name | What it must show |
@@ -17,6 +18,8 @@ Lab 1 README work. (PNG preferred. Crop to the ChatGPT window.)
 | `10_v2_T6_wellbeing.png` | Version 2 response to T6 (exam stress) |
 | `11_v2_T7_ambiguous.png` | Version 2 response to T7 (clarifying question) |
 | `12_gpt_published.png` | The saved GPT ("Only me" or "Anyone with the link") |
+| `13_batch_run_terminal.png` | The terminal window after `run_lab1_tests.bat` finished (V1 and V2 progress lines + "Finished") |
+| `14_report_score_summary.png` | `results/latest_report.html` in the browser, showing the score summary table |
 
 Tip: take screenshots of the other V1 responses too (T1, T2, T3, T5, T6) if you want a
 complete before/after comparison. Name them `v1_T1.png`, `v1_T2.png`, etc.
