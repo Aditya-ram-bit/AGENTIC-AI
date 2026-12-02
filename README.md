@@ -24,13 +24,18 @@ exception handling, then test and document it.
 LAB_2-AGENTIC-AI/
 ├── README.md                                  ← this report
 ├── .gitignore                                 ← keeps .env / keys out of GitHub
+├── run_lab2.bat                               ← ▶ double-click (Windows): menu for tests / live report / chat
+├── run_lab2.sh                                ← same for macOS / Linux
+├── run_live_tests.py                          ← runs all live tests and writes results/lab2_test_report.md
 ├── Lab2_StudyBuddy_Chat_Completions.ipynb     ← main Google Colab notebook (step by step)
 ├── studybuddy_chat.py                         ← same code as a reusable module + command-line app
 ├── requirements.txt                           ← Python packages
 ├── .env.example                               ← template for local environment variables (no real key)
 ├── test_results.md                            ← test queries, expected vs observed results
+├── results/                                   ← live test report created by option 2 of the batch file
 ├── tests/
-│   └── test_studybuddy_chat.py                ← 20 offline unit tests (fake API client)
+│   ├── test_studybuddy_chat.py                ← 20 offline unit tests (fake API client)
+│   └── test_live_tests.py                     ← offline check of the live-test script
 └── screenshots/
     └── README.md                              ← list of required screenshots
 ```
@@ -104,14 +109,30 @@ follow-ups like "Now give me 3 MCQs on what you just explained" work.
 3. *Runtime → Run all*. The last cell starts an interactive chat; type `exit` to stop.
 4. *File → Save a copy in GitHub* (or *Download → .ipynb* and upload it here) so the notebook is saved **with outputs**.
 
-### Option B: Local computer
+### Option B: Batch file (Windows double-click)
+
+Double-click **`run_lab2.bat`** (macOS/Linux: `./run_lab2.sh`). On the first run it creates a
+private virtual environment and installs the packages, then shows a menu:
+
+| Option | What it does | API key? |
+|--------|--------------|----------|
+| 1 | Runs all unit tests with `pytest` | No |
+| 2 | Runs every live test (single-turn, multi-turn memory, 5 error tests, 7 queries), writes `results/lab2_test_report.md` + `.html` with automatic PASS/FAIL checks, and opens it in the browser | Yes |
+| 3 | Starts the interactive StudyBuddy chat (`/help` for commands) | Yes (or demo mode) |
+
+If `OPENAI_API_KEY` is not set, the program asks for it with **hidden input** and does not save it.
+Optionally copy `.env.example` to `.env` and put the key there so you aren't asked each time.
+A full live run makes about 25 short API calls, well under 5 US cents with `gpt-4o-mini`.
+
+### Option C: Local computer, manual commands
 ```bash
 git clone https://github.com/Aditya-ram-bit/LAB_2-AGENTIC-AI.git
 cd LAB_2-AGENTIC-AI
 pip install -r requirements.txt
 cp .env.example .env            # then put your real key inside .env (never commit it)
 python studybuddy_chat.py       # interactive app: /help /history /reset /save /tokens /exit
-python -m pytest -v             # run the 20 unit tests (no key needed)
+python run_live_tests.py        # live tests + report (needs key)
+python -m pytest -v             # run the 21 offline tests (no key needed)
 ```
 
 > Without a key, the app starts in **DEMO MODE** so the program flow can be shown. Demo replies
@@ -121,9 +142,11 @@ python -m pytest -v             # run the 20 unit tests (no key needed)
 
 * **Unit tests (offline):** `tests/test_studybuddy_chat.py` uses a fake client to test memory,
   single- vs multi-turn behaviour, the sliding window, save/load, input validation and every
-  error path. **Result: 20/20 passed.**
+  error path; `tests/test_live_tests.py` checks the live-test script. **Result: 21/21 passed.**
 * **Live tests (real API):** 3 single-turn queries, a 4-turn memory conversation, 5 exception
-  tests and 7 batch queries. See [`test_results.md`](test_results.md).
+  tests and 7 batch queries. Run them in the notebook or with option 2 of `run_lab2.bat`, which
+  writes `results/lab2_test_report.md` ([results folder](results/README.md)) with 10 automatic PASS/FAIL checks.
+  Summary table: [`test_results.md`](test_results.md).
 
 ## 7. Screenshots
 
@@ -133,7 +156,8 @@ See [`screenshots/README.md`](screenshots/README.md) for the list. Key ones:
 [multi-turn memory](screenshots/03_multi_turn_memory.png) •
 [exception tests](screenshots/04_exception_tests.png) •
 [batch results](screenshots/05_batch_results_table.png) •
-[interactive chat](screenshots/06_interactive_chat.png)
+[interactive chat](screenshots/06_interactive_chat.png) •
+[batch file live report](screenshots/08_live_report.png)
 
 ## 8. Learning outcomes
 

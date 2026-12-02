@@ -12,12 +12,15 @@ Command: `python -m pytest -v` (in the repository folder)
 | Input validation (empty, spaces, None, too long) | 4 | ✅ Passed |
 | Exceptions: auth, model not found, rate limit retry, no quota, connection retry, timeout | 6 | ✅ Passed |
 | Token tracking, demo mode | 2 | ✅ Passed |
-| **Total** | **20** | **20 passed** |
+| Live-test script (full flow with fake client) | 1 | ✅ Passed |
+| **Total** | **21** | **21 passed** |
 
 ## B. Live tests with the real OpenAI API
 
-> ✏️ Fill the **Observed** and **Pass?** columns after running the notebook in Colab with your
-> API key. Write only what you actually saw; it must match your saved notebook outputs/screenshots.
+> ✏️ Fill the **Observed** and **Pass?** columns after running the live tests with your API key,
+> either in the Colab notebook or with option 2 of `run_lab2.bat`. The batch file writes every
+> reply and the automatic PASS/FAIL checks to `results/lab2_test_report.md`, so you can copy from there.
+> Write only what you actually saw; it must match your saved outputs/screenshots.
 
 ### B1. Single-turn
 
