@@ -1,0 +1,166 @@
+# Lab 2: OpenAI API Integration with Python for Chat Completions
+
+**Course:** BDA403-6N – Agentic AI | **Programme:** B.Sc. Data Science
+**Unit:** Introduction to AI Agents and Large Language Models
+**Institution:** School of Sciences, CHRIST (Deemed to be University), Delhi NCR Campus
+**Assistant:** 🎓 **StudyBuddy – Exam Prep Assistant** (the Lab 1 persona, now built in Python)
+
+> **Previous lab:** StudyBuddy was first designed as a Custom GPT in
+> [LAB_1-AGENTIC-AI](https://github.com/Aditya-ram-bit/LAB_1-AGENTIC-AI).
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aditya-ram-bit/LAB_2-AGENTIC-AI/blob/main/Lab2_StudyBuddy_Chat_Completions.ipynb)
+
+---
+
+## 1. Objective
+
+Implement an AI assistant in Python using the OpenAI **Chat Completions API**, with secure
+API-key handling, single-turn and multi-turn conversations, conversational memory and
+exception handling, then test and document it.
+
+## 2. Folder structure
+
+```
+LAB_2-AGENTIC-AI/
+├── README.md                                  ← this report
+├── .gitignore                                 ← keeps .env / keys out of GitHub
+├── Lab2_StudyBuddy_Chat_Completions.ipynb     ← main Google Colab notebook (step by step)
+├── studybuddy_chat.py                         ← same code as a reusable module + command-line app
+├── requirements.txt                           ← Python packages
+├── .env.example                               ← template for local environment variables (no real key)
+├── test_results.md                            ← test queries, expected vs observed results
+├── tests/
+│   └── test_studybuddy_chat.py                ← 20 offline unit tests (fake API client)
+└── screenshots/
+    └── README.md                              ← list of required screenshots
+```
+
+## 3. Architecture
+
+```
+            ┌──────────────────────────── StudyBuddyChat ─────────────────────────────┐
+ user  ──►  │ validate input ─► ConversationMemory (system prompt + last N turns)     │
+ question   │                         │                                                │
+            │                         ▼                                                │
+            │   _call_api():  client.chat.completions.create(model, messages, ...)    │──► OpenAI API
+            │        │  success ─► save reply in memory ─► return reply               │◄── response
+            │        │  temporary error ─► retry after 1 s, 2 s, 4 s                   │
+            │        └─ permanent error ─► remove question from memory, friendly msg  │
+            └──────────────────────────────────────────────────────────────────────────┘
+```
+
+**Message roles used by the Chat Completions API**
+
+| Role | Purpose in StudyBuddy |
+|------|-----------------------|
+| `system` | Persona and rules (friendly tutor, formats, academic integrity, scope) |
+| `user` | The student's question |
+| `assistant` | Earlier replies, re-sent so the model "remembers" the conversation |
+
+## 4. Implementation details
+
+### 4.1 Secure API-key configuration
+* **Google Colab Secrets:** 🔑 icon → *Add new secret* → name `OPENAI_API_KEY` → turn on *Notebook access*.
+  The code reads it with `google.colab.userdata.get("OPENAI_API_KEY")`.
+* **Local computer:** environment variable `OPENAI_API_KEY`, or a `.env` file (copy `.env.example` → `.env`).
+* The key is **never hard-coded**, is printed only in masked form (`sk-pr...9f3a`), and `.env` is listed in `.gitignore`.
+
+### 4.2 Single-turn conversation: `ask_once()`
+Sends only `[system, user]`. Every question is independent. The notebook shows that after
+"My name is Aditya", a new single-turn call cannot answer "What is my name?".
+
+### 4.3 Multi-turn conversation: `chat()`
+Adds each question and answer to memory and sends the recent history every time, so
+follow-ups like "Now give me 3 MCQs on what you just explained" work.
+
+### 4.4 Conversational memory: `ConversationMemory`
+* The API is **stateless**, so memory = storing messages + re-sending them.
+* **Sliding window:** only the last `MAX_HISTORY_TURNS = 10` exchanges are sent. This saves
+  tokens (cost) and stays within the context limit. The system prompt is always kept.
+* `save()` / `load()` store a conversation as JSON. `reset()` clears it.
+
+### 4.5 Exception handling
+| Situation | Handling |
+|-----------|----------|
+| Empty or very long input | Rejected before calling the API |
+| `AuthenticationError` (bad key) | Clear message, no retry |
+| `NotFoundError` (wrong model) | Clear message, no retry |
+| `BadRequestError` | Clear message, no retry |
+| `RateLimitError` → `insufficient_quota` | "No credit left" message, no retry |
+| `RateLimitError`, `APITimeoutError`, `APIConnectionError`, `InternalServerError` | Retry up to 3 times with exponential back-off (1 s, 2 s) |
+| Any failed call in `chat()` | The unanswered question is removed from memory |
+| `Ctrl+C` in the command-line app | Exits politely |
+
+### 4.6 Configuration
+`MODEL = gpt-4o-mini` (low cost; override with `OPENAI_MODEL`), `TEMPERATURE = 0.5`,
+`MAX_COMPLETION_TOKENS = 600`, `REQUEST_TIMEOUT = 30 s`. Total token usage is tracked in `bot.total_tokens`.
+
+## 5. Execution procedure
+
+### Option A: Google Colab (recommended)
+1. Click the **Open in Colab** badge above, or in Colab choose *File → Open notebook → GitHub* and
+   paste `https://github.com/Aditya-ram-bit/LAB_2-AGENTIC-AI`. Tick *Include private repos* if the repo is private.
+2. Add the `OPENAI_API_KEY` secret (🔑 icon) and enable *Notebook access*.
+3. *Runtime → Run all*. The last cell starts an interactive chat; type `exit` to stop.
+4. *File → Save a copy in GitHub* (or *Download → .ipynb* and upload it here) so the notebook is saved **with outputs**.
+
+### Option B: Local computer
+```bash
+git clone https://github.com/Aditya-ram-bit/LAB_2-AGENTIC-AI.git
+cd LAB_2-AGENTIC-AI
+pip install -r requirements.txt
+cp .env.example .env            # then put your real key inside .env (never commit it)
+python studybuddy_chat.py       # interactive app: /help /history /reset /save /tokens /exit
+python -m pytest -v             # run the 20 unit tests (no key needed)
+```
+
+> Without a key, the app starts in **DEMO MODE** so the program flow can be shown. Demo replies
+> are clearly marked `[DEMO MODE]` and are **not** AI answers.
+
+## 6. Testing
+
+* **Unit tests (offline):** `tests/test_studybuddy_chat.py` uses a fake client to test memory,
+  single- vs multi-turn behaviour, the sliding window, save/load, input validation and every
+  error path. **Result: 20/20 passed.**
+* **Live tests (real API):** 3 single-turn queries, a 4-turn memory conversation, 5 exception
+  tests and 7 batch queries. See [`test_results.md`](test_results.md).
+
+## 7. Screenshots
+
+See [`screenshots/README.md`](screenshots/README.md) for the list. Key ones:
+[API key loaded](screenshots/01_api_key_loaded.png) •
+[single-turn](screenshots/02_single_turn.png) •
+[multi-turn memory](screenshots/03_multi_turn_memory.png) •
+[exception tests](screenshots/04_exception_tests.png) •
+[batch results](screenshots/05_batch_results_table.png) •
+[interactive chat](screenshots/06_interactive_chat.png)
+
+## 8. Learning outcomes
+
+1. Call an LLM from Python with `client.chat.completions.create()` using system/user/assistant roles.
+2. Keep secrets safe with Colab Secrets, environment variables and `.gitignore`.
+3. Understand that the API is stateless, and build memory by re-sending conversation history.
+4. Control cost and context with a sliding window and token tracking.
+5. Write robust code: input validation, specific exception handling, retry with exponential back-off.
+6. Test an AI application with both offline unit tests and live queries, and document the results.
+
+## 9. Viva preparation: quick answers
+
+| Question | Answer |
+|----------|--------|
+| What does `chat.completions.create()` need? | `model` and a list of `messages` (each with `role` and `content`); optional `temperature`, `max_completion_tokens`. |
+| Where is the reply? | `response.choices[0].message.content`; token counts are in `response.usage`. |
+| How does memory work if the API is stateless? | We store all messages in a list and send the recent ones with every request. |
+| Why a sliding window? | Every resent message costs tokens and the model has a context limit. |
+| Single-turn vs multi-turn? | Single-turn sends only system + current question; multi-turn also sends previous turns. |
+| Why not put the key in the code? | Anyone who sees the code/GitHub could use your credit; GitHub also scans and revokes leaked keys. |
+| Which errors are retried? Why? | Rate limit, timeout, connection and server errors are temporary, so a retry can succeed. Bad key or wrong model will fail every time. |
+| What is exponential back-off? | Waiting longer after each failure (1 s, 2 s, 4 s) so the server isn't flooded. |
+| What does temperature do? | Controls randomness: low = consistent answers, high = more creative answers. |
+| Why remove the question from memory after an error? | So history doesn't contain a question without an answer, which could confuse the model on the next turn. |
+
+## 10. Faculty feedback log
+
+| Date | Feedback received | Change made | Commit |
+|------|-------------------|-------------|--------|
+| | | | |
