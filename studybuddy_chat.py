@@ -361,9 +361,21 @@ HELP_TEXT = """Commands:
   /exit     quit"""
 
 
+def ask_key_if_missing(key: str | None) -> str | None:
+    """If no key was found and a person is at the keyboard, ask for it with hidden
+    input (getpass). The key is only kept in memory for this run, never saved."""
+    if key or not sys.stdin.isatty():
+        return key
+    import getpass
+
+    typed = getpass.getpass("Paste your OpenAI API key (typing is hidden, not saved) "
+                            "or press Enter for demo mode: ").strip()
+    return typed or None
+
+
 def build_assistant() -> StudyBuddyChat:
     """Create the assistant with a real client, or fall back to demo mode."""
-    key = load_api_key()
+    key = ask_key_if_missing(load_api_key())
     try:
         client = create_client(key)
         print(f"API key loaded ({mask_key(key)}). Model: {MODEL}")
