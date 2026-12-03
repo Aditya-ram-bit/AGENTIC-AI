@@ -33,6 +33,8 @@ role `"tool"`. The LLM then writes the final answer from that result.
   still runs, but the answer does not match the question. That is why my tests check **which
   functions were called** for each scenario.
 * `MAX_TOOL_ROUNDS = 5` stops endless loops of tool calls.
+* A real example from my run: in T6 the model first sent arguments that did not match the JSON schema.
+  Groq rejected them (`tool call validation failed`), my agent retried, and the second call was correct.
 * Ways to reduce wrong choices: clearer descriptions, rules in the system prompt, low temperature
   and automated tests.
 
@@ -80,5 +82,10 @@ Further improvements:
 * **Run-to-run differences:** answers and sometimes tool choices vary between runs, so the same
   test can pass once and fail later.
 * **Privacy:** personal data should not be sent to a free external service.
-* ✏️ *Add what you actually saw in your runs (e.g. a specific error, a slow response, a test that
-  needed a retry).*
+* **What I saw in my runs (3 Dec 2026):**
+  * The planned model `llama-3.3-70b-versatile` had been **decommissioned** by Groq, which crashed my first
+    Colab run. My key was offered only a few models (`qwen/qwen3.8-27b`, `gpt-oss-120b`, `gpt-oss-20b`, …).
+  * T6 got a "tool call validation failed" error and then a **429 rate limit**. The retries handled both,
+    but that test took 21.7 s instead of about 4 s.
+  * In T3 the model refused the impossible marks on its own but **guessed** what I "might have meant".
+    I changed the system prompt so Python validation decides instead.

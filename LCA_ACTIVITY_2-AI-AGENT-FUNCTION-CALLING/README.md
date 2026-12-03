@@ -60,7 +60,7 @@ LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/
 ├── architecture/architecture.svg / .png   ← architecture diagram
 ├── results/                               ← test reports from real runs
 ├── screenshots/                           ← actual output screenshots
-├── tests/                                 ← 27 offline tests + fake OpenAI-compatible server
+├── tests/                                 ← 31 offline tests + fake OpenAI-compatible server
 ├── requirements.txt, .env.example, .gitattributes
 ```
 
@@ -71,10 +71,12 @@ LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/
 3. Installed the **OpenAI Python library** (`pip install openai`) and pointed it at Groq's OpenAI-compatible endpoint:
    ```python
    client = OpenAI(api_key=api_key, base_url="https://api.groq.com/openai/v1")
-   client.chat.completions.create(model="llama-3.3-70b-versatile", messages=[...])
+   client.chat.completions.create(model="qwen/qwen3.8-27b", messages=[...])
    ```
-4. Tested the connection with a simple response, then `find_working_model()` checks that the model answers
-   and switches to a backup (`llama-3.1-8b-instant`, …) if it is busy.
+4. Tested the connection with a simple response. `find_working_model()` reads the list of models the key
+   can use, skips retired ones, checks that the chosen model answers, and switches to a backup
+   (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`) if it is busy. **Real finding:** Groq had decommissioned
+   `llama-3.3-70b-versatile`, the model first planned, so the agent switched to `qwen/qwen3.8-27b`.
 
 ## 6. Activity 3: Function calling
 
@@ -111,7 +113,7 @@ LLM writes the final answer. A limit of 5 tool rounds prevents endless loops.
 | Kernel instance | `kernel = Kernel()` |
 | Native functions as a plugin | `kernel.add_plugin(StudentPerformancePlugin(), plugin_name="StudentPerformance")` (3 `@kernel_function`s) |
 | Execute with `kernel.invoke()` | `await kernel.invoke(plugin_name="StudentPerformance", function_name="calculate_mean", arguments=KernelArguments(marks="Python: 85, ..."))` |
-| AI service (free) | `OpenAIChatCompletion(ai_model_id="llama-3.3-70b-versatile", async_client=AsyncOpenAI(base_url=Groq))` |
+| AI service (free) | `OpenAIChatCompletion(ai_model_id="qwen/qwen3.8-27b", async_client=AsyncOpenAI(base_url=Groq))` |
 | Semantic function | `kernel.add_function(plugin_name="AcademicReport", function_name="interpret_results", prompt=INTERPRET_PROMPT)`. The template uses `{{$average}}`, `{{$weakest_subject}}`, `{{$percentage}}` |
 | Final report | `generate_report()`: native results → semantic interpretation → combined report |
 
@@ -127,8 +129,8 @@ The native functions run **without an API key** (exact maths). Only the semantic
 
 ## 9. Activity 5: Testing
 
-**Offline tests:** 27 tests run against a fake OpenAI-compatible server, so the real `openai` library and
-Semantic Kernel are exercised without a key. **27/27 passed.**
+**Offline tests:** 31 tests run against a fake OpenAI-compatible server, so the real `openai` library and
+Semantic Kernel are exercised without a key. **31/31 passed** ([screenshot 06](screenshots/06_batch_menu_tests.png): 27/27 on the first version).
 
 **Live test scenarios** (option 2 of `run_lca2.bat` or the notebook):
 
@@ -141,8 +143,53 @@ Semantic Kernel are exercised without a key. **27/27 passed.**
 | T5 | Outside functionality | "What is the capital of France?" | no function called; politely declines |
 | T6 | Extra: marks out of 50 | "42 out of 50 in Python and 38 out of 50 in Statistics…" | `calculate_percentage` with max 50 → 80 % |
 
-**Actual results:** see [`results/`](results/README.md). The report records the functions the LLM actually
-selected, their arguments, the real Python results, the final answers and the areas for improvement.
+### Actual results: run 1 (3 Dec 2026, 13:47, Groq `qwen/qwen3.8-27b`)
+
+Batch file option 2 ([full report](results/run_20261203_1347/agent_test_report.md)). **5/6 scenarios passed**, 9,736 tokens.
+
+| ID | Functions the LLM selected | Actual Python result | Final answer (summary) | Result |
+|----|---------------------------|----------------------|------------------------|--------|
+| T1 | `calculate_mean` | average 80 (3 subjects) | "Your average is 80", with Statistics as the area to improve | ✅ |
+| T2 | `calculate_mean` + `identify_weak_subject` (both in one reply) | 80 · Statistics (65) | average 80, weakest Statistics (65), study tip | ✅ |
+| T3 | none | – | flagged 120 and −5 as unusual and asked to double-check, but **guessed** possible values ("12.0 or 102") | ❌ CHECK |
+| T4 | none | – | asked for subject names and marks | ✅ |
+| T5 | none | – | "I can only help with marks analysis…", did not answer the question | ✅ |
+| T6 | `calculate_percentage` with `max_marks_per_subject: 50` | 80/100 → 80 % | "Your percentage is 80%" | ✅ (after 1 retry) |
+
+**Semantic Kernel report (Activity 4):** `kernel.invoke()` gave average 80, Statistics (65), 240/300 = 80 %. The semantic
+function wrote an interpretation with two study tips for Statistics ([sk_report.md](results/run_20261203_1347/sk_report.md)).
+
+![Test report summary](screenshots/07_test_report.png)
+
+### What happened during testing (observations)
+
+1. **Model availability:** the planned model `llama-3.3-70b-versatile` returned *"model not found"* in the batch
+   run, and Colab showed *"has been decommissioned and is no longer supported"*
+   ([screenshot 12](screenshots/12_colab_decommissioned_model_error.png)). The model check switched to
+   `qwen/qwen3.8-27b` automatically ([screenshot 08](screenshots/08_scenarios_terminal.png)).
+2. **Error handling worked on real errors:** in T6 Groq rejected one badly formatted tool call
+   (*"tool call validation failed… did not match schema"*). The agent retried, then hit a **429 rate limit**, waited
+   15 s, and still passed.
+3. **T3 (invalid input):** the model handled the impossible marks itself instead of calling the tool. It computed
+   no percentage, but it suggested guessed values, and the automatic check did not recognise its wording.
+4. **Chat** ([screenshot 09](screenshots/09_chat_with_agent.png)): when only marks were typed, with no question, the agent
+   asked what to calculate instead of calculating.
+5. **Semantic Kernel input** ([screenshot 10](screenshots/10_sk_report_own_marks.png)): input without `Subject: mark`
+   was rejected with a clear message, and "1 subjects" was printed for a single subject.
+
+### Areas for improvement, and the changes made after run 1
+
+| Problem found | Change made |
+|---------------|-------------|
+| Model decommissioned / not offered to the key | The agent reads the key's model list, skips unavailable models, and the default is now `qwen/qwen3.8-27b` (backups: `gpt-oss-120b`, `gpt-oss-20b`). "Decommissioned" errors give a clear message. The Colab test cell no longer crashes. |
+| T3: model guessed corrected marks | System prompt: always pass marks to the tool so **Python validation** decides, and never suggest what a mark might be |
+| T3: check too narrow | The check also accepts refusals that mention "above 100", "negative", "double-check" and similar |
+| Marks given without a question | System prompt: if only marks are given, calculate all three |
+| SK input format, "1 subjects" | Parser also accepts `Maths 56`; singular "subject" |
+| 429 rate limit | Calls are spaced 3 s apart (was 2 s) |
+
+These changes are covered by 4 new offline tests (**31/31 passed**). ✏️ *Run option 2 again to record run 2
+after the changes.*
 
 ## 10. Activity 6: Reflection
 
@@ -150,7 +197,17 @@ Answers to all eight questions are in [`reflection.md`](reflection.md) (also at 
 
 ## 11. Screenshots
 
-See [`screenshots/README.md`](screenshots/README.md) for the list of output screenshots.
+| Screenshot | Shows |
+|------------|-------|
+| [06](screenshots/06_batch_menu_tests.png) | offline tests 27/27 passed |
+| [07](screenshots/07_test_report.png) | test report summary (run 1) |
+| [08](screenshots/08_scenarios_terminal.png) | option 2: model check, scenarios, retries, Semantic Kernel report |
+| [09](screenshots/09_chat_with_agent.png) | chatting with the agent (`calculate_mean` → 82.67) |
+| [10](screenshots/10_sk_report_own_marks.png) | Semantic Kernel report for my own marks |
+| [11](screenshots/11_groq_models.png) | models offered to my Groq key |
+| [12](screenshots/12_colab_decommissioned_model_error.png) | Colab error: Llama 3.3 decommissioned (fixed afterwards) |
+
+Colab screenshots `01`–`05` are listed in [`screenshots/README.md`](screenshots/README.md).
 
 ## 12. Rubric mapping
 
@@ -160,7 +217,7 @@ See [`screenshots/README.md`](screenshots/README.md) for the list of output scre
 | Native Python functions (3) | `student_agent.py` Section 3 – 3 functions + `validate_marks()` |
 | OpenAI-compatible function calling (4) | Sections 4–5: JSON schemas, `tool_calls`, `execute_tool()`, agent loop on Groq |
 | Semantic Kernel integration (4) | `sk_integration.py`: Kernel, plugin, `kernel.invoke()`, semantic function, final report |
-| Testing and error handling (3) | Activity 5 scenarios, 27 offline tests, exception table in section 6 |
+| Testing and error handling (3) | Activity 5 scenarios with real results, 31 offline tests, exception table in section 6 |
 | GitHub documentation (2) | this README, architecture diagram, notebook, results, screenshots |
 | Critical thinking and reflection (2) | `reflection.md` |
 
@@ -180,7 +237,7 @@ See [`screenshots/README.md`](screenshots/README.md) for the list of output scre
 | What makes this an *agent* and not a chatbot? | It chooses and performs actions (runs functions) and uses their results; a chatbot only generates text. |
 | Who runs the Python code? | My program. The LLM only returns `tool_calls` (name + JSON arguments). |
 | How are results returned to the LLM? | As messages with `role: "tool"` and the matching `tool_call_id`. |
-| Why `llama-3.3-70b-versatile`? | Free on Groq, supports tool use and **parallel** tool calls (two functions in one reply). |
+| Why `qwen/qwen3.8-27b`? | Free on Groq, offered to my key, supports tool use and **parallel** tool calls (two functions in one reply). The first planned model, Llama 3.3 70B, had been decommissioned. |
 | What is `tool_choice="auto"`? | The model decides whether a tool is needed (none for off-topic or missing data). |
 | Native vs semantic function? | Native = exact Python code; semantic = prompt template executed by an LLM. |
 | Why validate inside the function? | The LLM passes whatever the student typed (e.g. 120); Python must reject impossible marks. |
