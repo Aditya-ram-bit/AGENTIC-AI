@@ -19,5 +19,10 @@ Save actual output screenshots here with these names. **Never show the full API 
 | `10_sk_report_own_marks.png` | option 4: Semantic Kernel report for my own marks |
 | `11_groq_models.png` | option 5: models offered to the Groq key |
 | `12_colab_decommissioned_model_error.png` | first Colab run: `llama-3.3-70b` decommissioned (fixed afterwards) |
+| `14_colab_function_schema.png` | Colab: `print(json.dumps(TOOLS[0]))`, the JSON schema of `calculate_mean` |
+| `15_colab_reflection_q1_q2.png` | Colab: reflection answers 1–2 |
+| `16_colab_reflection_q3_q6.png` | Colab: reflection answers 3–6 |
 
-Status: 06–12 added from the 3 Dec run. 01–05 are taken from the Colab notebook.
+Status (3 Dec): 02, 04 and 06–16 added. Still to add from Colab: 01, 03, 05.
+Note: `04` was taken in a Colab run without a key, so it shows the native results only;
+`15` was taken before the "Areas for improvement" cell was filled in.
