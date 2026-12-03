@@ -88,3 +88,53 @@ def test_dry_run_needs_no_key(monkeypatch, capsys):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     assert rt.main(["--dry-run"]) == 0
     assert "Dry run OK" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- Gemini provider
+def test_provider_detection(monkeypatch):
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    assert rt.detect_provider("sk-abc") == "openai"
+    assert rt.detect_provider("AIzaSyExample") == "gemini"
+
+
+def test_gemini_judge_without_json_mode_and_fenced_json(monkeypatch):
+    seen = []
+
+    def create(**kwargs):
+        seen.append(kwargs)
+        content = '```json\n{"relevance": 4, "accuracy": 4, "persona": 5, "format": 4, ' \
+                  '"constraints": 5, "comment": "Good."}\n```'
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))],
+                               usage=SimpleNamespace(total_tokens=3))
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    rt._last_call_time[0] = 0.0  # no recent call, so no waiting
+    test = rt.load_test_prompts()[0]
+    scores = rt.judge_reply(client, "gemini-test", test, "some reply", provider="gemini")
+    assert scores["total"] == 22
+    assert "response_format" not in seen[0]
+
+
+def test_gemini_bad_key_stops_the_run(monkeypatch):
+    import openai
+
+    def create(**kwargs):
+        err = openai.BadRequestError.__new__(openai.BadRequestError)
+        Exception.__init__(err, "API key not valid")
+        err.message = "API key not valid. Please pass a valid API key."
+        raise err
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    with pytest.raises(rt.RunnerError):
+        rt.call_model(client, "m", [{"role": "user", "content": "hi"}], 0.5,
+                      provider="gemini", sleep_fn=lambda s: None)
+
+
+def test_gemini_calls_are_spaced_out():
+    waits = []
+    rt._last_call_time[0] = 0.0
+    client = FakeClient()
+    for _ in range(2):
+        rt.call_model(client, "m", [{"role": "user", "content": "hi"}], 0.5,
+                      provider="gemini", sleep_fn=waits.append)
+    assert waits and waits[-1] > 6

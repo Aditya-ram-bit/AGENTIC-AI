@@ -83,11 +83,15 @@ The GPT is implemented in two ways that use **the same configuration files**:
 | | A. ChatGPT GPT Builder | B. Automated test runner (batch file) |
 |---|---|---|
 | What | The GPT inside ChatGPT, used through the chat window | The same instructions + knowledge file sent to the model through the OpenAI API |
-| Needs | ChatGPT paid plan (to create GPTs) | Python + an OpenAI API key |
+| Needs | ChatGPT paid plan (to create GPTs) | Python + a **free Gemini API key** (or an OpenAI key) |
 | Testing | Manual: type each prompt, take screenshots | Automatic: one double-click runs all 14 tests (7 prompts × V1 and V2), scores them and writes a report |
 
 A custom GPT is *a base model + instructions + knowledge*. Option B recreates exactly that as the
 **system prompt** of an API call, which makes testing repeatable and easy to compare.
+
+**API used:** the official `openai` Python library and the Chat Completions API. By default it runs
+on **Google Gemini's free tier** (`gemini-3.8-flash`) through Gemini's OpenAI-compatible endpoint, so
+no paid account is needed. If an OpenAI key (`sk-...`) is given instead, it uses OpenAI `gpt-4o-mini`.
 
 ### 5A. ChatGPT GPT Builder
 
@@ -110,7 +114,8 @@ A custom GPT is *a base model + instructions + knowledge*. Option B recreates ex
 The batch file:
 1. finds Python and creates a private virtual environment (`.venv`) on the first run,
 2. installs the packages in `requirements.txt`,
-3. asks for the OpenAI API key with **hidden input** (or reads `OPENAI_API_KEY` / a `.env` file). The key is never saved,
+3. asks for the API key with **hidden input** (or reads `GEMINI_API_KEY` / `OPENAI_API_KEY` / a `.env` file). The key is never saved.
+   Get a free Gemini key at <https://aistudio.google.com/apikey> (Google sign-in, no card),
 4. runs `run_gpt_tests.py`, which for **each instruction version (V1, V2)** and **each test prompt (T1–T7)**:
    * builds the system prompt = instructions + knowledge file,
    * sends the prompt in a fresh conversation (`gpt-4o-mini`, temperature 0.7),
@@ -119,7 +124,8 @@ The batch file:
 
 Options: `run_lab1_tests.bat --no-judge` (no automatic scores), `--versions v2` (one version only),
 `--dry-run` (check set-up without API calls), `--model <name>`.
-Cost: 28 short API calls per full run, well under 5 US cents with `gpt-4o-mini`.
+Cost: **free** on Gemini's free tier. A full run is 28 calls; they are spaced 7 s apart to stay under the
+free per-minute limit, so it takes about 3–4 minutes. (With OpenAI it costs well under 5 US cents.)
 
 ## 6. Testing
 

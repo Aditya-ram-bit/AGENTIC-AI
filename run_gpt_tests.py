@@ -6,8 +6,9 @@ Course : BDA403-6N – Agentic AI (B.Sc. Data Science)
 What it does
 ------------
 A custom GPT is "a base model + instructions + knowledge file". This script recreates
-that set-up through the OpenAI Chat Completions API, so the GPT can be tested
-automatically and repeatably:
+that set-up through the Chat Completions API (official `openai` Python library), so the
+GPT can be tested automatically and repeatably. It runs on Google Gemini's FREE tier by
+default (Gemini's OpenAI-compatible endpoint); an OpenAI key (sk-...) also works.
 
 1. Builds the GPT's system prompt from the instruction file (Version 1 or Version 2)
    plus the knowledge file (study_techniques_guide.md).
@@ -26,8 +27,9 @@ Usage
     python run_gpt_tests.py --dry-run        check the set-up without calling the API
 Or simply double-click run_lab1_tests.bat (Windows) / run ./run_lab1_tests.sh (Mac/Linux).
 
-The API key is read from the OPENAI_API_KEY environment variable or a .env file.
-If none is found, the script asks for it with hidden input. It is never saved.
+The API key is read from GEMINI_API_KEY (or OPENAI_API_KEY) in the environment or a .env
+file. If none is found, the script asks for it with hidden input. It is never saved.
+Free Gemini key: https://aistudio.google.com/apikey
 """
 
 from __future__ import annotations
@@ -55,7 +57,18 @@ KNOWLEDGE_FILE = BASE_DIR / "knowledge" / "study_techniques_guide.md"
 PROMPTS_FILE = BASE_DIR / "testing" / "test_prompts.json"
 RESULTS_DIR = BASE_DIR / "results"
 
-DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+# Both providers are used through the same OpenAI Python library; only the address differs.
+PROVIDER_SETTINGS = {
+    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+               "model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+               "min_interval": 7.0,       # free tier: only a few requests per minute
+               "rate_limit_wait": 20},
+    "openai": {"base_url": None,
+               "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+               "min_interval": 0.0,
+               "rate_limit_wait": 2},
+}
+KEY_NAMES = ["GEMINI_API_KEY", "OPENAI_API_KEY"]
 TEMPERATURE = 0.7          # similar to normal ChatGPT behaviour
 JUDGE_TEMPERATURE = 0.0    # judge should be as consistent as possible
 MAX_RETRIES = 3
@@ -128,19 +141,30 @@ def load_api_key(allow_prompt: bool = True) -> str | None:
         load_dotenv(BASE_DIR / ".env")
     except ImportError:
         pass
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    if key:
-        return key
+    for name in KEY_NAMES:
+        key = os.getenv(name, "").strip()
+        if key:
+            return key
     if allow_prompt and sys.stdin.isatty():
-        print("No OPENAI_API_KEY found in the environment or .env file.")
-        key = getpass.getpass("Paste your OpenAI API key (typing is hidden, it is not saved): ").strip()
+        print("No GEMINI_API_KEY or OPENAI_API_KEY found in the environment or .env file.")
+        print("Free Gemini key: https://aistudio.google.com/apikey")
+        key = getpass.getpass("Paste your API key (typing is hidden, it is not saved): ").strip()
         return key or None
     return None
 
 
-def create_client(api_key: str):
+def detect_provider(api_key: str) -> str:
+    """'openai' for keys starting with 'sk-', otherwise 'gemini' (override: LLM_PROVIDER)."""
+    forced = os.getenv("LLM_PROVIDER", "").strip().lower()
+    if forced in PROVIDER_SETTINGS:
+        return forced
+    return "openai" if api_key.startswith("sk-") else "gemini"
+
+
+def create_client(api_key: str, provider: str):
     from openai import OpenAI
-    return OpenAI(api_key=api_key, timeout=60, max_retries=0)
+    return OpenAI(api_key=api_key, base_url=PROVIDER_SETTINGS[provider]["base_url"],
+                  timeout=60, max_retries=0)
 
 
 # ----------------------------------------------------------------------------
@@ -150,16 +174,27 @@ class RunnerError(Exception):
     """Error that should stop the whole run (e.g. invalid API key)."""
 
 
+_last_call_time = [0.0]
+
+
 def call_model(client, model: str, messages: list[dict], temperature: float,
-               json_mode: bool = False, sleep_fn=time.sleep) -> tuple[str, int]:
+               json_mode: bool = False, provider: str = "openai",
+               sleep_fn=time.sleep) -> tuple[str, int]:
     """Return (reply_text, tokens_used). Retries temporary errors with back-off."""
     import openai
 
+    settings = PROVIDER_SETTINGS[provider]
     kwargs = {"model": model, "messages": messages, "temperature": temperature}
-    if json_mode:
+    if json_mode and provider == "openai":  # Gemini: JSON is requested in the prompt instead
         kwargs["response_format"] = {"type": "json_object"}
 
+    reason = "unknown error"
     for attempt in range(1, MAX_RETRIES + 1):
+        # Keep a minimum gap between calls so free-tier per-minute limits are respected.
+        gap = time.monotonic() - _last_call_time[0]
+        if gap < settings["min_interval"]:
+            sleep_fn(settings["min_interval"] - gap)
+        _last_call_time[0] = time.monotonic()
         try:
             response = client.chat.completions.create(**kwargs)
             usage = getattr(response, "usage", None)
@@ -169,27 +204,44 @@ def call_model(client, model: str, messages: list[dict], temperature: float,
             raise RunnerError("Invalid API key (AuthenticationError). Check OPENAI_API_KEY.") from None
         except openai.NotFoundError:
             raise RunnerError(f"Model '{model}' not found. Use --model to choose another.") from None
+        except openai.BadRequestError as err:
+            detail = str(getattr(err, "message", err)).lower()
+            if "api key" in detail or "api_key" in detail:  # Gemini reports bad keys as 400
+                raise RunnerError("Invalid API key. Check GEMINI_API_KEY / OPENAI_API_KEY.") from None
+            if "model" in detail and "not found" in detail:
+                raise RunnerError(f"Model '{model}' not found. Use --model to choose another.") from None
+            raise
         except openai.RateLimitError as err:
             if getattr(err, "code", None) == "insufficient_quota":
                 raise RunnerError("The OpenAI account has no credit left (insufficient_quota).") from None
-            reason = "rate limit"
+            reason = "rate limit (free tiers allow only a few requests per minute)"
         except (openai.APITimeoutError, openai.APIConnectionError):
             reason = "network problem"
         except openai.InternalServerError:
-            reason = "OpenAI server error"
+            reason = "server error at the API provider"
         if attempt < MAX_RETRIES:
             wait = 2 ** attempt
+            if reason.startswith("rate limit"):
+                wait = max(wait, settings["rate_limit_wait"] * attempt)
             print(f"    [retry] {reason}, waiting {wait}s (attempt {attempt}/{MAX_RETRIES})")
             sleep_fn(wait)
     raise RuntimeError(f"Failed after {MAX_RETRIES} attempts ({reason})")
 
 
-def judge_reply(client, model: str, test: dict, reply: str) -> dict:
+def parse_json_object(text: str) -> dict:
+    """Read the first {...} block from the reply (models sometimes add ```json fences)."""
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        raise ValueError(f"Judge reply contained no JSON: {text[:80]!r}")
+    return json.loads(text[start:end + 1])
+
+
+def judge_reply(client, model: str, test: dict, reply: str, provider: str = "openai") -> dict:
     """Ask the model to score one reply with the rubric. Returns scores + comment."""
     prompt = JUDGE_PROMPT.format(prompt=test["prompt"], expected=test["expected"], reply=reply)
     text, tokens = call_model(client, model, [{"role": "user", "content": prompt}],
-                              JUDGE_TEMPERATURE, json_mode=True)
-    data = json.loads(text)
+                              JUDGE_TEMPERATURE, json_mode=True, provider=provider)
+    data = parse_json_object(text)
     scores = {c: max(1, min(5, int(data[c]))) for c in CRITERIA}  # keep inside 1..5
     scores["total"] = sum(scores[c] for c in CRITERIA)
     scores["comment"] = str(data.get("comment", "")).strip()
@@ -201,7 +253,7 @@ def judge_reply(client, model: str, test: dict, reply: str) -> dict:
 # 5. Running the tests
 # ----------------------------------------------------------------------------
 def run_tests(client, model: str, versions: list[str], tests: list[dict],
-              use_judge: bool = True) -> list[dict]:
+              use_judge: bool = True, provider: str = "openai") -> list[dict]:
     results = []
     for version in versions:
         system_prompt = build_system_prompt(version)
@@ -215,10 +267,11 @@ def run_tests(client, model: str, versions: list[str], tests: list[dict],
                 # A new conversation per prompt, like opening a fresh chat with the GPT.
                 messages = [{"role": "system", "content": system_prompt},
                             {"role": "user", "content": test["prompt"]}]
-                row["reply"], row["tokens"] = call_model(client, model, messages, TEMPERATURE)
+                row["reply"], row["tokens"] = call_model(client, model, messages, TEMPERATURE,
+                                                         provider=provider)
                 row["seconds"] = round(time.time() - start, 1)
                 if use_judge:
-                    row["scores"] = judge_reply(client, model, test, row["reply"])
+                    row["scores"] = judge_reply(client, model, test, row["reply"], provider)
                     print(f"done ({row['seconds']}s, score {row['scores']['total']}/25)")
                 else:
                     print(f"done ({row['seconds']}s)")
@@ -240,7 +293,7 @@ def _quote(text: str) -> str:
 
 
 def build_report(results: list[dict], model: str, versions: list[str], use_judge: bool,
-                 run_time: str) -> str:
+                 run_time: str, provider: str = "openai") -> str:
     tests = list(dict.fromkeys(r["id"] for r in results))
     by_key = {(r["version"], r["id"]): r for r in results}
     total_tokens = sum(r["tokens"] + ((r["scores"] or {}).get("judge_tokens", 0)) for r in results)
@@ -249,7 +302,8 @@ def build_report(results: list[dict], model: str, versions: list[str], use_judge
         "# Lab 1 – Automated Test Report: StudyBuddy GPT",
         "",
         f"* **Run:** {run_time}",
-        f"* **Model:** `{model}` (responses){' and automatic rubric judge' if use_judge else ''}",
+        f"* **Provider:** {provider}  |  **Model:** `{model}` (responses)"
+        f"{' and automatic rubric judge' if use_judge else ''}",
         f"* **Instruction versions:** {', '.join(v.upper() for v in versions)}",
         f"* **Test prompts:** {len(tests)}  |  **Total tokens used:** {total_tokens}",
         "",
@@ -354,7 +408,8 @@ def save_outputs(results: list[dict], report: str, out_dir: Path) -> None:
 # ----------------------------------------------------------------------------
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Run the StudyBuddy GPT test prompts automatically.")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"model name (default {DEFAULT_MODEL})")
+    parser.add_argument("--model", default=None,
+                        help="model name (default: gemini-3.8-flash for Gemini, gpt-4o-mini for OpenAI)")
     parser.add_argument("--versions", nargs="+", choices=["v1", "v2"], default=["v1", "v2"])
     parser.add_argument("--no-judge", action="store_true", help="skip automatic rubric scoring")
     parser.add_argument("--dry-run", action="store_true", help="check files and settings only")
@@ -366,7 +421,7 @@ def main(argv=None) -> int:
         sp = build_system_prompt(v)
         print(f"  Instructions {v.upper()}: system prompt ready ({len(sp)} characters)")
     calls = len(tests) * len(args.versions) * (1 if args.no_judge else 2)
-    print(f"  Test prompts: {len(tests)} | Model: {args.model} | API calls planned: {calls}")
+    print(f"  Test prompts: {len(tests)} | API calls planned: {calls}")
 
     if args.dry_run:
         print("\nDry run OK – no API calls were made.")
@@ -377,10 +432,18 @@ def main(argv=None) -> int:
         print("\n[ERROR] No API key. Set OPENAI_API_KEY (or a .env file) and run again.")
         return 1
 
+    provider = detect_provider(api_key)
+    model = args.model or PROVIDER_SETTINGS[provider]["model"]
+    print(f"  Provider: {provider} | Model: {model}")
+    if PROVIDER_SETTINGS[provider]["min_interval"]:
+        minutes = calls * PROVIDER_SETTINGS[provider]["min_interval"] / 60
+        print(f"  Free tier: calls are spaced {PROVIDER_SETTINGS[provider]['min_interval']:.0f} s apart "
+              f"(about {minutes:.0f} minutes in total).")
+
     run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
     try:
-        results = run_tests(create_client(api_key), args.model, args.versions, tests,
-                            use_judge=not args.no_judge)
+        results = run_tests(create_client(api_key, provider), model, args.versions, tests,
+                            use_judge=not args.no_judge, provider=provider)
     except RunnerError as err:
         print(f"\n[ERROR] {err}")
         return 1
@@ -388,7 +451,7 @@ def main(argv=None) -> int:
         print("\nStopped by user.")
         return 1
 
-    report = build_report(results, args.model, args.versions, not args.no_judge, run_time)
+    report = build_report(results, model, args.versions, not args.no_judge, run_time, provider)
     out_dir = RESULTS_DIR / f"run_{datetime.now():%Y%m%d_%H%M%S}"
     save_outputs(results, report, out_dir)
     failed = sum(1 for r in results if r["error"])
