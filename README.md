@@ -40,7 +40,7 @@ LAB_2-AGENTIC-AI/
 ├── test_results.md                            ← test queries, expected vs observed results
 ├── results/                                   ← live test report created by option 2 of the batch file
 ├── tests/
-│   ├── test_studybuddy_chat.py                ← 20 offline unit tests (fake API client)
+│   ├── test_studybuddy_chat.py                ← 30 offline unit tests (fake API client)
 │   └── test_live_tests.py                     ← offline check of the live-test script
 └── screenshots/
     └── README.md                              ← list of required screenshots
@@ -145,32 +145,41 @@ pip install -r requirements.txt
 cp .env.example .env            # then put your real key inside .env (never commit it)
 python studybuddy_chat.py       # interactive app: /help /history /reset /save /tokens /exit
 python run_live_tests.py        # live tests + report (needs key)
-python -m pytest -v             # run the 21 offline tests (no key needed)
+python -m pytest -v             # run the 31 offline tests (no key needed)
 ```
 
 > Without a key, the app starts in **DEMO MODE** so the program flow can be shown. Demo replies
 > are clearly marked `[DEMO MODE]` and are **not** AI answers.
 
-## 6. Testing
+## 6. Testing and results
 
 * **Unit tests (offline):** `tests/test_studybuddy_chat.py` uses a fake client to test memory,
-  single- vs multi-turn behaviour, the sliding window, save/load, input validation and every
-  error path; `tests/test_live_tests.py` checks the live-test script. **Result: 21/21 passed.**
-* **Live tests (real API):** 3 single-turn queries, a 4-turn memory conversation, 5 exception
-  tests and 7 batch queries. Run them in the notebook or with option 2 of `run_lab2.bat`, which
-  writes `results/lab2_test_report.md` ([results folder](results/README.md)) with 10 automatic PASS/FAIL checks.
-  Summary table: [`test_results.md`](test_results.md).
+  single- vs multi-turn behaviour, the sliding window, save/load, input validation, every error
+  path, the Gemini provider and the busy-model fallback; `tests/test_live_tests.py` checks the
+  live-test script. **Result: 31/31 passed** (29/29 on the 3 Dec run, before 2 tests were added for the E3 fix).
+* **Live tests (real API), 3 Dec 2026:** Gemini free tier, `gemini-3.5-flash-lite`.
+  Single-turn ✅, no-memory proof ✅, multi-turn memory (name, subject, day recalled) ✅,
+  7 batch queries ✅, error tests 4/5 on the first run. **Automatic checks: 9/10.**
+  The failed check (E3, invalid key reported as "bad request") was caused by Gemini putting the reason
+  inside the error body; the code was fixed and two unit tests were added.
+  Full replies: [`results/lab2_test_report.md`](results/lab2_test_report.md) · summary:
+  [`test_results.md`](test_results.md).
+
+![Lab 2 live test report](screenshots/08_live_report.png)
 
 ## 7. Screenshots
 
-See [`screenshots/README.md`](screenshots/README.md) for the list. Key ones:
-[API key loaded](screenshots/01_api_key_loaded.png) •
-[single-turn](screenshots/02_single_turn.png) •
-[multi-turn memory](screenshots/03_multi_turn_memory.png) •
-[exception tests](screenshots/04_exception_tests.png) •
-[batch results](screenshots/05_batch_results_table.png) •
+See [`screenshots/README.md`](screenshots/README.md) for the full list.
+
+**Batch file run (3 Dec 2026):**
 [interactive chat](screenshots/06_interactive_chat.png) •
-[batch file live report](screenshots/08_live_report.png)
+[unit tests 29/29](screenshots/07_unit_tests_passed.png) •
+[live test report](screenshots/08_live_report.png) •
+[live tests in the terminal](screenshots/09_live_tests_terminal.png)
+
+**Colab notebook run:** after running the notebook in Colab, add screenshots `01`–`05` as listed in
+[`screenshots/README.md`](screenshots/README.md) (API key loaded, single-turn, multi-turn memory,
+exception tests, batch results table).
 
 ## 8. Learning outcomes
 
