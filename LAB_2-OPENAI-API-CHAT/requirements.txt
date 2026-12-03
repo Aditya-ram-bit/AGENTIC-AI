@@ -1,0 +1,5 @@
+openai>=1.40.0        # OpenAI Python SDK (Chat Completions API)
+python-dotenv>=1.0.0  # optional: load OPENAI_API_KEY from a local .env file
+pandas>=2.0.0         # results table in the notebook
+markdown>=3.5         # HTML version of the live test report
+pytest>=8.0.0         # unit tests
