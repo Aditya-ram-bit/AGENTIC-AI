@@ -221,6 +221,8 @@ Answers to all eight questions are in [`reflection.md`](reflection.md) (also at 
 
 | Screenshot | Shows |
 |------------|-------|
+| [02](screenshots/02_native_functions.png) | Colab: the 3 native functions without AI (80 · Statistics 65 · 80 %) and the validation error for 120 |
+| [04](screenshots/04_semantic_kernel.png) | Colab: Semantic Kernel plugin and `kernel.invoke` results (no key in this run, so the interpretation was skipped; the AI interpretation is in [10](screenshots/10_sk_report_own_marks.png)) |
 | [06](screenshots/06_batch_menu_tests.png) | offline tests 27/27 passed |
 | [07](screenshots/07_test_report.png) | test report summary, run 2 (6/6); [run 1 (5/6)](screenshots/07_test_report_run1.png) |
 | [08](screenshots/08_scenarios_terminal.png) | option 2: model check, scenarios, retries, Semantic Kernel report |
@@ -229,8 +231,11 @@ Answers to all eight questions are in [`reflection.md`](reflection.md) (also at 
 | [11](screenshots/11_groq_models.png) | models offered to my Groq key |
 | [12](screenshots/12_colab_decommissioned_model_error.png) | Colab error: Llama 3.3 decommissioned (fixed afterwards) |
 | [13](screenshots/13_run2_invalid_input_T3.png) | run 2, T3: Python validation rejects 120; the LLM had changed −5 to 5 |
+| [14](screenshots/14_colab_function_schema.png) | Colab: the JSON schema of `calculate_mean` sent to the LLM |
+| [15](screenshots/15_colab_reflection_q1_q2.png) · [16](screenshots/16_colab_reflection_q3_q6.png) | Colab: Activity 6 reflection answers in the notebook |
 
-Colab screenshots `01`–`05` are listed in [`screenshots/README.md`](screenshots/README.md).
+Still to add from Colab: `01` (Groq key loaded), `03` (sample interaction), `05` (Activity 5 table);
+see [`screenshots/README.md`](screenshots/README.md).
 
 ## 12. Rubric mapping
 
