@@ -253,3 +253,42 @@ def test_list_models_keeps_only_chat_models():
                "models/gemini-3.5-flash-lite"]]
     client = SimpleNamespace(models=SimpleNamespace(list=lambda: models))
     assert sb.list_models(client) == ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+
+
+# ---------------------------------------------------------------- busy model fallback
+def test_busy_default_model_falls_back_to_another_flash_model():
+    names = ["models/gemini-3.8-flash", "models/gemini-3.6-flash", "models/gemini-3.5-flash-lite",
+             "models/gemini-embedding-2"]
+    used = []
+
+    def create(model, messages, **kw):
+        used.append(model)
+        if model == "gemini-3.8-flash":
+            raise make_openai_error(openai.InternalServerError, "The model is overloaded.")
+        return fake_response("ready")
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)),
+                             models=SimpleNamespace(list=lambda: [SimpleNamespace(id=n) for n in names]))
+    chosen = sb.find_working_model(client, "gemini", "gemini-3.8-flash", sleep_fn=lambda s: None)
+    assert chosen == "gemini-3.6-flash"
+    assert used == ["gemini-3.8-flash", "gemini-3.6-flash"]
+
+
+def test_bad_key_is_not_hidden_by_model_fallback():
+    def create(model, messages, **kw):
+        raise make_openai_error(openai.BadRequestError, "API key not valid.")
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)),
+                             models=SimpleNamespace(list=lambda: []))
+    with pytest.raises(sb.ChatError, match="Authentication failed"):
+        sb.find_working_model(client, "gemini", "gemini-3.8-flash", sleep_fn=lambda s: None)
+
+
+def test_server_error_shows_message_and_waits_longer_on_gemini():
+    waits = []
+    errors = [make_openai_error(openai.InternalServerError, "The model is overloaded.") for _ in range(3)]
+    client = FakeClient(errors)
+    bot = sb.StudyBuddyChat(client, provider="gemini", sleep_fn=waits.append)
+    reply = bot.ask_once("hi")
+    assert "The model is overloaded" in reply
+    assert 10 in waits and 20 in waits

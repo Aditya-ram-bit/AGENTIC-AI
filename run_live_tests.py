@@ -219,16 +219,17 @@ def main() -> int:
         print("[ERROR] No API key. Set OPENAI_API_KEY, add it to a .env file, or paste it when asked.")
         return 1
     provider = sb.detect_provider(api_key)
-    bot = sb.StudyBuddyChat(sb.create_client(api_key, provider=provider), provider=provider)
-    print(f"Provider: {provider} | Model: {bot.model}")
+    client = sb.create_client(api_key, provider=provider)
+    print(f"Provider: {provider}")
+    try:
+        # Quick check (also picks another model if the default one is busy).
+        model = sb.find_working_model(client, provider)
+    except sb.ChatError as err:
+        print(f"[ERROR] {err}")
+        return 1
+    bot = sb.StudyBuddyChat(client, provider=provider, model=model)
     if bot.min_interval:
         print(f"(Free tier: waiting {bot.min_interval:.0f} s between calls - a full run takes about 3-4 minutes.)\n")
-
-    # Quick connection check so a bad key/no credit stops early with a clear message.
-    first = bot.ask_once("Reply with the single word: ready")
-    if bot.last_error:
-        print(f"[ERROR] {first}")
-        return 1
 
     data = {"run_time": datetime.now().strftime("%Y-%m-%d %H:%M"), "provider": provider,
             "model": bot.model}

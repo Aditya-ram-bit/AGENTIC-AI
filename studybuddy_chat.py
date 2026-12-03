@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
@@ -54,12 +55,14 @@ PROVIDER_SETTINGS = {
         "model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
         "min_interval": 7.0,     # seconds between calls: stays under the free per-minute limit
         "rate_limit_wait": 20,   # seconds to wait after a "too many requests" error
+        "server_error_wait": 10, # seconds to wait after a "model overloaded" error
     },
     "openai": {   # OpenAI, paid
         "base_url": None,        # None = the normal OpenAI address
         "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
         "min_interval": 0.0,
         "rate_limit_wait": 1,
+        "server_error_wait": 1,
     },
 }
 TEMPERATURE = 0.5             # 0 = very focused/deterministic, 1 = more creative
@@ -270,6 +273,13 @@ AUTH_ERROR_MESSAGE = ("Authentication failed: the API key is invalid or revoked.
                       "Check the GEMINI_API_KEY / OPENAI_API_KEY secret.")
 
 
+def _error_detail(err) -> str:
+    """Short 'status: message' text from an API error, e.g. '503: The model is overloaded'."""
+    status = getattr(err, "status_code", None)
+    message = " ".join(str(getattr(err, "message", err)).split())[:100]
+    return f"{status}: {message}" if status else message
+
+
 _last_call_time = [0.0]  # shared by all assistants, used to space out API calls
 
 
@@ -287,6 +297,7 @@ class StudyBuddyChat:
         self.model = model or settings["model"]
         self.min_interval = settings["min_interval"]
         self.rate_limit_wait = settings["rate_limit_wait"]
+        self.server_error_wait = settings["server_error_wait"]
         self.system_prompt = system_prompt
         self.temperature = temperature
         self.max_tokens = max_tokens
@@ -345,13 +356,13 @@ class StudyBuddyChat:
                 if getattr(err, "code", None) == "insufficient_quota":
                     raise ChatError("Your OpenAI account has no credit/quota left. "
                                     "Add billing credit or use another key.") from None
-                reason = "rate limit reached (free tiers allow only a few requests per minute)"
+                reason = f"rate limit reached ({_error_detail(err)})"
 
             # ---- Temporary errors: retry ----
             except (openai.APITimeoutError, openai.APIConnectionError):
                 reason = "network problem or timeout"
-            except openai.InternalServerError:
-                reason = "server error at the API provider"
+            except openai.InternalServerError as err:
+                reason = f"server busy/error at the API provider ({_error_detail(err)})"
             except openai.APIError as err:  # any other API error
                 raise ChatError(f"Unexpected API error: {getattr(err, 'message', err)}") from None
 
@@ -360,12 +371,14 @@ class StudyBuddyChat:
                 wait = 2 ** (attempt - 1)
                 if reason.startswith("rate limit"):
                     wait = max(wait, self.rate_limit_wait * attempt)
+                elif reason.startswith("server"):
+                    wait = max(wait, self.server_error_wait * attempt)
                 print(f"[retry] {reason}; attempt {attempt}/{self.max_retries} failed. "
                       f"Retrying in {wait}s...")
                 self._sleep(wait)
 
         raise ChatError(f"Request failed after {self.max_retries} attempts ({reason}). "
-                        "Please check your internet connection and try again.")
+                        "Please try again in a moment.")
 
     def _wait_for_rate_limit(self) -> None:
         """Free tiers allow only a few requests per minute, so keep a minimum gap
@@ -423,6 +436,59 @@ class StudyBuddyChat:
         self.memory.clear()
 
 
+# ---------------- choosing a model that is working right now ----------------
+NON_CHAT_WORDS = ("embedding", "image", "tts", "audio", "veo", "imagen", "live", "omni",
+                  "whisper", "dall-e", "moderation", "transcribe", "realtime", "search")
+
+
+def list_models(client) -> list[str]:
+    """Names of the chat models this API key can use (asks the provider's model list)."""
+    names = {m.id.removeprefix("models/") for m in client.models.list()}
+    return sorted(n for n in names if not any(w in n.lower() for w in NON_CHAT_WORDS))
+
+
+def candidate_models(client, provider: str, preferred: str) -> list[str]:
+    """The preferred model first, then other Gemini 'flash' models as back-ups."""
+    if provider != "gemini":
+        return [preferred]
+    try:
+        names = [n for n in list_models(client) if "flash" in n and n != preferred]
+    except Exception:
+        names = []
+
+    def version(name):
+        found = re.search(r"\d+(?:\.\d+)?", name)
+        return float(found.group()) if found else 0.0
+
+    is_test = lambda n: "preview" in n or "exp" in n  # noqa: E731
+    stable = sorted([n for n in names if not is_test(n) and "lite" not in n], key=version, reverse=True)
+    lite = sorted([n for n in names if not is_test(n) and "lite" in n], key=version, reverse=True)
+    previews = sorted([n for n in names if is_test(n)], key=version, reverse=True)
+    return ([preferred] + stable + lite + previews)[:8]
+
+
+def find_working_model(client, provider: str, preferred: str | None = None,
+                       sleep_fn=time.sleep) -> str:
+    """Send one short test message. Free models are sometimes overloaded, so if the
+    preferred model does not answer, try the next one in candidate_models()."""
+    preferred = preferred or PROVIDER_SETTINGS[provider]["model"]
+    print("Checking that the model answers...")
+    for name in candidate_models(client, provider, preferred):
+        probe = StudyBuddyChat(client, provider=provider, model=name, max_retries=1, sleep_fn=sleep_fn)
+        probe.ask_once("Reply with the single word: ready")
+        if probe.last_error is None:
+            if name != preferred:
+                print(f"-> {preferred} is busy or unavailable right now, so using {name} instead.")
+            else:
+                print(f"-> {name} is working.")
+            return name
+        if probe.last_error == AUTH_ERROR_MESSAGE or "credit" in probe.last_error:
+            raise ChatError(probe.last_error)  # the key is the problem, not the model
+        print(f"   {name}: not available ({probe.last_error})")
+    raise ChatError("No model answered. The free servers may be busy - wait a few minutes and "
+                    "try again, or set GEMINI_MODEL to a model from option 4 / --list-models.")
+
+
 # ======================================================================
 # SECTION 6: INTERACTIVE COMMAND-LINE APP
 # ======================================================================
@@ -445,16 +511,6 @@ def ask_key_if_missing(key: str | None) -> str | None:
     typed = getpass.getpass("Paste your Gemini (or OpenAI) API key - typing is hidden, "
                             "not saved - or press Enter for demo mode: ").strip()
     return typed or None
-
-
-NON_CHAT_WORDS = ("embedding", "image", "tts", "audio", "veo", "imagen", "live", "omni",
-                  "whisper", "dall-e", "moderation", "transcribe", "realtime", "search")
-
-
-def list_models(client) -> list[str]:
-    """Names of the chat models this API key can use (asks the provider's model list)."""
-    names = {m.id.removeprefix("models/") for m in client.models.list()}
-    return sorted(n for n in names if not any(w in n.lower() for w in NON_CHAT_WORDS))
 
 
 def show_models() -> None:
@@ -485,9 +541,12 @@ def build_assistant() -> StudyBuddyChat:
     try:
         client = create_client(key)
         provider = detect_provider(key)
-        bot = StudyBuddyChat(client, provider=provider)
-        print(f"API key loaded ({mask_key(key)}). Provider: {provider}, model: {bot.model}")
-        return bot
+        print(f"API key loaded ({mask_key(key)}). Provider: {provider}")
+        model = find_working_model(client, provider)
+        return StudyBuddyChat(client, provider=provider, model=model)
+    except ChatError as err:
+        print(f"[warning] {err}\n[warning] Starting in DEMO MODE (no real AI replies).")
+        return StudyBuddyChat(DemoClient(), model="demo")
     except MissingAPIKeyError as err:
         print(f"[warning] {err}\n[warning] Starting in DEMO MODE (no real AI replies).")
         return StudyBuddyChat(DemoClient(), model="demo")
