@@ -11,8 +11,9 @@ Save the screenshots here with these exact names so the links in the Lab 2 READM
 | `04_exception_tests.png` | Step 10 outputs (all 5 error tests) |
 | `05_batch_results_table.png` | Step 11 results table |
 | `06_interactive_chat.png` | Step 13 live chat with 2–3 questions |
-| `07_unit_tests_passed.png` | Option 1 of `run_lab2.bat` (or `python -m pytest -v`) showing 21 passed |
+| `07_unit_tests_passed.png` | Option 1 of `run_lab2.bat` (or `python -m pytest -v`) showing all tests passed |
 | `08_live_report.png` | `results/lab2_test_report.html` in the browser after option 2 (checks summary) |
+| `09_live_tests_terminal.png` | The terminal during option 2: model check, then A–D sections with PASS/FAIL |
 
 To run the unit tests in Colab: upload `studybuddy_chat.py` and the `tests` folder, then run
 `!python -m pytest -v`.

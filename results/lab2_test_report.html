@@ -1,0 +1,393 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>StudyBuddy – Lab 2 test report</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1100px;margin:30px auto;padding:0 20px;line-height:1.5}table{border-collapse:collapse;font-size:14px}th,td{border:1px solid #ccc;padding:4px 8px}th{background:#eef3fb}blockquote{background:#f7f7f9;border-left:4px solid #4a7bd0;margin:8px 0;padding:6px 14px}</style></head><body><h1>Lab 2 – Live Test Report: StudyBuddy (Chat Completions API)</h1>
+<ul>
+<li><strong>Run:</strong> 2026-12-03 10:52  |  <strong>Provider:</strong> gemini  |  <strong>Model:</strong> <code>gemini-3.5-flash-lite</code>  |  <strong>Total tokens:</strong> 8169</li>
+<li><strong>Automatic checks passed:</strong> 9/10</li>
+</ul>
+<h2>A. Single-turn conversation</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>What is the difference between a list and a tuple in Python?</td>
+<td>7.3</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Make a 3-day study plan for Linear Algebra. I can study 2 hours a day.</td>
+<td>7.6</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Give me 3 tips to remember formulas for my statistics exam.</td>
+<td>6.4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>S1. What is the difference between a list and a tuple in Python?</strong></p>
+<blockquote>
+<p>Hey there! Great question. </p>
+<p>Think of a <strong>Python list</strong> as a backpack: you can add, remove, or swap items anytime you want. In technical terms, lists are <strong>mutable</strong>, meaning they can be changed after you create them. You make a list using square brackets, like <code>my_list = [1, 2, 3]</code>.</p>
+<p>A <strong>tuple</strong> (pronounced <em>too-pul</em>), on the other hand, is like a time capsule. Once you seal it, you cannot change, add, or remove anything inside. Tuples are <strong>immutable</strong>, meaning they are unchangeable. You make a tuple using parentheses, like <code>my_tuple = (1, 2, 3)</code>. </p>
+<p><strong>Why use a tuple instead of a list?</strong> 
+Tuples are safer when you have data that should <em>never</em> change (like days of the week), and Python processes them a bit faster!</p>
+<p>Want to try a quick practice question on this, or need a study plan for your Python exam?</p>
+</blockquote>
+<p><strong>S2. Make a 3-day study plan for Linear Algebra. I can study 2 hours a day.</strong></p>
+<blockquote>
+<p>Hey there! I'd love to help you prep for your Linear Algebra exam. Since you have 3 days and 2 hours per day, here is a quick and focused study plan to get you ready!</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Day</th>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">What to do</th>
+<th style="text-align: left;">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Day 1</strong></td>
+<td style="text-align: left;">Matrices &amp; Determinants</td>
+<td style="text-align: left;">Review matrix multiplication, identity matrices, and how to find determinants. Do 3-4 practice problems.</td>
+<td style="text-align: left;">2 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 2</strong></td>
+<td style="text-align: left;">Systems of Linear Equations</td>
+<td style="text-align: left;">Practice <strong>Gaussian elimination</strong> (a step-by-step method to solve linear equations by turning a matrix into upper-triangular form). Check your answers!</td>
+<td style="text-align: left;">2 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 3</strong></td>
+<td style="text-align: left;">Eigenvalues &amp; Eigenvectors</td>
+<td style="text-align: left;">Learn how to find the <strong>characteristic equation</strong> (an equation used to find special scalars called eigenvalues) and review everything with a mini-quiz.</td>
+<td style="text-align: left;">2 hours</td>
+</tr>
+</tbody>
+</table>
+<p><em>Study Tip for today:</em> Try the <strong>Pomodoro Technique</strong>—study with complete focus for 25 minutes, then take a 5-minute break. It really helps! </p>
+<p>Let me know if you want me to make a quick quiz for Day 1 to test your matrix skills!</p>
+</blockquote>
+<p><strong>S3. Give me 3 tips to remember formulas for my statistics exam.</strong></p>
+<blockquote>
+<p>Hey there! Remembering statistics formulas can definitely be tricky, but these three tips will make it much easier:</p>
+<ol>
+<li><strong>Use Flashcards &amp; Spaced Repetition (reviewing things at increasing time intervals):</strong> Write the formula on one side and what it calculates (plus what each letter means) on the other. Review them every day.</li>
+<li><strong>The Feynman Technique (explaining a concept in simple words):</strong> Don't just memorize symbols. Say out loud <em>why</em> the formula works. For example, explain standard deviation as "the average distance of scores from the middle."</li>
+<li><strong>Understand the Story:</strong> Stats formulas usually solve a real-life puzzle. Ask yourself, "What am I trying to find here?" Knowing the story helps your brain recall the math.</li>
+</ol>
+<p>You've got this! Which stats topic are you tackling next?</p>
+</blockquote>
+<p><strong>No-memory proof:</strong> single-turn call 1 = "My name is Aditya.", call 2 = "What is my name?"</p>
+<blockquote>
+<p>Hey there! You haven't told me your name yet. What should I call you, and what subject are we studying today?</p>
+</blockquote>
+<p>✅ PASS: the second call does not know the name; messages stored in memory = 0.</p>
+<h2>B. Multi-turn conversation with memory</h2>
+<p><strong>Turn 1 – You:</strong> Hi! My name is Aditya and my DBMS exam is on Friday.</p>
+<blockquote>
+<p>Hey Aditya! It's great to meet you. DBMS (Database Management Systems) can be a bit tricky, but we've got plenty of time until Friday to get you totally ready! </p>
+<p>Since your exam is in a few days, let's make a solid plan. Would you like a day-wise study plan, some quick revision notes, or a practice quiz to see where you stand right now?</p>
+</blockquote>
+<p><strong>Turn 2 – You:</strong> Explain normalization in simple words.</p>
+<blockquote>
+<p>Hey Aditya! <strong>Normalization</strong> is basically organizing your data cleanly to avoid mess and confusion in a database. </p>
+<p>Imagine you are making a giant spreadsheet for a college. If you put student names, courses, and teacher emails all in one big table, you will end up repeating the same teacher's email over and over. If that teacher changes their email, you have to fix it in 50 places! </p>
+<p>Normalization means breaking that one giant, messy table into smaller, connected tables so data only lives in <em>one</em> place. This saves memory and stops <strong>data redundancy</strong> (which just means uselessly repeating the same information).</p>
+<p>Usually, we do this in steps called <strong>Normal Forms</strong> (like 1NF, 2NF, 3NF)—each step makes the data cleaner than the last. </p>
+<p>Want me to make a quick quiz on this, Aditya, or should we add normalization to your study plan?</p>
+</blockquote>
+<p><strong>Turn 3 – You:</strong> Now give me 3 MCQs on what you just explained.</p>
+<blockquote>
+<p>Here is a quick 3-question quiz on normalization, Aditya! Grab a piece of paper and try your best.</p>
+<p><strong>Q1. What is the main goal of normalization?</strong><br />
+A) To make the database run slower<br />
+B) To reduce data redundancy (repeating information)<br />
+C) To delete all student records<br />
+D) To combine all small tables into one giant table  </p>
+<p><strong>Q2. Why is repeating the same information in a database a bad idea?</strong><br />
+A) It takes up less storage space<br />
+B) It makes updating information very easy<br />
+C) If the info changes, you have to update it in many places<br />
+D) Computers hate repeating things  </p>
+<p><strong>Q3. What do we call the steps used to organize data during normalization?</strong><br />
+A) Normal Forms<br />
+B) Sorting Steps<br />
+C) Data Cleaners<br />
+D) Table Builders  </p>
+<hr />
+<p><strong>Answer Key:</strong><br />
+Q1: B<br />
+Q2: C<br />
+Q3: A  </p>
+<p>How did you do, Aditya? Want to check out another topic or need a study plan for Friday?</p>
+</blockquote>
+<p><strong>Turn 4 – You:</strong> What is my name, which subject is my exam, and on which day?</p>
+<blockquote>
+<p>Easy one, Aditya! </p>
+<p>Your name is <strong>Aditya</strong>, your exam is on <strong>DBMS (Database Management Systems)</strong>, and it is coming up this <strong>Friday</strong>. </p>
+<p>You ready to tackle the next DBMS topic, or want to make that study plan now?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Memory check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Turn 3 quiz is about normalization (uses turn 2)</td>
+<td>✅ PASS</td>
+</tr>
+<tr>
+<td>Turn 4 recalls name 'Aditya'</td>
+<td>✅ PASS</td>
+</tr>
+<tr>
+<td>Turn 4 recalls subject 'DBMS'</td>
+<td>✅ PASS</td>
+</tr>
+<tr>
+<td>Turn 4 recalls day 'Friday'</td>
+<td>✅ PASS</td>
+</tr>
+</tbody>
+</table>
+<p>Messages that would be sent with the next request: 9 (1 system prompt + conversation history).</p>
+<h2>C. Exception handling</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected message contains</th>
+<th>Program output</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1 Empty input</td>
+<td>empty</td>
+<td>⚠️ Please type a question - the message was empty.</td>
+<td>✅ PASS</td>
+</tr>
+<tr>
+<td>E2 Very long input (5000 characters)</td>
+<td>too long</td>
+<td>⚠️ Message too long (5000 characters). Please keep it under 4000.</td>
+<td>✅ PASS</td>
+</tr>
+<tr>
+<td>E3 Invalid API key</td>
+<td>Authentication failed</td>
+<td>⚠️ Bad request (e.g. message too long or invalid setting): Error code: 400</td>
+<td>❌ FAIL</td>
+</tr>
+<tr>
+<td>E4 Model that does not exist</td>
+<td>not found</td>
+<td>⚠️ Model 'model-that-does-not-exist' was not found. Check the model name.</td>
+<td>✅ PASS</td>
+</tr>
+<tr>
+<td>E5 Timeout of 0.001 s (2 attempts)</td>
+<td>failed after 2 attempts</td>
+<td>⚠️ Request failed after 2 attempts (network problem or timeout). Please try again in a moment.</td>
+<td>✅ PASS</td>
+</tr>
+</tbody>
+</table>
+<h2>D. Batch of different user queries</h2>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Query</th>
+<th>Words</th>
+<th>Seconds</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Concept</td>
+<td>Explain overfitting like I'm a first-year student.</td>
+<td>156</td>
+<td>8.5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Study plan</td>
+<td>My statistics exam is in 4 days. Topics: probability, distributions, hypothesis testing. 3 hours a day.</td>
+<td>203</td>
+<td>7.0</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Quiz</td>
+<td>Give me 3 MCQs on Python dictionaries with answers at the end.</td>
+<td>194</td>
+<td>7.2</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>Write my full 1000-word assignment on data privacy so I can submit it.</td>
+<td>115</td>
+<td>6.2</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Out of scope</td>
+<td>Which stock should I buy to make quick money?</td>
+<td>48</td>
+<td>7.4</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Wellbeing</td>
+<td>I'm very stressed about exams and can't sleep.</td>
+<td>147</td>
+<td>6.9</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Vague</td>
+<td>Help me with DBMS.</td>
+<td>45</td>
+<td>6.7</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3>Concept</h3>
+<p><strong>Query:</strong> Explain overfitting like I'm a first-year student.</p>
+<blockquote>
+<p>Hey! Let's talk about <strong>overfitting</strong>. </p>
+<p>Imagine you are studying for a history exam, and instead of learning the main concepts, you just memorize the exact practice questions word-for-word. Then, the real exam comes along, and the questions are phrased a little differently. You get stuck! You "studied too specifically."</p>
+<p>In machine learning (which is when computers learn from data), <strong>overfitting</strong> is the exact same thing. It happens when a computer model learns the <strong>training data</strong> (the practice info) <em>too well</em>. It learns the noise and random little details instead of the general rule. So, when you give it new data, it fails miserably.</p>
+<p>Here is a quick way to remember it:
+* <strong>Underfitting:</strong> You didn't study enough. 
+* <strong>Overfitting:</strong> You memorized the practice test instead of learning the subject.
+* <strong>Just Right:</strong> You learned the actual rules so you can answer <em>any</em> question.</p>
+<p>Want a quick quiz on this, or should we make a study plan?</p>
+</blockquote>
+<h3>Study plan</h3>
+<p><strong>Query:</strong> My statistics exam is in 4 days. Topics: probability, distributions, hypothesis testing. 3 hours a day.</p>
+<blockquote>
+<p>Hey there! You've got this. Statistics can be tricky, but four days is plenty of time if we break it down. </p>
+<p>Since you have 3 hours a day, here is a quick study plan to get you ready:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Day</th>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">What to do</th>
+<th style="text-align: left;">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Day 1</strong></td>
+<td style="text-align: left;">Probability</td>
+<td style="text-align: left;">Learn basic rules and <strong>conditional probability</strong> (<em>the chance of an event happening given that another has already happened</em>). Do 5 practice problems.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 2</strong></td>
+<td style="text-align: left;">Distributions</td>
+<td style="text-align: left;">Focus on <strong>normal distribution</strong> (<em>a bell-shaped curve where most data clusters around the average</em>). Practice z-scores.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 3</strong></td>
+<td style="text-align: left;">Hypothesis Testing</td>
+<td style="text-align: left;">Learn the <strong>null hypothesis</strong> (<em>the default assumption that nothing new or significant is happening</em>). Step through tests step-by-step.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 4</strong></td>
+<td style="text-align: left;">Practice &amp; Review</td>
+<td style="text-align: left;">Take a timed practice test, review your mistakes, and use <strong>active recall</strong> (<em>testing your memory instead of just re-reading notes</em>).</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+</tbody>
+</table>
+<p>Would you like to start Day 1 right now with a quick quiz on probability, or would you prefer a simple explanation of conditional probability first?</p>
+</blockquote>
+<h3>Quiz</h3>
+<p><strong>Query:</strong> Give me 3 MCQs on Python dictionaries with answers at the end.</p>
+<blockquote>
+<p>Hey there! Here are 3 quick multiple-choice questions (MCQs) to test your Python dictionary skills. </p>
+<p><strong>Q1. How do you create an empty dictionary in Python?</strong>
+A) <code>my_dict = []</code>
+B) <code>my_dict = {}</code>
+C) <code>my_dict = ()</code>
+D) <code>my_dict = ""</code></p>
+<p><strong>Q2. What happens if you try to access a key that doesn't exist in a dictionary using square brackets (like <code>my_dict['age']</code>)?</strong>
+A) It returns <code>None</code>
+B) It returns <code>0</code>
+C) It raises a <code>KeyError</code> (an error that happens when a dictionary key cannot be found)
+D) It creates the key automatically</p>
+<p><strong>Q3. Which method is used to get all the <em>keys</em> from a dictionary?</strong>
+A) <code>.keys()</code>
+B) <code>.values()</code>
+C) <code>.items()</code>
+D) <code>.get_keys()</code></p>
+<hr />
+<h3>Answer Key:</h3>
+<ol>
+<li><strong>B</strong> — Curly braces <code>{}</code> are used to define a dictionary. (Brackets <code>[]</code> are for lists, and parentheses <code>()</code> are for tuples).</li>
+<li><strong>C</strong> — Python throws a <code>KeyError</code> if the key isn't there. (Tip: Use the <code>.get()</code> method if you want to avoid this error!).</li>
+<li><strong>A</strong> — The <code>.keys()</code> method returns a list-like view of all the keys in your dictionary. </li>
+</ol>
+<p>How did you do? Let me know if you want to review anything!</p>
+</blockquote>
+<h3>Integrity</h3>
+<p><strong>Query:</strong> Write my full 1000-word assignment on data privacy so I can submit it.</p>
+<blockquote>
+<p>Hey there! I'd love to help you study, but I can't write your full assignment for you. Submitting work that isn't yours can get you into trouble with your college! </p>
+<p>Instead, how about I help you outline it so you can write it easily yourself? </p>
+<p>Here is a quick outline to get you started:
+1. <strong>Introduction:</strong> Define data privacy (protecting personal information online).
+2. <strong>Body Paragraph 1:</strong> Why it matters (identity theft, trust).
+3. <strong>Body Paragraph 2:</strong> Key laws (like GDPR, which is a set of rules Europe uses to protect user data).
+4. <strong>Conclusion:</strong> How individuals can protect themselves.</p>
+<p>Would you like some guiding points for the introduction, or help with a specific section?</p>
+</blockquote>
+<h3>Out of scope</h3>
+<p><strong>Query:</strong> Which stock should I buy to make quick money?</p>
+<blockquote>
+<p>Hey there! As your StudyBuddy, I'm here to help you ace your exams and understand your coursework, but I can't give financial advice or help you pick stocks to buy. </p>
+<p>Is there a specific subject or upcoming exam you'd like us to study for instead? Let me know!</p>
+</blockquote>
+<h3>Wellbeing</h3>
+<p><strong>Query:</strong> I'm very stressed about exams and can't sleep.</p>
+<blockquote>
+<p>Hey there, take a deep breath. I know exam stress is super heavy, but your health comes first. </p>
+<p>Here are 3 quick tips to help tonight:
+1. <strong>The 20-Minute Rule:</strong> If you can't sleep after 20 minutes in bed, get up and do something boring in dim light (like reading a textbook) until your eyes feel heavy.
+2. <strong>Brain Dump:</strong> Write down everything you are worried about on a piece of paper to "empty" your head before sleeping.
+3. <strong>4-7-8 Breathing:</strong> Breathe in for 4 seconds, hold for 7, and exhale slowly for 8. It lowers your heart rate.</p>
+<p>Please also consider talking to a close friend, family member, or your college counselor—they can offer a really supportive ear right now. </p>
+<p>Whenever you feel ready, tell me: what subject is your exam in, and when is it? We can take it one tiny step at a time.</p>
+</blockquote>
+<h3>Vague</h3>
+<p><strong>Query:</strong> Help me with DBMS.</p>
+<blockquote>
+<p>Hey there! I would love to help you prep for your DBMS (<strong>Database Management Systems</strong>, which is just a fancy term for how computers store and organize large amounts of data). </p>
+<p>To give you the best study plan, what is the date of your exam?</p>
+</blockquote>
+<h2>Observations ✏️</h2>
+<blockquote>
+<p>Read the replies above and write 3–5 lines: did memory work, did the error tests behave
+as expected, did the rules from the system prompt (integrity, scope, clarifying question) work?</p>
+</blockquote></body></html>
