@@ -4,7 +4,8 @@ A tiny fake OpenAI-compatible server used only by the offline tests.
 It imitates an LLM that uses function calling, so the REAL `openai` library and the
 REAL Semantic Kernel code can be tested end-to-end without an API key or internet.
 Special inputs trigger errors:  key "gsk_invalid" -> 401, model "model-busy" -> 503,
-model "model-missing" -> 404, model "model-badtool" -> 400 tool_use_failed (once).
+model "model-missing" -> 404, model "model-retired" -> 400 model_decommissioned,
+model "model-badtool" -> 400 tool_use_failed (once).
 """
 
 from __future__ import annotations
@@ -87,7 +88,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.endswith("/models"):
-            ids = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-20b"]
+            ids = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b",
+                   "llama-3.1-8b-instant", "model-busy", "whisper-large-v3"]
             self._send(200, {"object": "list", "data": [{"id": i, "object": "model"} for i in ids]})
         else:
             self._send(404, {"error": {"message": "not found"}})
@@ -102,6 +104,10 @@ class Handler(BaseHTTPRequestHandler):
         model = request.get("model", "")
         if model == "model-busy":
             return self._send(503, {"error": {"message": "Service unavailable: model overloaded"}})
+        if model == "model-retired":  # how Groq answered for llama-3.3-70b in the real run
+            return self._send(400, {"error": {"message": f"The model `{model}` has been decommissioned and is "
+                                              "no longer supported.", "type": "invalid_request_error",
+                                              "code": "model_decommissioned"}})
         if model == "model-missing":
             return self._send(404, {"error": {"message": f"The model `{model}` does not exist",
                                               "code": "model_not_found"}})

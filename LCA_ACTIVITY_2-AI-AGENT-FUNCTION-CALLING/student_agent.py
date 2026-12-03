@@ -38,9 +38,11 @@ from openai import OpenAI
 PROVIDER_SETTINGS = {
     "groq": {      # FREE: https://console.groq.com/keys (keys start with "gsk_")
         "base_url": "https://api.groq.com/openai/v1",
-        "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),  # supports parallel tool calls
-        "backup_models": ["llama-3.1-8b-instant", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
-        "min_interval": 2.0,       # seconds between calls (free tier has per-minute limits)
+        # Groq retires models over time (llama-3.3-70b was decommissioned), so the agent
+        # checks which models the key can use and picks the first available one below.
+        "model": os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),  # supports parallel tool calls
+        "backup_models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"],
+        "min_interval": 3.0,       # seconds between calls (free tier has per-minute token limits)
         "rate_limit_wait": 15,     # seconds to wait after "too many requests"
         "server_error_wait": 5,    # seconds to wait after "server busy"
     },
@@ -73,9 +75,12 @@ calculate_mean, identify_weak_subject and calculate_percentage.
 Rules:
 1. ALWAYS use the tools for calculations. Never calculate averages, percentages or minimums yourself.
 2. Pass every subject and mark exactly as the student wrote them, as a list of {"subject", "score"}
-   items. Do not correct, round or guess any number.
+   items. Do not correct, round or guess any number. Even if a mark looks impossible (negative or
+   above the maximum), still call the tool: the Python function validates the marks. Never suggest
+   what the correct mark might be.
 3. If the student asks for several things, call every tool that is needed (several tools at once is fine).
 4. If marks or subject names are missing, do NOT call a tool. Ask the student for the missing marks.
+   If the student gives marks but does not say what to calculate, calculate all three.
 5. If a tool result contains "error", explain the problem simply and ask for corrected marks.
 6. If the question is not about analysing marks, politely say you can only help with marks analysis
    (average, weakest subject and percentage). Do not answer the unrelated question.
@@ -416,6 +421,9 @@ class StudentPerformanceAgent:
                 text = _error_text(err).lower()
                 if "api key" in text or "api_key" in text:
                     raise AgentError("Authentication failed: the API key is invalid. Check GROQ_API_KEY.") from None
+                if "decommissioned" in text or "model_not_found" in text or "does not exist" in text:
+                    raise AgentError(f"Model '{self.model}' is no longer available (decommissioned or "
+                                     "not found). Choose another model.") from None
                 if ("tool_use_failed" in text or "failed to call a function" in text
                         or "tool call validation" in text) and not format_retry_done:
                     # The model produced a badly formatted tool call: try once more, more strictly.
@@ -504,7 +512,16 @@ def find_working_model(client, provider: str, preferred: str | None = None,
     try the provider's backup models."""
     settings = PROVIDER_SETTINGS[provider]
     preferred = preferred or settings["model"]
-    candidates = [preferred] + [m for m in settings["backup_models"] if m != preferred]
+    candidates = list(dict.fromkeys([preferred, settings["model"], *settings["backup_models"]]))
+    try:  # skip models this key cannot use (e.g. decommissioned ones)
+        available = set(list_models(client))
+        usable = [m for m in candidates if m in available]
+        skipped = [m for m in candidates if m not in available]
+        if skipped:
+            print(f"   not offered to this key (skipped): {', '.join(skipped)}")
+        candidates = usable or candidates
+    except Exception:
+        pass  # if the model list is unavailable, simply try the candidates in order
     print("Checking that the model answers...")
     for name in candidates:
         probe = StudentPerformanceAgent(client, provider, name, max_retries=1, sleep_fn=sleep_fn)
@@ -516,7 +533,7 @@ def find_working_model(client, provider: str, preferred: str | None = None,
                 raise
             print(f"   {name}: not available ({err})")
             continue
-        print(f"-> using {name}" + ("" if name == preferred else f" ({preferred} was not available)"))
+        print(f"-> using {name}" + ("" if name == preferred else f" ({preferred} is not available)"))
         return name
     raise AgentError("No model answered. The free servers may be busy - try again in a few minutes.")
 
@@ -554,6 +571,8 @@ def build_agent() -> StudentPerformanceAgent | None:
 def main() -> None:
     if "--list-models" in sys.argv:
         key = ask_key_if_missing(load_api_key())
+        if not key:
+            print("No API key given - cannot list models.")
         if key:
             provider = detect_provider(key)
             try:
@@ -568,6 +587,7 @@ def main() -> None:
     print("=" * 64)
     print(" Student Performance Agent  (type 'exit' to quit)")
     print(" Example: My marks in Python, Statistics and ML are 85, 65 and 90.")
+    print("          (or just: Python: 85, Statistics: 65, ML: 90)")
     print("          Calculate my average and identify my weakest subject.")
     print("=" * 64)
     agent = build_agent()

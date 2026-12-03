@@ -41,9 +41,10 @@ def parse_marks_text(text: str) -> list[dict]:
         part = part.strip()
         if not part:
             continue
-        match = re.match(r"^(.*?)[\s]*[:=][\s]*(.+)$", part)
-        if not match:
-            raise sa.MarksError(f"Could not read '{part}'. Use the format 'Subject: mark'.")
+        match = (re.match(r"^(.*?)[\s]*[:=][\s]*(.+)$", part)          # "Maths: 56" / "Maths=56"
+                 or re.match(r"^(.*?[^\s\d-])\s+(-?\d+(?:\.\d+)?)$", part))  # "Maths 56"
+        if not match or not match.group(1).strip():
+            raise sa.MarksError(f"Could not read '{part}'. Use the format 'Subject: mark', e.g. 'Maths: 56'.")
         items.append({"subject": match.group(1).strip(), "score": match.group(2).strip()})
     return items
 
@@ -155,7 +156,8 @@ async def generate_report(kernel: Kernel, marks_text: str, max_marks: str = "100
     report = "\n".join([
         "STUDENT PERFORMANCE REPORT",
         f"Marks: {marks_text}",
-        f"Average marks: {mean['average_marks']} ({mean['number_of_subjects']} subjects)",
+        f"Average marks: {mean['average_marks']} ({mean['number_of_subjects']} "
+        f"subject{'s' if mean['number_of_subjects'] != 1 else ''})",
         f"Weakest subject: {weak['weakest_subject']} ({weak['lowest_marks']} marks)",
         f"Total: {pct['total_obtained']}/{pct['total_maximum']}  ->  {pct['percentage']}%",
         "",

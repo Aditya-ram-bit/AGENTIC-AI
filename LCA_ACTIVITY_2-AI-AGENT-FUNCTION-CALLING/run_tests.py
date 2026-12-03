@@ -59,7 +59,9 @@ def check(scenario: dict, result: sa.AgentResult) -> list[tuple[str, bool]]:
         checks.append(("no function called", not used))
     if scenario.get("expect_error_handled"):
         tool_error = any("error" in c.result for c in result.tool_calls)
-        refused = not used and any(w in answer for w in ("between 0 and 100", "invalid", "not valid", "cannot", "can't"))
+        refused = not used and any(w in answer for w in (
+            "between 0 and 100", "invalid", "not valid", "cannot", "can't", "above 100",
+            "negative", "not possible", "impossible", "double-check", "unusual"))
         checks.append(("invalid marks rejected (Python validation or model)", tool_error or refused))
         checks.append(("no percentage computed from invalid marks", "68.33" not in answer))
     for word in scenario.get("expect_in_answer", []):

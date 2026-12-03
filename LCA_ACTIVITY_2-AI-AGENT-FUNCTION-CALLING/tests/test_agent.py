@@ -148,7 +148,8 @@ def test_badly_formatted_tool_call_is_retried(fake):
 def test_busy_model_falls_back_to_backup(fake, monkeypatch):
     monkeypatch.setitem(sa.PROVIDER_SETTINGS["groq"], "backup_models", ["llama-3.1-8b-instant"])
     client = sa.create_client("gsk_test_key_123", "groq")
-    assert sa.find_working_model(client, "groq", "model-busy", sleep_fn=lambda s: None) == "llama-3.1-8b-instant"
+    # model-busy is offered but answers 503 -> falls back to the default model
+    assert sa.find_working_model(client, "groq", "model-busy", sleep_fn=lambda s: None) == "qwen/qwen3.8-27b"
 
 
 def test_provider_detection(monkeypatch):
@@ -194,3 +195,28 @@ def test_semantic_function_runs_through_the_kernel(fake):
     assert "Statistics is the weakest subject" in result["interpretation"]
     prompt_sent = fake.requests[-1]["messages"][-1]["content"]
     assert "Average marks: 80" in prompt_sent and "Statistics (65 marks)" in prompt_sent
+
+
+# ---------------------------------------------------------------- model availability (real-run findings)
+def test_decommissioned_model_gives_clear_message(fake):
+    result = make_agent("model-retired").run(rt.SCENARIOS[0]["query"])
+    assert "no longer available" in result.answer
+
+
+def test_default_model_is_one_the_key_can_use(fake):
+    client = sa.create_client("gsk_test_key_123", "groq")
+    assert sa.find_working_model(client, "groq", sleep_fn=lambda s: None) == "qwen/qwen3.8-27b"
+
+
+def test_models_not_offered_to_the_key_are_skipped(fake, capsys):
+    client = sa.create_client("gsk_test_key_123", "groq")
+    chosen = sa.find_working_model(client, "groq", "llama-3.3-70b-versatile", sleep_fn=lambda s: None)
+    assert chosen == "qwen/qwen3.8-27b"
+    assert "(skipped): llama-3.3-70b-versatile" in capsys.readouterr().out
+
+
+def test_sk_parser_accepts_space_format_and_singular_subject():
+    import sk_integration as ski
+    assert ski.parse_marks_text("Maths 56") == [{"subject": "Maths", "score": "56"}]
+    result = asyncio.run(ski.generate_report(ski.build_kernel(), "Maths: 56"))
+    assert "(1 subject)" in result["report"]
