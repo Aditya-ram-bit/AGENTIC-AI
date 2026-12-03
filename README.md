@@ -161,14 +161,15 @@ python -m pytest -v             # run the 31 offline tests (no key needed)
   path, the Gemini provider and the busy-model fallback; `tests/test_live_tests.py` checks the
   live-test script. **Result: 31/31 passed** (29/29 on the 3 Dec run, before 2 tests were added for the E3 fix).
 * **Live tests (real API), 3 Dec 2026:** Gemini free tier, `gemini-3.5-flash-lite`.
-  Single-turn ✅, no-memory proof ✅, multi-turn memory (name, subject, day recalled) ✅,
-  7 batch queries ✅, error tests 4/5 on the first run. **Automatic checks: 9/10.**
-  The failed check (E3, invalid key reported as "bad request") was caused by Gemini putting the reason
-  inside the error body; the code was fixed and two unit tests were added.
-  Full replies: [`results/lab2_test_report.md`](results/lab2_test_report.md) · summary:
+  Single-turn ✅, no-memory proof ✅, multi-turn memory (name, subject, day recalled) ✅, 7 batch queries ✅.
+  Run 1 passed **9/10** automatic checks: the invalid-key test (E3) was reported as "bad request"
+  because Gemini puts the reason inside the error body. After fixing that, **run 2 passed 10/10**.
+  Latest replies: [`results/lab2_test_report.md`](results/lab2_test_report.md) · both runs and the summary:
   [`test_results.md`](test_results.md).
+* **Google Colab:** key read from Colab Secrets (masked in the output), batch table and interactive
+  chat with memory. See section B5 of [`test_results.md`](test_results.md).
 
-![Lab 2 live test report](screenshots/08_live_report.png)
+![Lab 2 live test report – run 2, 10/10](screenshots/08_live_report.png)
 
 ## 7. Screenshots
 
@@ -177,12 +178,17 @@ See [`screenshots/README.md`](screenshots/README.md) for the full list.
 **Batch file run (3 Dec 2026):**
 [interactive chat](screenshots/06_interactive_chat.png) •
 [unit tests 29/29](screenshots/07_unit_tests_passed.png) •
-[live test report](screenshots/08_live_report.png) •
+[live test report run 2, 10/10](screenshots/08_live_report.png) •
 [live tests in the terminal](screenshots/09_live_tests_terminal.png)
 
-**Colab notebook run:** after running the notebook in Colab, add screenshots `01`–`05` as listed in
-[`screenshots/README.md`](screenshots/README.md) (API key loaded, single-turn, multi-turn memory,
-exception tests, batch results table).
+**Batch file run, continued:**
+[live test report run 1, 9/10](screenshots/08_live_report_run1.png)
+
+**Google Colab run:**
+[API key loaded from Colab Secrets](screenshots/01_api_key_loaded.png) •
+[batch results table](screenshots/05_batch_results_table.png) •
+[batch replies](screenshots/05b_batch_replies.png) •
+[interactive chat with memory](screenshots/10_colab_interactive_chat.png)
 
 ## 8. Learning outcomes
 

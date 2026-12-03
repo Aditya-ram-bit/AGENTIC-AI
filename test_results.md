@@ -21,12 +21,17 @@ After the E3 fix below, two more tests were added: **31/31 passed**.
 
 ## B. Live tests with the real API
 
-Run on **3 Dec 2026, 10:52** with option 2 of `run_lab2.bat`.
-Provider: Gemini free tier, model `gemini-3.5-flash-lite` (the default `gemini-3.8-flash` and other
-flash models returned "503 server busy", so the program switched automatically).
-Total tokens: 8,169. Automatic checks: **9/10 passed**.
-Full replies: [`results/lab2_test_report.md`](results/lab2_test_report.md) ·
-screenshots: [terminal](screenshots/09_live_tests_terminal.png), [report](screenshots/08_live_report.png)
+Option 2 of `run_lab2.bat`, Gemini free tier, model `gemini-3.5-flash-lite`. The default
+`gemini-3.8-flash` and other flash models returned "503 server busy", so the program switched automatically.
+
+| Run | Time (3 Dec 2026) | Automatic checks | Tokens | Report |
+|-----|-------------------|------------------|--------|--------|
+| 1 | 10:52 | **9/10**: E3 failed | 8,169 | [run_20261203_1052](results/run_20261203_1052/lab2_test_report.md) · [screenshot](screenshots/08_live_report_run1.png) |
+| 2 (after the E3 fix) | 11:18 | **10/10** | 8,176 | [run_20261203_1118](results/run_20261203_1118/lab2_test_report.md) · [screenshot](screenshots/08_live_report.png) |
+
+Latest full report: [`results/lab2_test_report.md`](results/lab2_test_report.md) ·
+terminal of run 1: [screenshot 09](screenshots/09_live_tests_terminal.png).
+The tables below describe run 1; run 2 gave equivalent replies and all checks passed.
 
 ### B1. Single-turn
 
@@ -54,7 +59,7 @@ The next request would send 9 messages (1 system prompt + 8 history messages), w
 |---|------|----------|----------|-------|
 | E1 | Empty input `"   "` | "message was empty", no API call | ⚠️ Please type a question - the message was empty. | ✅ |
 | E2 | 5000-character input | "Message too long", no API call | ⚠️ Message too long (5000 characters). Please keep it under 4000. | ✅ |
-| E3 | Invalid API key | "Authentication failed …" | ⚠️ Bad request … Error code: 400 | ❌ (fixed, see below) |
+| E3 | Invalid API key | "Authentication failed …" | Run 1: ⚠️ Bad request … Error code: 400 · **Run 2:** ⚠️ Authentication failed: the API key is invalid or revoked. | ❌ run 1 → ✅ run 2 |
 | E4 | Model name that does not exist | "Model '…' was not found" | ⚠️ Model 'model-that-does-not-exist' was not found. | ✅ |
 | E5 | Timeout = 0.001 s | 1 retry, then "failed after 2 attempts" | One retry message, then ⚠️ Request failed after 2 attempts (network problem or timeout). | ✅ |
 
@@ -62,7 +67,7 @@ The next request would send 9 messages (1 system prompt + 8 history messages), w
 request" instead of an invalid key. Cause: Gemini returns a wrong key as HTTP 400 with the generic text
 "Error code: 400" and puts the real reason ("API key not valid") inside the error **body**. The code now
 also reads the error body (`_error_text()` / `_body_message()`), so the same situation shows
-"Authentication failed". Two unit tests were added for this. Re-run option 2 to confirm 10/10.
+"Authentication failed". Two unit tests were added for this, and **run 2 confirmed the fix (10/10)**.
 
 ### B4. Batch queries (different types)
 
@@ -80,6 +85,19 @@ also reads the error body (`_error_text()` / `_body_message()`), so the same sit
 where StudyBuddy remembered the subject and the "exam in 2 hours" across turns and explained
 Bernoulli's principle with an example and a quick quiz.
 
+### B5. Google Colab run (notebook)
+
+The notebook was run in Google Colab with the key stored in **Colab Secrets** (`GEMINI_API_KEY`).
+
+| What | Result | Screenshot |
+|------|--------|------------|
+| Step 7: key loaded from Colab Secrets | ✅ "API key loaded securely: AQ.Ab...9Jew" (masked); default model busy (503), switched to `gemini-3.5-flash-lite` | [01](screenshots/01_api_key_loaded.png) |
+| Step 11: batch of 7 queries | ✅ all answered, no errors; results table with words and seconds (e.g. Concept 124 words / 7.6 s) | [05](screenshots/05_batch_results_table.png), [05b](screenshots/05b_batch_replies.png) |
+| Step 13: interactive chat | ✅ remembered the name ("Adi"), the DBMS exam on Friday and the earlier normalization chat, then built a Wed–Fri plan | [10](screenshots/10_colab_interactive_chat.png) |
+
+The first Colab attempt ran in demo mode because no secret was found. The notebook was improved
+to print the exact reason (secret missing or *Notebook access* off) and to offer a hidden paste box.
+
 ## C. Observations / conclusion
 
 - **Memory works:** single-turn calls forgot the name (S4), while the multi-turn chat recalled name,
@@ -87,7 +105,8 @@ Bernoulli's principle with an example and a quick quiz.
 - **System-prompt rules carried over from Lab 1:** academic integrity, scope, wellbeing and the
   clarifying question all behaved as designed through the API.
 - **Exception handling:** 4 of 5 error tests passed on the first run. The invalid-key case was
-  shown as a generic "bad request" because Gemini hides the reason in the error body. This was fixed
-  and covered by new unit tests.
+  shown as a generic "bad request" because Gemini hides the reason in the error body. This was fixed,
+  covered by new unit tests, and the second run passed **10/10**.
+- **Secure credentials in Colab:** the key was read from Colab Secrets and only shown masked.
 - **Free-tier reality:** several Gemini models returned "503 server busy". The automatic model check
   switched to `gemini-3.5-flash-lite`, and the 7-second gap between calls avoided rate-limit errors.
