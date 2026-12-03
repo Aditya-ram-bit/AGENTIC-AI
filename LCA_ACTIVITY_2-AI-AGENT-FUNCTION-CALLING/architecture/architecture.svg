@@ -39,7 +39,7 @@
   <!-- 3 LLM -->
   <rect x="660" y="95" width="250" height="130" class="box" fill="#ede7f6"/>
   <text x="785" y="123" text-anchor="middle" class="t">③ Groq LLM (free)</text>
-  <text x="785" y="146" text-anchor="middle" class="c">llama-3.3-70b-versatile</text>
+  <text x="785" y="146" text-anchor="middle" class="c">qwen/qwen3.8-27b</text>
   <text x="785" y="168" text-anchor="middle" class="s">OpenAI-compatible API</text>
   <text x="785" y="188" text-anchor="middle" class="s">chooses the function(s)</text>
   <text x="785" y="208" text-anchor="middle" class="s">does NOT run Python</text>
