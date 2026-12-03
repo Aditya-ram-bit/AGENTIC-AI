@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#37474f"/>
+    </marker>
+    <style>
+      .box{stroke:#37474f;stroke-width:1.6;rx:12;ry:12}
+      .t{font-size:15px;font-weight:600;fill:#1b2631}
+      .s{font-size:12.5px;fill:#37474f}
+      .c{font-size:12px;fill:#37474f;font-family:Consolas,monospace}
+      .lbl{font-size:12px;fill:#0d47a1;font-style:italic}
+      .sec{font-size:17px;font-weight:700;fill:#263238}
+      .line{stroke:#37474f;stroke-width:1.6;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="780" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="21" font-weight="700" fill="#1b2631">Lab 3 – Student Performance Agent: architecture</text>
+
+  <!-- ===================== PART 1: FUNCTION CALLING ===================== -->
+  <rect x="20" y="52" width="1160" height="390" fill="#f7f9fc" stroke="#b0bec5" stroke-dasharray="6 4" rx="14"/>
+  <text x="40" y="78" class="sec">Part 1 – Function-calling agent (Activities 1–3)  ·  student_agent.py</text>
+
+  <!-- 1 student -->
+  <rect x="40" y="105" width="200" height="110" class="box" fill="#e3f2fd"/>
+  <text x="140" y="135" text-anchor="middle" class="t">① Student</text>
+  <text x="140" y="158" text-anchor="middle" class="s">natural-language question</text>
+  <text x="140" y="180" text-anchor="middle" class="s">"My marks are 85, 65, 90.</text>
+  <text x="140" y="197" text-anchor="middle" class="s">Average? Weakest subject?"</text>
+
+  <!-- 2 agent loop -->
+  <rect x="320" y="95" width="250" height="130" class="box" fill="#fff8e1"/>
+  <text x="445" y="123" text-anchor="middle" class="t">② Agent loop</text>
+  <text x="445" y="146" text-anchor="middle" class="s">input validation</text>
+  <text x="445" y="166" text-anchor="middle" class="s">system prompt (rules)</text>
+  <text x="445" y="186" text-anchor="middle" class="s">TOOLS = 3 JSON schemas</text>
+  <text x="445" y="206" text-anchor="middle" class="s">retries · error handling</text>
+
+  <!-- 3 LLM -->
+  <rect x="660" y="95" width="250" height="130" class="box" fill="#ede7f6"/>
+  <text x="785" y="123" text-anchor="middle" class="t">③ Groq LLM (free)</text>
+  <text x="785" y="146" text-anchor="middle" class="c">llama-3.3-70b-versatile</text>
+  <text x="785" y="168" text-anchor="middle" class="s">OpenAI-compatible API</text>
+  <text x="785" y="188" text-anchor="middle" class="s">chooses the function(s)</text>
+  <text x="785" y="208" text-anchor="middle" class="s">does NOT run Python</text>
+
+  <!-- final answer -->
+  <rect x="985" y="105" width="175" height="110" class="box" fill="#e8f5e9"/>
+  <text x="1072" y="135" text-anchor="middle" class="t">⑦ Final answer</text>
+  <text x="1072" y="158" text-anchor="middle" class="s">Average: 80</text>
+  <text x="1072" y="177" text-anchor="middle" class="s">Weakest: Statistics (65)</text>
+  <text x="1072" y="196" text-anchor="middle" class="s">+ interpretation</text>
+
+  <!-- 4 tool executor -->
+  <rect x="320" y="285" width="250" height="130" class="box" fill="#fff3e0"/>
+  <text x="445" y="313" text-anchor="middle" class="t">④ Tool executor</text>
+  <text x="445" y="336" text-anchor="middle" class="s">parse JSON arguments</text>
+  <text x="445" y="356" text-anchor="middle" class="s">validate marks (0–100, numbers)</text>
+  <text x="445" y="376" text-anchor="middle" class="s">run function → real result</text>
+  <text x="445" y="396" text-anchor="middle" class="s">or {"error": "..."}</text>
+
+  <!-- 5 native functions -->
+  <rect x="40" y="285" width="220" height="130" class="box" fill="#e0f2f1"/>
+  <text x="150" y="313" text-anchor="middle" class="t">⑤ Native Python functions</text>
+  <text x="150" y="340" text-anchor="middle" class="c">calculate_mean()</text>
+  <text x="150" y="362" text-anchor="middle" class="c">identify_weak_subject()</text>
+  <text x="150" y="384" text-anchor="middle" class="c">calculate_percentage()</text>
+
+  <!-- arrows part 1 -->
+  <path d="M240,160 L318,160" class="line"/>
+  <text x="279" y="150" text-anchor="middle" class="lbl">question</text>
+  <path d="M570,130 L658,130" class="line"/>
+  <text x="614" y="112" text-anchor="middle" class="lbl">messages + tools</text>
+  <path d="M658,195 L572,195" class="line"/>
+  <text x="614" y="214" text-anchor="middle" class="lbl">tool_calls</text>
+  <text x="614" y="243" text-anchor="middle" class="lbl">(name + JSON args)</text>
+  <path d="M430,225 L430,283" class="line"/>
+  <text x="372" y="260" text-anchor="middle" class="lbl">run them</text>
+  <path d="M320,335 L262,335" class="line"/>
+  <text x="291" y="326" text-anchor="middle" class="lbl">call</text>
+  <path d="M262,375 L318,375" class="line"/>
+  <text x="291" y="397" text-anchor="middle" class="lbl">result</text>
+  <path d="M570,350 L700,350 L700,227" class="line"/>
+  <text x="712" y="300" text-anchor="start" class="lbl">⑥ role "tool":</text>
+  <text x="712" y="318" text-anchor="start" class="lbl">real results sent back</text>
+  <path d="M910,160 L983,160" class="line"/>
+  <text x="947" y="150" text-anchor="middle" class="lbl">answer</text>
+
+  <!-- ===================== PART 2: SEMANTIC KERNEL ===================== -->
+  <rect x="20" y="462" width="1160" height="300" fill="#f9fbe7" stroke="#b0bec5" stroke-dasharray="6 4" rx="14"/>
+  <text x="40" y="488" class="sec">Part 2 – Semantic Kernel (Activity 4)  ·  sk_integration.py</text>
+
+  <rect x="40" y="505" width="880" height="235" fill="#ffffff" stroke="#558b2f" stroke-width="2" rx="14"/>
+  <text x="60" y="530" font-size="15" font-weight="700" fill="#33691e">Kernel()</text>
+
+  <rect x="60" y="545" width="260" height="175" class="box" fill="#e0f2f1"/>
+  <text x="190" y="572" text-anchor="middle" class="t">Plugin "StudentPerformance"</text>
+  <text x="190" y="593" text-anchor="middle" class="s">3 native functions (@kernel_function)</text>
+  <text x="190" y="619" text-anchor="middle" class="c">kernel.invoke(</text>
+  <text x="190" y="637" text-anchor="middle" class="c">  plugin_name=...,</text>
+  <text x="190" y="655" text-anchor="middle" class="c">  function_name=...)</text>
+  <text x="190" y="683" text-anchor="middle" class="s">exact maths · no API key needed</text>
+
+  <rect x="365" y="575" width="190" height="115" class="box" fill="#fffde7"/>
+  <text x="460" y="602" text-anchor="middle" class="t">Numerical results</text>
+  <text x="460" y="626" text-anchor="middle" class="s">average_marks = 80</text>
+  <text x="460" y="646" text-anchor="middle" class="s">weakest = Statistics (65)</text>
+  <text x="460" y="666" text-anchor="middle" class="s">percentage = 80 %</text>
+
+  <rect x="600" y="545" width="300" height="175" class="box" fill="#ede7f6"/>
+  <text x="750" y="572" text-anchor="middle" class="t">Semantic function</text>
+  <text x="750" y="593" text-anchor="middle" class="c">AcademicReport.interpret_results</text>
+  <text x="750" y="619" text-anchor="middle" class="s">prompt template with {{$average}},</text>
+  <text x="750" y="638" text-anchor="middle" class="s">{{$weakest_subject}}, {{$percentage}}</text>
+  <text x="750" y="664" text-anchor="middle" class="s">runs on the free Groq LLM</text>
+  <text x="750" y="684" text-anchor="middle" class="s">(OpenAIChatCompletion service)</text>
+
+  <rect x="960" y="575" width="200" height="115" class="box" fill="#e8f5e9"/>
+  <text x="1060" y="604" text-anchor="middle" class="t">Final report</text>
+  <text x="1060" y="628" text-anchor="middle" class="s">numbers (native)</text>
+  <text x="1060" y="648" text-anchor="middle" class="s">+ interpretation</text>
+  <text x="1060" y="668" text-anchor="middle" class="s">(semantic)</text>
+
+  <path d="M320,632 L363,632" class="line"/>
+  <path d="M555,632 L598,632" class="line"/>
+  <path d="M900,632 L958,632" class="line"/>
+</svg>
