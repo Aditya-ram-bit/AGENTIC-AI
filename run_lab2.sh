@@ -2,7 +2,7 @@
 # ======================================================================
 #  StudyBuddy - Lab 2 launcher (macOS / Linux)
 #  Run:  ./run_lab2.sh        (first time: chmod +x run_lab2.sh)
-#  Or directly:  ./run_lab2.sh 1   (1 = unit tests, 2 = live tests, 3 = chat)
+#  Or directly:  ./run_lab2.sh 1   (1 = unit tests, 2 = live tests, 3 = chat, 4 = models)
 # ======================================================================
 cd "$(dirname "$0")" || exit 1
 
@@ -34,6 +34,7 @@ run_choice() {
     1) .venv/bin/python -m pytest -v ;;
     2) .venv/bin/python run_live_tests.py && open_report ;;
     3) .venv/bin/python studybuddy_chat.py ;;
+    4) .venv/bin/python studybuddy_chat.py --list-models ;;
     *) echo "Unknown option: $1" ;;
   esac
 }
@@ -45,8 +46,9 @@ while true; do
   echo "  1. Run unit tests            - no API key needed"
   echo "  2. Run live tests + report   - needs an API key - free Gemini key is fine"
   echo "  3. Chat with StudyBuddy"
-  echo "  4. Exit"
-  read -r -p "Choose 1, 2, 3 or 4: " c
-  [ "$c" = "4" ] && break
+  echo "  4. List the models your API key can use"
+  echo "  5. Exit"
+  read -r -p "Choose 1, 2, 3, 4 or 5: " c
+  [ "$c" = "5" ] && break
   run_choice "$c"
 done

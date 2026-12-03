@@ -130,6 +130,7 @@ private virtual environment and installs the packages, then shows a menu:
 | 1 | Runs all unit tests with `pytest` | No |
 | 2 | Runs every live test (single-turn, multi-turn memory, 5 error tests, 7 queries), writes `results/lab2_test_report.md` + `.html` with automatic PASS/FAIL checks, and opens it in the browser | Yes |
 | 3 | Starts the interactive StudyBuddy chat (`/help` for commands) | Yes (or demo mode) |
+| 4 | Lists the chat models your key can use (marks the one in use) | Yes |
 
 If no `GEMINI_API_KEY`/`OPENAI_API_KEY` is set, the program asks for it with **hidden input** and does not save it.
 Optionally copy `.env.example` to `.env` and put the key there so you aren't asked each time.

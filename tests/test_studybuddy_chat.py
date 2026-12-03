@@ -245,3 +245,11 @@ def test_gemini_bad_key_400_is_reported_as_authentication_error():
     bot, client = make_bot([error])
     assert "Authentication failed" in bot.chat("hi")
     assert len(client.calls) == 1
+
+
+def test_list_models_keeps_only_chat_models():
+    models = [SimpleNamespace(id=i) for i in
+              ["models/gemini-3.8-flash", "models/gemini-embedding-2", "models/gemini-2.5-flash-image",
+               "models/gemini-3.5-flash-lite"]]
+    client = SimpleNamespace(models=SimpleNamespace(list=lambda: models))
+    assert sb.list_models(client) == ["gemini-3.5-flash-lite", "gemini-3.8-flash"]

@@ -447,6 +447,38 @@ def ask_key_if_missing(key: str | None) -> str | None:
     return typed or None
 
 
+NON_CHAT_WORDS = ("embedding", "image", "tts", "audio", "veo", "imagen", "live", "omni",
+                  "whisper", "dall-e", "moderation", "transcribe", "realtime", "search")
+
+
+def list_models(client) -> list[str]:
+    """Names of the chat models this API key can use (asks the provider's model list)."""
+    names = {m.id.removeprefix("models/") for m in client.models.list()}
+    return sorted(n for n in names if not any(w in n.lower() for w in NON_CHAT_WORDS))
+
+
+def show_models() -> None:
+    """Print the models available for the key (option 4 in run_lab2.bat)."""
+    key = ask_key_if_missing(load_api_key())
+    if not key:
+        print("No API key - cannot list models.")
+        return
+    provider = detect_provider(key)
+    try:
+        names = list_models(create_client(key, provider=provider))
+    except openai.APIError as err:
+        print(f"Could not list models: {getattr(err, 'message', err)}")
+        return
+    current = PROVIDER_SETTINGS[provider]["model"]
+    print(f"\nChat models your {provider} key can use ({len(names)}):")
+    for name in names:
+        print(f"  {'*' if name == current else ' '} {name}")
+    print(f"\n* = model used now ({current}).")
+    env_name = "GEMINI_MODEL" if provider == "gemini" else "OPENAI_MODEL"
+    print(f"To use another one, add the line {env_name}=<name> to a .env file in this folder.")
+    print("Free-tier limits per model: https://aistudio.google.com/rate-limit")
+
+
 def build_assistant() -> StudyBuddyChat:
     """Create the assistant with a real client, or fall back to demo mode."""
     key = ask_key_if_missing(load_api_key())
@@ -462,6 +494,9 @@ def build_assistant() -> StudyBuddyChat:
 
 
 def main() -> None:
+    if "--list-models" in sys.argv:
+        show_models()
+        return
     print("=" * 60)
     print(" StudyBuddy - your exam prep assistant (type /help) ")
     print("=" * 60)
