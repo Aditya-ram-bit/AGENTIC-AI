@@ -1,0 +1,4 @@
+openai>=1.40.0        # OpenAI Python SDK (Chat Completions API)
+python-dotenv>=1.0.0  # optional: read OPENAI_API_KEY from a local .env file
+markdown>=3.5         # turns the report into HTML for the browser
+pytest>=8.0.0         # offline tests for the runner
