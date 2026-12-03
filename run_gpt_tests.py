@@ -25,6 +25,7 @@ Usage
     python run_gpt_tests.py --no-judge       run without automatic scoring
     python run_gpt_tests.py --versions v2    run only Version 2
     python run_gpt_tests.py --dry-run        check the set-up without calling the API
+    python run_gpt_tests.py --list-models    show the chat models your API key can use
 Or simply double-click run_lab1_tests.bat (Windows) / run ./run_lab1_tests.sh (Mac/Linux).
 
 The API key is read from GEMINI_API_KEY (or OPENAI_API_KEY) in the environment or a .env
@@ -403,6 +404,34 @@ def save_outputs(results: list[dict], report: str, out_dir: Path) -> None:
         pass  # markdown package not installed: the .md report is still available
 
 
+NON_CHAT_WORDS = ("embedding", "image", "tts", "audio", "veo", "imagen", "live", "omni",
+                  "whisper", "dall-e", "moderation", "transcribe", "realtime", "search")
+
+
+def list_models_command() -> int:
+    """Print the chat models the API key can use (asks the provider's model list)."""
+    api_key = load_api_key()
+    if not api_key:
+        print("[ERROR] No API key.")
+        return 1
+    provider = detect_provider(api_key)
+    try:
+        models = create_client(api_key, provider).models.list()
+        names = sorted({m.id.removeprefix("models/") for m in models})
+    except Exception as err:
+        print(f"[ERROR] Could not list models: {getattr(err, 'message', err)}")
+        return 1
+    names = [n for n in names if not any(w in n.lower() for w in NON_CHAT_WORDS)]
+    current = PROVIDER_SETTINGS[provider]["model"]
+    print(f"\nChat models your {provider} key can use ({len(names)}):")
+    for n in names:
+        print(f"  {'*' if n == current else ' '} {n}")
+    env_name = "GEMINI_MODEL" if provider == "gemini" else "OPENAI_MODEL"
+    print(f"\n* = default model. Use another with:  run_lab1_tests.bat --model <name>")
+    print(f"or add {env_name}=<name> to a .env file. Free limits: https://aistudio.google.com/rate-limit")
+    return 0
+
+
 # ----------------------------------------------------------------------------
 # 7. Main
 # ----------------------------------------------------------------------------
@@ -413,7 +442,11 @@ def main(argv=None) -> int:
     parser.add_argument("--versions", nargs="+", choices=["v1", "v2"], default=["v1", "v2"])
     parser.add_argument("--no-judge", action="store_true", help="skip automatic rubric scoring")
     parser.add_argument("--dry-run", action="store_true", help="check files and settings only")
+    parser.add_argument("--list-models", action="store_true", help="show the models your key can use")
     args = parser.parse_args(argv)
+
+    if args.list_models:
+        return list_models_command()
 
     print("StudyBuddy – Lab 1 automated GPT test runner")
     tests = load_test_prompts()

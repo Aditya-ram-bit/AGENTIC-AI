@@ -123,7 +123,7 @@ The batch file:
 5. writes the report to `results/latest_report.md` and `.html` and opens it in the browser.
 
 Options: `run_lab1_tests.bat --no-judge` (no automatic scores), `--versions v2` (one version only),
-`--dry-run` (check set-up without API calls), `--model <name>`.
+`--dry-run` (check set-up without API calls), `--model <name>`, `--list-models` (show the models your key can use).
 Cost: **free** on Gemini's free tier. A full run is 28 calls; they are spaced 7 s apart to stay under the
 free per-minute limit, so it takes about 3–4 minutes. (With OpenAI it costs well under 5 US cents.)
 
