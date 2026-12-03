@@ -68,6 +68,8 @@ Already done in this lab:
 Further improvements:
 * add `minimum`/`maximum` limits to the JSON schema,
 * check that the final answer repeats the tool results exactly,
+* check that every number in the function arguments appears in the student's message (in run 2 the
+  model turned −5 into 5),
 * add few-shot examples to the system prompt,
 * log every tool call for review,
 * use a larger model for complex multi-step questions.
@@ -88,4 +90,6 @@ Further improvements:
   * T6 got a "tool call validation failed" error and then a **429 rate limit**. The retries handled both,
     but that test took 21.7 s instead of about 4 s.
   * In T3 the model refused the impossible marks on its own but **guessed** what I "might have meant".
-    I changed the system prompt so Python validation decides instead.
+    I changed the system prompt so Python validation decides instead. Run 2 then passed 6/6.
+  * In run 2 the model **changed −5 to 5** when it filled the function arguments. Python caught the
+    other invalid mark (120), but this shows that an LLM can alter data while extracting it.

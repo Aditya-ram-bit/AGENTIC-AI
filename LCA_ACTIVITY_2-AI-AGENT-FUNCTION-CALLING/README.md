@@ -143,9 +143,14 @@ Semantic Kernel are exercised without a key. **31/31 passed** ([screenshot 06](s
 | T5 | Outside functionality | "What is the capital of France?" | no function called; politely declines |
 | T6 | Extra: marks out of 50 | "42 out of 50 in Python and 38 out of 50 in Statistics…" | `calculate_percentage` with max 50 → 80 % |
 
-### Actual results: run 1 (3 Dec 2026, 13:47, Groq `qwen/qwen3.8-27b`)
+### Actual results: two real runs (3 Dec 2026, Groq `qwen/qwen3.8-27b`)
 
-Batch file option 2 ([full report](results/run_20261203_1347/agent_test_report.md)). **5/6 scenarios passed**, 9,736 tokens.
+| Run | Time | Scenarios passed | Tokens | Report |
+|-----|------|------------------|--------|--------|
+| 1 | 13:47 | **5/6**: T3 CHECK | 9,736 | [run_20261203_1347](results/run_20261203_1347/agent_test_report.md) · [screenshot](screenshots/07_test_report_run1.png) |
+| 2 (after the improvements below) | 14:21 | **6/6** | 11,575 | [run_20261203_1421](results/run_20261203_1421/agent_test_report.md) · [screenshot](screenshots/07_test_report.png) |
+
+#### Run 1 details
 
 | ID | Functions the LLM selected | Actual Python result | Final answer (summary) | Result |
 |----|---------------------------|----------------------|------------------------|--------|
@@ -159,7 +164,18 @@ Batch file option 2 ([full report](results/run_20261203_1347/agent_test_report.m
 **Semantic Kernel report (Activity 4):** `kernel.invoke()` gave average 80, Statistics (65), 240/300 = 80 %. The semantic
 function wrote an interpretation with two study tips for Statistics ([sk_report.md](results/run_20261203_1347/sk_report.md)).
 
-![Test report summary](screenshots/07_test_report.png)
+#### Run 2 details (after the changes)
+
+| ID | Functions the LLM selected | Actual Python result | Final answer (summary) | Result |
+|----|---------------------------|----------------------|------------------------|--------|
+| T1 | `calculate_mean` | average 80 | "Your average is 80 across the 3 subjects", with a Statistics tip | ✅ |
+| T2 | `calculate_mean` + `identify_weak_subject` | 80 · Statistics (65) | results, interpretation and study tip | ✅ |
+| T3 | `calculate_percentage` (now called, as instructed) | `{"error": "The mark for Python (120) must be between 0 and 100."}` | explained both invalid marks and asked for corrected marks, with no guessing | ✅ |
+| T4 | none | – | asked for subject names and marks | ✅ |
+| T5 | none | – | politely declined | ✅ |
+| T6 | `calculate_percentage`, max 50 | 80/100 → 80 % | "Your percentage: 80%" | ✅ |
+
+![Test report summary, run 2](screenshots/07_test_report.png)
 
 ### What happened during testing (observations)
 
@@ -176,6 +192,10 @@ function wrote an interpretation with two study tips for Statistics ([sk_report.
    asked what to calculate instead of calculating.
 5. **Semantic Kernel input** ([screenshot 10](screenshots/10_sk_report_own_marks.png)): input without `Subject: mark`
    was rejected with a clear message, and "1 subjects" was printed for a single subject.
+6. **Run 2, T3: the LLM changed a number.** The student typed **−5** for Statistics, but the model sent **5** in
+   the function arguments ([screenshot 13](screenshots/13_run2_invalid_input_T3.png)). Python still rejected the
+   input because of Python (120), so the answer was correct. But if Python had been a valid mark, −5 would silently
+   have become 5. **The LLM can alter data while extracting arguments**, so the arguments need checking too.
 
 ### Areas for improvement, and the changes made after run 1
 
@@ -188,8 +208,10 @@ function wrote an interpretation with two study tips for Statistics ([sk_report.
 | SK input format, "1 subjects" | Parser also accepts `Maths 56`; singular "subject" |
 | 429 rate limit | Calls are spaced 3 s apart (was 2 s) |
 
-These changes are covered by 4 new offline tests (**31/31 passed**). ✏️ *Run option 2 again to record run 2
-after the changes.*
+These changes are covered by 4 new offline tests (**31/31 passed**), and **run 2 passed 6/6**.
+
+**Still open (future improvement):** check that every number in the function arguments appears in the student's
+message (to catch the −5 → 5 change in run 2), and add `minimum`/`maximum` limits to the JSON schema.
 
 ## 10. Activity 6: Reflection
 
@@ -200,12 +222,13 @@ Answers to all eight questions are in [`reflection.md`](reflection.md) (also at 
 | Screenshot | Shows |
 |------------|-------|
 | [06](screenshots/06_batch_menu_tests.png) | offline tests 27/27 passed |
-| [07](screenshots/07_test_report.png) | test report summary (run 1) |
+| [07](screenshots/07_test_report.png) | test report summary, run 2 (6/6); [run 1 (5/6)](screenshots/07_test_report_run1.png) |
 | [08](screenshots/08_scenarios_terminal.png) | option 2: model check, scenarios, retries, Semantic Kernel report |
 | [09](screenshots/09_chat_with_agent.png) | chatting with the agent (`calculate_mean` → 82.67) |
 | [10](screenshots/10_sk_report_own_marks.png) | Semantic Kernel report for my own marks |
 | [11](screenshots/11_groq_models.png) | models offered to my Groq key |
 | [12](screenshots/12_colab_decommissioned_model_error.png) | Colab error: Llama 3.3 decommissioned (fixed afterwards) |
+| [13](screenshots/13_run2_invalid_input_T3.png) | run 2, T3: Python validation rejects 120; the LLM had changed −5 to 5 |
 
 Colab screenshots `01`–`05` are listed in [`screenshots/README.md`](screenshots/README.md).
 
