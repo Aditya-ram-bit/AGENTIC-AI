@@ -12,6 +12,8 @@ Save actual output screenshots here with these names. **Never show the full API 
 | `05_test_scenarios.png` | Activity 5 results table (functions selected, passed) |
 | `06_batch_menu_tests.png` | `run_lca2.bat`: option 1 (offline tests passed) or option 2 (scenarios PASS/CHECK) |
 | `07_test_report.png` | `results/agent_test_report.html` in the browser |
+| `07_test_report_run1.png` | report summary of run 1 (5/6), before the improvements |
+| `13_run2_invalid_input_T3.png` | run 2, T3: Python validation error; the LLM changed −5 to 5 in the arguments |
 | `08_scenarios_terminal.png` | `run_lca2.bat` option 2 in the terminal (organisation ID hidden) |
 | `09_chat_with_agent.png` | option 3: chatting with the agent |
 | `10_sk_report_own_marks.png` | option 4: Semantic Kernel report for my own marks |
