@@ -309,3 +309,52 @@ def test_error_detail_reads_message_from_body():
     error.status_code = 503
     error.body = [{"error": {"code": 503, "message": "The model is overloaded. Please try again later."}}]
     assert sb._error_detail(error) == "503: The model is overloaded. Please try again later."
+
+
+# ---------------------------------------------------------------- Colab Secrets diagnostics
+def _fake_colab(monkeypatch, secrets: dict, access_off=()):
+    import types
+
+    class SecretNotFoundError(Exception):
+        pass
+
+    class NotebookAccessError(Exception):
+        pass
+
+    def get(name):
+        if name in access_off:
+            raise NotebookAccessError(name)
+        if name not in secrets:
+            raise SecretNotFoundError(name)
+        return secrets[name]
+
+    colab = types.ModuleType("google.colab")
+    colab.userdata = types.SimpleNamespace(get=get)
+    google = types.ModuleType("google")
+    google.colab = colab
+    monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    for name in sb.KEY_NAMES:
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_colab_secret_is_read(monkeypatch):
+    _fake_colab(monkeypatch, {"GEMINI_API_KEY": " AIzaFromColab "})
+    assert sb.load_api_key() == "AIzaFromColab"
+
+
+def test_colab_google_api_key_name_also_works(monkeypatch):
+    _fake_colab(monkeypatch, {"GOOGLE_API_KEY": "AIzaGoogleName"})
+    assert sb.load_api_key() == "AIzaGoogleName"
+
+
+def test_colab_notebook_access_off_is_explained(monkeypatch, capsys):
+    _fake_colab(monkeypatch, {"GEMINI_API_KEY": "AIzaX"}, access_off=("GEMINI_API_KEY",))
+    assert sb.load_api_key() is None
+    assert "Notebook access' is OFF" in capsys.readouterr().out
+
+
+def test_colab_missing_secret_is_explained(monkeypatch, capsys):
+    _fake_colab(monkeypatch, {})
+    assert sb.load_api_key() is None
+    assert "No secret named GEMINI_API_KEY" in capsys.readouterr().out

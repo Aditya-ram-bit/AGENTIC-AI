@@ -76,6 +76,9 @@ LAB_2-AGENTIC-AI/
   turn on *Notebook access*. The code reads it with `google.colab.userdata.get(...)`.
 * **Local computer:** environment variable `GEMINI_API_KEY`, a `.env` file (copy `.env.example` → `.env`),
   or paste it when the program asks (hidden input).
+* **Troubleshooting (Colab says DEMO MODE):** the secret name must be exactly `GEMINI_API_KEY`
+  (`GOOGLE_API_KEY` also works), **Notebook access** must be ON, and Step 7 must be run again after
+  changing the secret. Step 7 prints the exact reason and offers a hidden box to paste the key.
 * `detect_provider()` chooses OpenAI for keys starting with `sk-` and Gemini otherwise;
   `create_client()` sets the matching `base_url`.
 * The key is **never hard-coded**, is printed only in masked form (`sk-pr...9f3a`), and `.env` is listed in `.gitignore`.

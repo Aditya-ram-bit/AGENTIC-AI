@@ -103,14 +103,15 @@ class MissingAPIKeyError(Exception):
     """Raised when no API key can be found in Colab Secrets or the environment."""
 
 
-KEY_NAMES = ["GEMINI_API_KEY", "OPENAI_API_KEY"]  # checked in this order
+KEY_NAMES = ["GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY"]  # checked in this order
 
 
 def load_api_key() -> str | None:
     """Return the API key without ever hard-coding it.
 
     Search order (first key found wins):
-      1. Google Colab Secrets (key icon in the left sidebar): GEMINI_API_KEY, OPENAI_API_KEY
+      1. Google Colab Secrets (key icon in the left sidebar): GEMINI_API_KEY, GOOGLE_API_KEY,
+         OPENAI_API_KEY
       2. Environment variables with the same names (optionally loaded from a .env file)
     Returns None if no key is found.
     """
@@ -118,13 +119,17 @@ def load_api_key() -> str | None:
     try:
         from google.colab import userdata  # type: ignore
 
+        problems = []
         for name in KEY_NAMES:
             try:
                 key = userdata.get(name)
-            except Exception:  # secret missing or "Notebook access" switched off
-                key = None
-            if key:
+            except Exception as err:  # SecretNotFoundError, NotebookAccessError, ...
+                problems.append((name, type(err).__name__))
+                continue
+            if key and key.strip():
                 return key.strip()
+            problems.append((name, "EmptySecret"))
+        explain_colab_secret_problems(problems)
     except ImportError:
         pass  # Not running in Colab: continue to the next option.
 
@@ -141,6 +146,20 @@ def load_api_key() -> str | None:
         if key:
             return key
     return None
+
+
+def explain_colab_secret_problems(problems: list[tuple[str, str]]) -> None:
+    """Tell the student exactly why Colab Secrets gave no key (instead of failing silently)."""
+    reasons = {name: kind for name, kind in problems}
+    if any("NotebookAccess" in kind for kind in reasons.values()):
+        found = [n for n, k in reasons.items() if "NotebookAccess" in k]
+        print(f"[key] Secret {', '.join(found)} exists, but 'Notebook access' is OFF for this notebook.\n"
+              "      Open the 🔑 Secrets panel, switch Notebook access ON, then run this cell again.")
+    elif any(kind == "EmptySecret" for kind in reasons.values()):
+        print("[key] A secret exists but its Value is empty. Paste the key into the Value box.")
+    else:
+        print("[key] No secret named GEMINI_API_KEY (or GOOGLE_API_KEY / OPENAI_API_KEY) was found.\n"
+              "      Names are case-sensitive and must not contain spaces.")
 
 
 def detect_provider(api_key: str) -> str:
