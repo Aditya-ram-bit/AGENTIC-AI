@@ -273,10 +273,35 @@ AUTH_ERROR_MESSAGE = ("Authentication failed: the API key is invalid or revoked.
                       "Check the GEMINI_API_KEY / OPENAI_API_KEY secret.")
 
 
+def _body_message(body) -> str:
+    """Gemini sometimes sends the error as a list: [{"error": {"message": "..."}}]."""
+    if isinstance(body, list) and body:
+        body = body[0]
+    if isinstance(body, dict):
+        inner = body.get("error", body)
+        if isinstance(inner, dict):
+            return str(inner.get("message", ""))
+    return ""
+
+
+def _error_text(err) -> str:
+    """Everything the provider said about an error (message + body), for keyword checks."""
+    parts = [str(getattr(err, "message", err))]
+    body = getattr(err, "body", None)
+    if body:
+        parts.append(_body_message(body) or str(body))
+    try:
+        parts.append(err.response.text)
+    except Exception:
+        pass
+    return " ".join(parts)
+
+
 def _error_detail(err) -> str:
     """Short 'status: message' text from an API error, e.g. '503: The model is overloaded'."""
     status = getattr(err, "status_code", None)
-    message = " ".join(str(getattr(err, "message", err)).split())[:100]
+    message = _body_message(getattr(err, "body", None)) or str(getattr(err, "message", err))
+    message = " ".join(message.split())[:100]
     return f"{status}: {message}" if status else message
 
 
@@ -344,12 +369,13 @@ class StudyBuddyChat:
             except openai.NotFoundError:
                 raise ChatError(f"Model '{self.model}' was not found. Check the model name.") from None
             except openai.BadRequestError as err:
-                detail = str(getattr(err, "message", err))
+                detail = _error_text(err)
                 if "api key" in detail.lower() or "api_key" in detail.lower():
                     raise ChatError(AUTH_ERROR_MESSAGE) from None  # Gemini reports bad keys as 400
                 if "model" in detail.lower() and "not found" in detail.lower():
                     raise ChatError(f"Model '{self.model}' was not found. Check the model name.") from None
-                raise ChatError(f"Bad request (e.g. message too long or invalid setting): {detail}") from None
+                raise ChatError(f"Bad request (e.g. message too long or invalid setting): "
+                                f"{_error_detail(err)}") from None
 
             # ---- Rate limit: retry, unless the account has no credit left ----
             except openai.RateLimitError as err:

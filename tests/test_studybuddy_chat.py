@@ -292,3 +292,20 @@ def test_server_error_shows_message_and_waits_longer_on_gemini():
     reply = bot.ask_once("hi")
     assert "The model is overloaded" in reply
     assert 10 in waits and 20 in waits
+
+
+def test_gemini_bad_key_found_inside_error_body():
+    # Real Gemini response seen in the live test: message is only "Error code: 400",
+    # the reason is inside the body list.
+    error = make_openai_error(openai.BadRequestError, "Error code: 400")
+    error.body = [{"error": {"code": 400, "message": "API key not valid. Please pass a valid API key.",
+                             "status": "INVALID_ARGUMENT"}}]
+    bot, _ = make_bot([error])
+    assert "Authentication failed" in bot.ask_once("hi")
+
+
+def test_error_detail_reads_message_from_body():
+    error = make_openai_error(openai.InternalServerError, "Error code: 503")
+    error.status_code = 503
+    error.body = [{"error": {"code": 503, "message": "The model is overloaded. Please try again later."}}]
+    assert sb._error_detail(error) == "503: The model is overloaded. Please try again later."
