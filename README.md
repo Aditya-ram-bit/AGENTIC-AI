@@ -1,3 +1,57 @@
 # AGENTIC-AI
 
-BDA403-6N Agentic AI lab work (B.Sc. Data Science, CHRIST Delhi NCR). Each lab is in its own folder.
+**Course:** BDA403-6N – Agentic AI | **Programme:** B.Sc. Data Science
+**Institution:** School of Sciences, CHRIST (Deemed to be University), Delhi NCR Campus
+
+All my Agentic AI lab work in one repository, one folder per lab. Every lab has its own README with
+objectives, implementation steps, how to run it, testing results, screenshots and learning outcomes.
+
+## Labs
+
+| # | Lab | Folder | Key topics |
+|---|-----|--------|------------|
+| 1 | Building a Custom GPT Assistant with a Persona and Instructions | [`LAB_1-CUSTOM-GPT-ASSISTANT`](LAB_1-CUSTOM-GPT-ASSISTANT/README.md) | persona, instructions v1 → v2, guardrails, knowledge file, automated evaluation (170 → 175/175) |
+| 2 | OpenAI API Integration with Python for Chat Completions | [`LAB_2-OPENAI-API-CHAT`](LAB_2-OPENAI-API-CHAT/README.md) | Chat Completions API, Colab Secrets, single/multi-turn, memory, exception handling (live tests 10/10) |
+| 3 | Build Your Own Intelligent AI Agent Using a Free API | [`LAB_3-AI-AGENT-FUNCTION-CALLING`](LAB_3-AI-AGENT-FUNCTION-CALLING/README.md) | Groq (free), function calling with JSON schemas, native functions, Semantic Kernel, agent testing |
+
+All three labs use the same theme: helping college students with their studies (🎓 StudyBuddy →
+Student Performance Agent), so each lab builds on the previous one.
+
+## Repository structure
+
+```
+AGENTIC-AI/
+├── README.md                           ← this file
+├── .gitignore                          ← keeps .env / keys / virtual environments out of GitHub
+├── LAB_1-CUSTOM-GPT-ASSISTANT/         ← Lab 1 (copied with its full commit history)
+├── LAB_2-OPENAI-API-CHAT/              ← Lab 2 (copied with its full commit history)
+└── LAB_3-AI-AGENT-FUNCTION-CALLING/    ← Lab 3
+```
+
+Labs 1 and 2 were first submitted in their own repositories, which are still available:
+[LAB_1-AGENTIC-AI](https://github.com/Aditya-ram-bit/LAB_1-AGENTIC-AI) ·
+[LAB_2-AGENTIC-AI](https://github.com/Aditya-ram-bit/LAB_2-AGENTIC-AI).
+Future Agentic AI labs will be added here as new `LAB_<n>-...` folders.
+
+## Running any lab
+
+Each lab folder has a **double-click launcher** (`run_lab*.bat` on Windows, `run_lab*.sh` on macOS/Linux)
+that creates a private virtual environment, installs the packages and shows a menu. Each lab also has a
+**Google Colab notebook**. API keys are read from Colab Secrets, environment variables or a hidden prompt.
+
+| Lab | Free API used | Key name |
+|-----|---------------|----------|
+| 1, 2 | Google Gemini free tier (OpenAI key also works) | `GEMINI_API_KEY` |
+| 3 | Groq free tier (Gemini/OpenAI also work) | `GROQ_API_KEY` |
+
+## Security
+
+* No API keys, passwords or personal data are stored in this repository.
+* `.env` files and virtual environments are excluded by `.gitignore`; only `.env.example` placeholders are committed.
+* Screenshots show keys only in masked form.
+
+## Faculty feedback log
+
+| Date | Lab | Feedback received | Change made | Commit |
+|------|-----|-------------------|-------------|--------|
+| | | | | |

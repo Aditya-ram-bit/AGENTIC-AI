@@ -1,0 +1,11 @@
+# Lab 3 – Test results
+
+Created by option 2 of `run_lab3.bat` (or `python run_tests.py`) with a real Groq key.
+
+| File | Contents |
+|------|----------|
+| `agent_test_report.md` / `.html` | Activity 5: every scenario with the functions the LLM selected, their arguments, the real Python results, the final answer and the automatic checks; plus the Activity 4 Semantic Kernel report |
+| `agent_results.json` | Raw data of the run |
+| `sk_report.md` | Final Semantic Kernel report (native results + semantic interpretation) |
+
+After a run, commit this folder so the actual outputs are part of the submission.
