@@ -181,3 +181,19 @@ def test_server_error_message_is_shown_and_waits_longer():
         rt.call_model(client, "m", [{"role": "user", "content": "x"}], 0.5,
                       provider="gemini", sleep_fn=waits.append)
     assert [w for w in waits if w >= 10] == [10, 20]
+
+
+def test_bad_key_in_error_body_stops_the_run():
+    import openai
+
+    def create(**kwargs):
+        err = openai.BadRequestError.__new__(openai.BadRequestError)
+        Exception.__init__(err, "Error code: 400")
+        err.message = "Error code: 400"
+        err.body = [{"error": {"message": "API key not valid. Please pass a valid API key."}}]
+        raise err
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    with pytest.raises(rt.RunnerError, match="Invalid API key"):
+        rt.call_model(client, "m", [{"role": "user", "content": "hi"}], 0.5,
+                      provider="gemini", sleep_fn=lambda s: None)

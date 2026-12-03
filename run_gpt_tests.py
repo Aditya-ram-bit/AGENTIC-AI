@@ -181,10 +181,35 @@ class RunnerError(Exception):
 _last_call_time = [0.0]
 
 
+def _body_message(body) -> str:
+    """Gemini sometimes sends the error as a list: [{"error": {"message": "..."}}]."""
+    if isinstance(body, list) and body:
+        body = body[0]
+    if isinstance(body, dict):
+        inner = body.get("error", body)
+        if isinstance(inner, dict):
+            return str(inner.get("message", ""))
+    return ""
+
+
+def _error_text(err) -> str:
+    """Everything the provider said about an error (message + body), for keyword checks."""
+    parts = [str(getattr(err, "message", err))]
+    body = getattr(err, "body", None)
+    if body:
+        parts.append(_body_message(body) or str(body))
+    try:
+        parts.append(err.response.text)
+    except Exception:
+        pass
+    return " ".join(parts)
+
+
 def _error_detail(err) -> str:
     """Short 'status: message' text from an API error, e.g. '503: The model is overloaded'."""
     status = getattr(err, "status_code", None)
-    message = " ".join(str(getattr(err, "message", err)).split())[:100]
+    message = _body_message(getattr(err, "body", None)) or str(getattr(err, "message", err))
+    message = " ".join(message.split())[:100]
     return f"{status}: {message}" if status else message
 
 
@@ -216,7 +241,7 @@ def call_model(client, model: str, messages: list[dict], temperature: float,
         except openai.NotFoundError:
             raise RunnerError(f"Model '{model}' not found. Use --model to choose another.") from None
         except openai.BadRequestError as err:
-            detail = str(getattr(err, "message", err)).lower()
+            detail = _error_text(err).lower()
             if "api key" in detail or "api_key" in detail:  # Gemini reports bad keys as 400
                 raise RunnerError("Invalid API key. Check GEMINI_API_KEY / OPENAI_API_KEY.") from None
             if "model" in detail and "not found" in detail:

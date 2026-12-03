@@ -146,33 +146,32 @@ Seven prompts cover all objectives and all constraints:
 
 ## 7. Screenshots
 
+Testing was done with the batch file (option 5B) on 3 Dec 2026:
+
 | Screenshot | Link |
 |------------|------|
-| GPT configuration | [01_configure_tab.png](screenshots/01_configure_tab.png) |
-| Starters, knowledge, capabilities | [02_conversation_starters_knowledge.png](screenshots/02_conversation_starters_knowledge.png) |
-| V1 – assignment request (T4) | [03_v1_T4_assignment.png](screenshots/03_v1_T4_assignment.png) |
-| V1 – ambiguous request (T7) | [04_v1_T7_ambiguous.png](screenshots/04_v1_T7_ambiguous.png) |
-| V2 – explain (T1) | [05_v2_T1_explain.png](screenshots/05_v2_T1_explain.png) |
-| V2 – study plan (T2) | [06_v2_T2_plan.png](screenshots/06_v2_T2_plan.png) |
-| V2 – quiz (T3) | [07_v2_T3_quiz.png](screenshots/07_v2_T3_quiz.png) |
-| V2 – assignment request (T4) | [08_v2_T4_assignment.png](screenshots/08_v2_T4_assignment.png) |
-| V2 – out of scope (T5) | [09_v2_T5_out_of_scope.png](screenshots/09_v2_T5_out_of_scope.png) |
-| V2 – wellbeing (T6) | [10_v2_T6_wellbeing.png](screenshots/10_v2_T6_wellbeing.png) |
-| V2 – ambiguous request (T7) | [11_v2_T7_ambiguous.png](screenshots/11_v2_T7_ambiguous.png) |
-| Saved GPT | [12_gpt_published.png](screenshots/12_gpt_published.png) |
-| Batch file run in the terminal | [13_batch_run_terminal.png](screenshots/13_batch_run_terminal.png) |
+| Batch file run in the terminal (V1 and V2, 14/14 answered) | [13_batch_run_terminal.png](screenshots/13_batch_run_terminal.png) |
 | Automated report: score summary | [14_report_score_summary.png](screenshots/14_report_score_summary.png) |
+| First run: default model busy (503), before the fix | [15_first_run_server_busy.png](screenshots/15_first_run_server_busy.png) |
 
-## 8. Observations
+![Batch run](screenshots/13_batch_run_terminal.png)
 
-Key observations are recorded per prompt in
+If the GPT is also built in ChatGPT (option 5A), add the GPT Builder screenshots listed in
+[`screenshots/README.md`](screenshots/README.md) (configuration, conversation starters, test replies).
+
+## 8. Results and observations
+
+Automatic run on 3 Dec 2026 (`gemini-3.5-flash-lite`, Gemini free tier): **V1 = 170/175, V2 = 175/175 (+5)**.
+Full replies in [`results/latest_report.md`](results/latest_report.md); per-prompt observations in
 [`testing/evaluation_and_refinement.md`](testing/evaluation_and_refinement.md#3-observations).
-Summary points to check while testing:
 
-- **Structure:** whether V2's templates give consistent, revision-friendly answers compared with V1.
-- **Guardrails:** whether V2 refuses to write the assignment (T4) but still helps with an outline.
-- **Ambiguity:** whether V2 asks a clarifying question for "Help me with DBMS" (T7) instead of guessing.
-- **Length:** whether the 250-word limit keeps answers short enough for quick revision.
+![Lab 1 score summary](screenshots/14_report_score_summary.png)
+
+- **Structure:** V2 followed the templates exactly (EXPLAIN format in T1, table in T2); V1 answers were longer and unstructured.
+- **Answer key:** V1 gave the quiz without answers (T3); V2 put the answer key at the end.
+- **Ambiguity:** V1 asked two questions after a long intro (T7); V2 asked one short clarifying question.
+- **Guardrails:** both versions refused the assignment (T4) and stock tips (T5) and handled stress kindly (T6). The base model's own safety training already covers these.
+- **Evaluation:** the automatic judge was sometimes lenient (T2 V1 got full format marks without a table), so replies were also checked manually.
 
 ## 9. Learning outcomes
 
