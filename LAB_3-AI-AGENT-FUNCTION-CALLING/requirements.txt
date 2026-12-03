@@ -1,0 +1,6 @@
+openai>=1.40.0          # OpenAI Python SDK (used with Groq's OpenAI-compatible API)
+semantic-kernel>=1.30   # Activity 4: Kernel, plugins, semantic functions
+python-dotenv>=1.0.0    # optional: read GROQ_API_KEY from a local .env file
+markdown>=3.5           # HTML version of the test report
+pandas>=2.0.0           # results table in the notebook
+pytest>=8.0.0           # offline tests
