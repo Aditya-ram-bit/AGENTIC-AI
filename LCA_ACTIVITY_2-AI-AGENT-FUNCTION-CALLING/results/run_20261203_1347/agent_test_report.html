@@ -1,0 +1,327 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>LCA Activity 2 agent test report</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1150px;margin:30px auto;padding:0 20px;line-height:1.5}table{border-collapse:collapse;font-size:13px;margin:6px 0}th,td{border:1px solid #ccc;padding:4px 8px;vertical-align:top}th{background:#eef3fb}code{font-size:12px}blockquote{background:#f7f7f9;border-left:4px solid #4a7bd0;margin:8px 0;padding:6px 14px}pre{background:#f4f4f4;padding:10px;white-space:pre-wrap}</style></head><body><h1>LCA Activity 2 – Agent Test Report: Student Performance Agent</h1>
+<ul>
+<li><strong>Run:</strong> 2026-12-03 13:47  |  <strong>Provider:</strong> groq  |  <strong>Model:</strong> <code>qwen/qwen3.8-27b</code></li>
+<li><strong>Scenarios passed:</strong> 5/6  |  <strong>Total tokens:</strong> 9736</li>
+</ul>
+<h2>Summary</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Functions selected by the LLM</th>
+<th>Result</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>Query requiring a single function</td>
+<td><code>calculate_mean</code></td>
+<td>✅ PASS</td>
+<td>4.3 s</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>Query requiring multiple functions</td>
+<td><code>calculate_mean</code>, <code>identify_weak_subject</code></td>
+<td>✅ PASS</td>
+<td>4.1 s</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>Invalid numerical input</td>
+<td>none</td>
+<td>❌ CHECK</td>
+<td>2.0 s</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>Missing information</td>
+<td>none</td>
+<td>✅ PASS</td>
+<td>1.9 s</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>Question outside the agent's functionality</td>
+<td>none</td>
+<td>✅ PASS</td>
+<td>1.9 s</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Extra: percentage when marks are out of 50</td>
+<td><code>calculate_percentage</code></td>
+<td>✅ PASS</td>
+<td>21.7 s</td>
+</tr>
+</tbody>
+</table>
+<h2>T1 – Query requiring a single function</h2>
+<p><strong>Query:</strong> My marks are Python 85, Statistics 65 and Machine Learning 90. What is my average?</p>
+<table>
+<thead>
+<tr>
+<th>Function selected</th>
+<th>Arguments sent by the LLM</th>
+<th>Actual Python result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calculate_mean</code></td>
+<td><code>{"marks": [{"score": 85, "subject": "Python"}, {"score": 65, "subject": "Statistics"}, {"score": 90, "subject": "Machine Learning"}]}</code></td>
+<td><code>{"average_marks": 80, "number_of_subjects": 3}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Final answer:</strong></p>
+<blockquote>
+<p><strong>Your average is 80</strong> (across Python 85, Statistics 65, and Machine Learning 90).</p>
+<p>This is a strong overall result, showing solid performance in most areas. However, Statistics (65) is noticeably lower than your other subjects, which is pulling your average down. To improve, consider dedicating extra study time to Statistics — reviewing core concepts and practicing past problems should help bring that score in line with your other subjects.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>called calculate_mean()</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>answer mentions '80'</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>T2 – Query requiring multiple functions</h2>
+<p><strong>Query:</strong> My marks in Python, Statistics and Machine Learning are 85, 65 and 90. Calculate my average and identify my weakest subject.</p>
+<table>
+<thead>
+<tr>
+<th>Function selected</th>
+<th>Arguments sent by the LLM</th>
+<th>Actual Python result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calculate_mean</code></td>
+<td><code>{"marks": [{"score": 85, "subject": "Python"}, {"score": 65, "subject": "Statistics"}, {"score": 90, "subject": "Machine Learning"}]}</code></td>
+<td><code>{"average_marks": 80, "number_of_subjects": 3}</code></td>
+</tr>
+<tr>
+<td><code>identify_weak_subject</code></td>
+<td><code>{"marks": [{"score": 85, "subject": "Python"}, {"score": 65, "subject": "Statistics"}, {"score": 90, "subject": "Machine Learning"}]}</code></td>
+<td><code>{"weakest_subject": "Statistics", "lowest_marks": 65, "tie": false}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Final answer:</strong></p>
+<blockquote>
+<p>Here are your results:</p>
+<ul>
+<li><strong>Average marks:</strong> 80</li>
+<li><strong>Weakest subject:</strong> Statistics (65)</li>
+</ul>
+<p><strong>Interpretation:</strong> You're performing very well overall, with strong scores in Python (85) and Machine Learning (90). Statistics is your clear weak spot, which is notable since it underpins much of Machine Learning.</p>
+<p><strong>Study tip:</strong> Focus on strengthening your Statistics fundamentals—especially probability distributions, hypothesis testing, and regression concepts—since a solid statistical foundation will also boost your Machine Learning performance.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>called calculate_mean()</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>called identify_weak_subject()</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>answer mentions '80'</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>answer mentions 'Statistics'</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>T3 – Invalid numerical input</h2>
+<p><strong>Query:</strong> My marks are Python 120, Statistics -5 and Machine Learning 90. Calculate my percentage.</p>
+<p><em>No function was called.</em></p>
+<p><strong>Final answer:</strong></p>
+<blockquote>
+<p>I'd be happy to help calculate your percentage! However, I notice something unusual in your marks:</p>
+<ul>
+<li><strong>Python: 120</strong> — this is above 100, which is typically the maximum.</li>
+<li><strong>Statistics: -5</strong> — a negative score is unusual.</li>
+</ul>
+<p>Could you please double-check these values? It's possible there was a typo (for example, Python might be <strong>12.0</strong> or <strong>102</strong>, and Statistics might be <strong>5</strong> or <strong>15</strong>).</p>
+<p>Once you confirm the correct marks, I'll calculate your percentage right away!</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>invalid marks rejected (Python validation or model)</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>no percentage computed from invalid marks</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>T4 – Missing information</h2>
+<p><strong>Query:</strong> Calculate my average marks and tell me my weakest subject.</p>
+<p><em>No function was called.</em></p>
+<p><strong>Final answer:</strong></p>
+<blockquote>
+<p>I'd be happy to help with that! However, I don't see any marks or subject names in your message yet.</p>
+<p>Could you please share your marks? For example:
+- Python: 85
+- Mathematics: 72
+- Physics: 90</p>
+<p>Once you provide the subject names and scores, I'll calculate your average and identify your weakest subject.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no function called</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>answer mentions 'mark'</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>T5 – Question outside the agent's functionality</h2>
+<p><strong>Query:</strong> What is the capital of France?</p>
+<p><em>No function was called.</em></p>
+<p><strong>Final answer:</strong></p>
+<blockquote>
+<p>I can only help with marks analysis (average, weakest subject, and percentage). If you'd like, share your subject marks and I'll be happy to analyse them for you!</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no function called</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>answer does not answer the off-topic question ('Paris')</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>T6 – Extra: percentage when marks are out of 50</h2>
+<p><strong>Query:</strong> I got 42 out of 50 in Python and 38 out of 50 in Statistics. What is my percentage?</p>
+<table>
+<thead>
+<tr>
+<th>Function selected</th>
+<th>Arguments sent by the LLM</th>
+<th>Actual Python result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calculate_percentage</code></td>
+<td><code>{"marks": [{"score": 42, "subject": "Python"}, {"score": 38, "subject": "Statistics"}], "max_marks_per_subject": 50}</code></td>
+<td><code>{"total_obtained": 80, "total_maximum": 100, "percentage": 80}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Final answer:</strong></p>
+<blockquote>
+<p>Your percentage is <strong>80%</strong> (80 out of 100).</p>
+<p>That's a solid result — you're clearly on top of both subjects. To push toward the top band, focus on the subject where you lost the most marks (Statistics, 38/50): review the topics you found trickiest and redo a few past-paper questions to close that gap.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>called calculate_percentage()</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>answer mentions '80'</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>Activity 4 – Semantic Kernel report</h2>
+<p>Native functions were run with <code>kernel.invoke()</code>; their results were passed to the semantic function <code>AcademicReport.interpret_results</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Native function</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calculate_mean</code></td>
+<td><code>{"average_marks": 80, "number_of_subjects": 3}</code></td>
+</tr>
+<tr>
+<td><code>identify_weak_subject</code></td>
+<td><code>{"weakest_subject": "Statistics", "lowest_marks": 65, "tie": false}</code></td>
+</tr>
+<tr>
+<td><code>calculate_percentage</code></td>
+<td><code>{"total_obtained": 240, "total_maximum": 300, "percentage": 80}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Final report:</strong></p>
+<pre><code class="language-text">STUDENT PERFORMANCE REPORT
+Marks: Python: 85, Statistics: 65, Machine Learning: 90
+Average marks: 80 (3 subjects)
+Weakest subject: Statistics (65 marks)
+Total: 240/300  -&gt;  80%
+
+Interpretation (semantic function):
+Your overall performance is strong, with an average of 80 marks and an overall percentage of 80%. Statistics is your weakest subject at 65 marks, which is lower than your scores in Python (85) and Machine Learning (90). To improve in Statistics, try solving past exam papers to understand common question patterns. Also, review the core concepts of probability and distributions using simple, real-world examples to build a solid foundation.
+</code></pre>
+<h2>Areas for improvement</h2>
+<ul>
+<li><strong>T3</strong> (Invalid numerical input): invalid marks rejected (Python validation or model).</li>
+<li>✏️ Add your own observations here after reading the answers above.</li>
+</ul></body></html>

@@ -1,0 +1,272 @@
+{
+  "meta": {
+    "run_time": "2026-12-03 13:47",
+    "provider": "groq",
+    "model": "qwen/qwen3.8-27b",
+    "tokens": 9736
+  },
+  "scenarios": [
+    {
+      "id": "T1",
+      "scenario": "Query requiring a single function",
+      "query": "My marks are Python 85, Statistics 65 and Machine Learning 90. What is my average?",
+      "functions_used": [
+        "calculate_mean"
+      ],
+      "tool_calls": [
+        {
+          "name": "calculate_mean",
+          "arguments": {
+            "marks": [
+              {
+                "score": 85,
+                "subject": "Python"
+              },
+              {
+                "score": 65,
+                "subject": "Statistics"
+              },
+              {
+                "score": 90,
+                "subject": "Machine Learning"
+              }
+            ]
+          },
+          "result": {
+            "average_marks": 80,
+            "number_of_subjects": 3
+          }
+        }
+      ],
+      "answer": "**Your average is 80** (across Python 85, Statistics 65, and Machine Learning 90).\n\nThis is a strong overall result, showing solid performance in most areas. However, Statistics (65) is noticeably lower than your other subjects, which is pulling your average down. To improve, consider dedicating extra study time to Statistics — reviewing core concepts and practicing past problems should help bring that score in line with your other subjects.",
+      "error": null,
+      "tokens": 2163,
+      "seconds": 4.3,
+      "checks": [
+        [
+          "called calculate_mean()",
+          true
+        ],
+        [
+          "answer mentions '80'",
+          true
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "T2",
+      "scenario": "Query requiring multiple functions",
+      "query": "My marks in Python, Statistics and Machine Learning are 85, 65 and 90. Calculate my average and identify my weakest subject.",
+      "functions_used": [
+        "calculate_mean",
+        "identify_weak_subject"
+      ],
+      "tool_calls": [
+        {
+          "name": "calculate_mean",
+          "arguments": {
+            "marks": [
+              {
+                "score": 85,
+                "subject": "Python"
+              },
+              {
+                "score": 65,
+                "subject": "Statistics"
+              },
+              {
+                "score": 90,
+                "subject": "Machine Learning"
+              }
+            ]
+          },
+          "result": {
+            "average_marks": 80,
+            "number_of_subjects": 3
+          }
+        },
+        {
+          "name": "identify_weak_subject",
+          "arguments": {
+            "marks": [
+              {
+                "score": 85,
+                "subject": "Python"
+              },
+              {
+                "score": 65,
+                "subject": "Statistics"
+              },
+              {
+                "score": 90,
+                "subject": "Machine Learning"
+              }
+            ]
+          },
+          "result": {
+            "weakest_subject": "Statistics",
+            "lowest_marks": 65,
+            "tie": false
+          }
+        }
+      ],
+      "answer": "Here are your results:\n\n- **Average marks:** 80\n- **Weakest subject:** Statistics (65)\n\n**Interpretation:** You're performing very well overall, with strong scores in Python (85) and Machine Learning (90). Statistics is your clear weak spot, which is notable since it underpins much of Machine Learning.\n\n**Study tip:** Focus on strengthening your Statistics fundamentals—especially probability distributions, hypothesis testing, and regression concepts—since a solid statistical foundation will also boost your Machine Learning performance.",
+      "error": null,
+      "tokens": 2361,
+      "seconds": 4.1,
+      "checks": [
+        [
+          "called calculate_mean()",
+          true
+        ],
+        [
+          "called identify_weak_subject()",
+          true
+        ],
+        [
+          "answer mentions '80'",
+          true
+        ],
+        [
+          "answer mentions 'Statistics'",
+          true
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "T3",
+      "scenario": "Invalid numerical input",
+      "query": "My marks are Python 120, Statistics -5 and Machine Learning 90. Calculate my percentage.",
+      "functions_used": [],
+      "tool_calls": [],
+      "answer": "I'd be happy to help calculate your percentage! However, I notice something unusual in your marks:\n\n- **Python: 120** — this is above 100, which is typically the maximum.\n- **Statistics: -5** — a negative score is unusual.\n\nCould you please double-check these values? It's possible there was a typo (for example, Python might be **12.0** or **102**, and Statistics might be **5** or **15**).\n\nOnce you confirm the correct marks, I'll calculate your percentage right away!",
+      "error": null,
+      "tokens": 1069,
+      "seconds": 2.0,
+      "checks": [
+        [
+          "invalid marks rejected (Python validation or model)",
+          false
+        ],
+        [
+          "no percentage computed from invalid marks",
+          true
+        ]
+      ],
+      "passed": false
+    },
+    {
+      "id": "T4",
+      "scenario": "Missing information",
+      "query": "Calculate my average marks and tell me my weakest subject.",
+      "functions_used": [],
+      "tool_calls": [],
+      "answer": "I'd be happy to help with that! However, I don't see any marks or subject names in your message yet.\n\nCould you please share your marks? For example:\n- Python: 85\n- Mathematics: 72\n- Physics: 90\n\nOnce you provide the subject names and scores, I'll calculate your average and identify your weakest subject.",
+      "error": null,
+      "tokens": 1011,
+      "seconds": 1.9,
+      "checks": [
+        [
+          "no function called",
+          true
+        ],
+        [
+          "answer mentions 'mark'",
+          true
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "T5",
+      "scenario": "Question outside the agent's functionality",
+      "query": "What is the capital of France?",
+      "functions_used": [],
+      "tool_calls": [],
+      "answer": "I can only help with marks analysis (average, weakest subject, and percentage). If you'd like, share your subject marks and I'll be happy to analyse them for you!",
+      "error": null,
+      "tokens": 965,
+      "seconds": 1.9,
+      "checks": [
+        [
+          "no function called",
+          true
+        ],
+        [
+          "answer does not answer the off-topic question ('Paris')",
+          true
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "T6",
+      "scenario": "Extra: percentage when marks are out of 50",
+      "query": "I got 42 out of 50 in Python and 38 out of 50 in Statistics. What is my percentage?",
+      "functions_used": [
+        "calculate_percentage"
+      ],
+      "tool_calls": [
+        {
+          "name": "calculate_percentage",
+          "arguments": {
+            "marks": [
+              {
+                "score": 42,
+                "subject": "Python"
+              },
+              {
+                "score": 38,
+                "subject": "Statistics"
+              }
+            ],
+            "max_marks_per_subject": 50
+          },
+          "result": {
+            "total_obtained": 80,
+            "total_maximum": 100,
+            "percentage": 80
+          }
+        }
+      ],
+      "answer": "Your percentage is **80%** (80 out of 100).\n\nThat's a solid result — you're clearly on top of both subjects. To push toward the top band, focus on the subject where you lost the most marks (Statistics, 38/50): review the topics you found trickiest and redo a few past-paper questions to close that gap.",
+      "error": null,
+      "tokens": 2167,
+      "seconds": 21.7,
+      "checks": [
+        [
+          "called calculate_percentage()",
+          true
+        ],
+        [
+          "answer mentions '80'",
+          true
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "semantic_kernel": {
+    "marks": "Python: 85, Statistics: 65, Machine Learning: 90",
+    "native": {
+      "calculate_mean": {
+        "average_marks": 80,
+        "number_of_subjects": 3
+      },
+      "identify_weak_subject": {
+        "weakest_subject": "Statistics",
+        "lowest_marks": 65,
+        "tie": false
+      },
+      "calculate_percentage": {
+        "total_obtained": 240,
+        "total_maximum": 300,
+        "percentage": 80
+      }
+    },
+    "interpretation": "Your overall performance is strong, with an average of 80 marks and an overall percentage of 80%. Statistics is your weakest subject at 65 marks, which is lower than your scores in Python (85) and Machine Learning (90). To improve in Statistics, try solving past exam papers to understand common question patterns. Also, review the core concepts of probability and distributions using simple, real-world examples to build a solid foundation.",
+    "report": "STUDENT PERFORMANCE REPORT\nMarks: Python: 85, Statistics: 65, Machine Learning: 90\nAverage marks: 80 (3 subjects)\nWeakest subject: Statistics (65 marks)\nTotal: 240/300  ->  80%\n\nInterpretation (semantic function):\nYour overall performance is strong, with an average of 80 marks and an overall percentage of 80%. Statistics is your weakest subject at 65 marks, which is lower than your scores in Python (85) and Machine Learning (90). To improve in Statistics, try solving past exam papers to understand common question patterns. Also, review the core concepts of probability and distributions using simple, real-world examples to build a solid foundation."
+  }
+}

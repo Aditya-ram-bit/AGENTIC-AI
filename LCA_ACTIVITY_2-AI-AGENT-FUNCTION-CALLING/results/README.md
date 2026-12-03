@@ -8,4 +8,6 @@ Created by option 2 of `run_lca2.bat` (or `python run_tests.py`) with a real Gro
 | `agent_results.json` | Raw data of the run |
 | `sk_report.md` | Final Semantic Kernel report (native results + semantic interpretation) |
 
-After a run, commit this folder so the actual outputs are part of the submission.
+| `run_20261203_1347/` | Run 1: 5/6 scenarios (Groq `qwen/qwen3.8-27b`) |
+
+The top-level files are always the latest run. After a run, commit this folder so the actual outputs are part of the submission.
