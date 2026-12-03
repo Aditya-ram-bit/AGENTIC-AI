@@ -1,6 +1,6 @@
-# Lab 3 – Test results
+# LCA Activity 2 – Test results
 
-Created by option 2 of `run_lab3.bat` (or `python run_tests.py`) with a real Groq key.
+Created by option 2 of `run_lca2.bat` (or `python run_tests.py`) with a real Groq key.
 
 | File | Contents |
 |------|----------|

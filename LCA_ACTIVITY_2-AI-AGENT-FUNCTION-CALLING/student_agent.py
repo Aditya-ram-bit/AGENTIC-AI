@@ -1,5 +1,5 @@
 """
-Student Performance Agent – Lab 3: Build Your Own Intelligent AI Agent Using a Free API
+Student Performance Agent – LCA Activity 2: Build Your Own Intelligent AI Agent Using a Free API
 =====================================================================================
 Course   : BDA403-6N – Agentic AI (B.Sc. Data Science)
 Purpose  : An AI agent that understands questions about a student's marks, CHOOSES the
@@ -18,7 +18,7 @@ API: the official `openai` Python library pointed at Groq's free OpenAI-compatib
 endpoint (https://api.groq.com/openai/v1). Groq keys start with "gsk_".
 Optional: a Gemini key (free) or an OpenAI key (paid) also works.
 
-Run from a terminal:   python student_agent.py      (or double-click run_lab3.bat)
+Run from a terminal:   python student_agent.py      (or double-click run_lca2.bat)
 """
 
 from __future__ import annotations

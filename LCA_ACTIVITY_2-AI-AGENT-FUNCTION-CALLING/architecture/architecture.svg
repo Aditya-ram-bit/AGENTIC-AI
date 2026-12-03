@@ -15,7 +15,7 @@
   </defs>
 
   <rect x="0" y="0" width="1200" height="780" fill="#ffffff"/>
-  <text x="600" y="34" text-anchor="middle" font-size="21" font-weight="700" fill="#1b2631">Lab 3 – Student Performance Agent: architecture</text>
+  <text x="600" y="34" text-anchor="middle" font-size="21" font-weight="700" fill="#1b2631">LCA Activity 2 – Student Performance Agent: architecture</text>
 
   <!-- ===================== PART 1: FUNCTION CALLING ===================== -->
   <rect x="20" y="52" width="1160" height="390" fill="#f7f9fc" stroke="#b0bec5" stroke-dasharray="6 4" rx="14"/>

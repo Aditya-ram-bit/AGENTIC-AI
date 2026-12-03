@@ -7,7 +7,7 @@ answer), checks them automatically, and writes a report.
 
 Output:  results/agent_test_report.md  (+ .html, agent_results.json)
          results/sk_report.md          (Activity 4: native + semantic report)
-Usage:   python run_tests.py           or option 2 in run_lab3.bat
+Usage:   python run_tests.py           or option 2 in run_lca2.bat
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ def _quote(text: str) -> str:
 
 def build_report(rows: list[dict], meta: dict, sk: dict | None) -> str:
     passed = sum(1 for r in rows if r["passed"])
-    L = ["# Lab 3 – Agent Test Report: Student Performance Agent", "",
+    L = ["# LCA Activity 2 – Agent Test Report: Student Performance Agent", "",
          f"* **Run:** {meta['run_time']}  |  **Provider:** {meta['provider']}  |  **Model:** `{meta['model']}`",
          f"* **Scenarios passed:** {passed}/{len(rows)}  |  **Total tokens:** {meta['tokens']}", "",
          "## Summary", "",
@@ -129,7 +129,7 @@ def save(rows: list[dict], meta: dict, sk: dict | None, report: str) -> Path:
         import markdown
         body = markdown.markdown(report, extensions=["tables", "fenced_code"])
         (RESULTS_DIR / "agent_test_report.html").write_text(
-            "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Lab 3 agent test report</title><style>"
+            "<!DOCTYPE html><html><head><meta charset='utf-8'><title>LCA Activity 2 agent test report</title><style>"
             "body{font-family:Segoe UI,Arial,sans-serif;max-width:1150px;margin:30px auto;padding:0 20px;"
             "line-height:1.5}table{border-collapse:collapse;font-size:13px;margin:6px 0}th,td{border:1px solid"
             " #ccc;padding:4px 8px;vertical-align:top}th{background:#eef3fb}code{font-size:12px}"

@@ -7,7 +7,7 @@ Semantic Kernel (SK) registers both in one Kernel, so they can be invoked the sa
 (kernel.invoke) and chained: native results -> semantic interpretation -> final report.
 
 Run:  python sk_integration.py "Python: 85, Statistics: 65, Machine Learning: 90"
-      (or option 4 in run_lab3.bat). Without an API key only the native part runs.
+      (or option 4 in run_lca2.bat). Without an API key only the native part runs.
 """
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
-# Lab 3: Build Your Own Intelligent AI Agent Using a Free API
+# LCA Activity 2: Build Your Own Intelligent AI Agent Using a Free API
 
 **Course:** BDA403-6N – Agentic AI | **Programme:** B.Sc. Data Science | **CO2** | **Marks:** 20
 **Institution:** School of Sciences, CHRIST (Deemed to be University), Delhi NCR Campus
 **Agent built:** 🎓 **Student Performance Agent**  ·  **Tools:** Google Colab, Groq Cloud (free), Semantic Kernel, GitHub
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aditya-ram-bit/AGENTIC-AI/blob/main/LAB_3-AI-AGENT-FUNCTION-CALLING/Lab3_Student_Performance_Agent.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aditya-ram-bit/AGENTIC-AI/blob/main/LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/LCA2_Student_Performance_Agent.ipynb)
 
 ---
 
@@ -49,14 +49,14 @@ sequenceDiagram
 ## 4. Folder structure
 
 ```
-LAB_3-AI-AGENT-FUNCTION-CALLING/
+LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/
 ├── README.md                              ← this report
-├── Lab3_Student_Performance_Agent.ipynb   ← Google Colab notebook (Activities 1–6)
+├── LCA2_Student_Performance_Agent.ipynb   ← Google Colab notebook (Activities 1–6)
 ├── student_agent.py                       ← Activities 1 & 3: Groq connection, native functions, schemas, agent loop
 ├── sk_integration.py                      ← Activity 4: Semantic Kernel plugin, semantic function, final report
 ├── run_tests.py                           ← Activity 5: test scenarios + automatic report
 ├── reflection.md                          ← Activity 6: answers to the reflective questions
-├── run_lab3.bat / run_lab3.sh             ← ▶ double-click launcher (menu)
+├── run_lca2.bat / run_lca2.sh             ← ▶ double-click launcher (menu)
 ├── architecture/architecture.svg / .png   ← architecture diagram
 ├── results/                               ← test reports from real runs
 ├── screenshots/                           ← actual output screenshots
@@ -122,7 +122,7 @@ The native functions run **without an API key** (exact maths). Only the semantic
 | Way | Steps |
 |-----|-------|
 | **Google Colab** | Open the badge above → add the `GROQ_API_KEY` secret (🔑, Notebook access ON) → *Runtime → Run all* |
-| **Windows batch file** | Double-click **`run_lab3.bat`** → paste the key when asked (hidden, not saved) → menu: 1 offline tests · 2 Activity 5 tests + report · 3 chat · 4 Semantic Kernel report · 5 list models |
+| **Windows batch file** | Double-click **`run_lca2.bat`** → paste the key when asked (hidden, not saved) → menu: 1 offline tests · 2 Activity 5 tests + report · 3 chat · 4 Semantic Kernel report · 5 list models |
 | **Manual** | `pip install -r requirements.txt` → set `GROQ_API_KEY` → `python student_agent.py` / `python run_tests.py` / `python sk_integration.py` |
 
 ## 9. Activity 5: Testing
@@ -130,7 +130,7 @@ The native functions run **without an API key** (exact maths). Only the semantic
 **Offline tests:** 27 tests run against a fake OpenAI-compatible server, so the real `openai` library and
 Semantic Kernel are exercised without a key. **27/27 passed.**
 
-**Live test scenarios** (option 2 of `run_lab3.bat` or the notebook):
+**Live test scenarios** (option 2 of `run_lca2.bat` or the notebook):
 
 | ID | Scenario | Query | Expected behaviour |
 |----|----------|-------|--------------------|

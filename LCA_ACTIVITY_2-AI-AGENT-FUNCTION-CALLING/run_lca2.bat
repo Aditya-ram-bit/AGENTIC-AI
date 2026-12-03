@@ -1,18 +1,18 @@
 @echo off
 rem ======================================================================
-rem  Student Performance Agent - Lab 3 launcher (Windows). Double-click it.
+rem  Student Performance Agent - LCA Activity 2 launcher (Windows). Double-click it.
 rem  1 = offline tests (no key)          2 = Activity 5 tests + report
 rem  3 = chat with the agent             4 = Semantic Kernel report
 rem  5 = list Groq models                6 = exit
 rem ======================================================================
 setlocal
-title Student Performance Agent - Lab 3
+title Student Performance Agent - LCA Activity 2
 cd /d "%~dp0"
 chcp 65001 >nul
 set PYTHONUTF8=1
 
 echo ==================================================
-echo   Lab 3: Student Performance Agent (Groq + SK)
+echo   LCA Activity 2: Student Performance Agent (Groq + SK)
 echo ==================================================
 echo.
 

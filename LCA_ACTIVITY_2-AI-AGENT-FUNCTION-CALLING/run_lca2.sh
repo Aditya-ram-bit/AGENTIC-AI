@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Student Performance Agent - Lab 3 launcher (macOS / Linux)
-# Run: ./run_lab3.sh   or directly ./run_lab3.sh 2   (1 tests, 2 scenarios, 3 chat, 4 SK, 5 models)
+# Student Performance Agent - LCA Activity 2 launcher (macOS / Linux)
+# Run: ./run_lca2.sh   or directly ./run_lca2.sh 2   (1 tests, 2 scenarios, 3 chat, 4 SK, 5 models)
 cd "$(dirname "$0")" || exit 1
 PY=$(command -v python3 || command -v python)
 [ -z "$PY" ] && { echo "[ERROR] Python 3.11+ is required"; exit 1; }
