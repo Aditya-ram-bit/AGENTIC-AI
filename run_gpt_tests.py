@@ -72,7 +72,7 @@ PROVIDER_SETTINGS = {
                "rate_limit_wait": 2,
                "server_error_wait": 2},
 }
-KEY_NAMES = ["GEMINI_API_KEY", "OPENAI_API_KEY"]
+KEY_NAMES = ["GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY"]
 TEMPERATURE = 0.7          # similar to normal ChatGPT behaviour
 JUDGE_TEMPERATURE = 0.0    # judge should be as consistent as possible
 MAX_RETRIES = 3
