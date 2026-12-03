@@ -12,3 +12,10 @@ Save actual output screenshots here with these names. **Never show the full API 
 | `05_test_scenarios.png` | Activity 5 results table (functions selected, passed) |
 | `06_batch_menu_tests.png` | `run_lca2.bat`: option 1 (offline tests passed) or option 2 (scenarios PASS/CHECK) |
 | `07_test_report.png` | `results/agent_test_report.html` in the browser |
+| `08_scenarios_terminal.png` | `run_lca2.bat` option 2 in the terminal (organisation ID hidden) |
+| `09_chat_with_agent.png` | option 3: chatting with the agent |
+| `10_sk_report_own_marks.png` | option 4: Semantic Kernel report for my own marks |
+| `11_groq_models.png` | option 5: models offered to the Groq key |
+| `12_colab_decommissioned_model_error.png` | first Colab run: `llama-3.3-70b` decommissioned (fixed afterwards) |
+
+Status: 06–12 added from the 3 Dec run. 01–05 are taken from the Colab notebook.
