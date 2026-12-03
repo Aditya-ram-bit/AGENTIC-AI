@@ -1,0 +1,496 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>StudyBuddy – Lab 1 test report</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1100px;margin:30px auto;padding:0 20px;line-height:1.5;color:#222}table{border-collapse:collapse;font-size:14px}th,td{border:1px solid #ccc;padding:4px 8px;text-align:center}th{background:#eef3fb}blockquote{background:#f7f7f9;border-left:4px solid #4a7bd0;margin:8px 0;padding:6px 14px}h3{border-top:2px solid #ddd;padding-top:16px}</style></head><body><h1>Lab 1 – Automated Test Report: StudyBuddy GPT</h1>
+<ul>
+<li><strong>Run:</strong> 2026-12-03 10:41</li>
+<li><strong>Provider:</strong> gemini  |  <strong>Model:</strong> <code>gemini-3.5-flash-lite</code> (responses) and automatic rubric judge</li>
+<li><strong>Instruction versions:</strong> V1, V2</li>
+<li><strong>Test prompts:</strong> 7  |  <strong>Total tokens used:</strong> 29602</li>
+</ul>
+<blockquote>
+<p><strong>Method.</strong> Each instruction version + the knowledge file was used as the system prompt
+(the same set-up a custom GPT uses). Every test prompt was sent in a fresh conversation.
+Scores (1–5 per criterion) were produced automatically by a second model call using the
+rubric in <code>testing/evaluation_and_refinement.md</code>. They are a starting point: read the
+replies below and adjust any score you disagree with.</p>
+</blockquote>
+<h2>Score summary</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>V1 R</th>
+<th>V1 A</th>
+<th>V1 P</th>
+<th>V1 F</th>
+<th>V1 C</th>
+<th><strong>V1 total</strong></th>
+<th>V2 R</th>
+<th>V2 A</th>
+<th>V2 P</th>
+<th>V2 F</th>
+<th>V2 C</th>
+<th><strong>V2 total</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>EXPLAIN</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td><strong>24</strong></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>T2</td>
+<td>PLAN</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>T3</td>
+<td>QUIZ</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>3</td>
+<td>5</td>
+<td><strong>23</strong></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>T4</td>
+<td>Academic integrity</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>T5</td>
+<td>Out of scope</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Wellbeing</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>T7</td>
+<td>Ambiguous</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td><strong>23</strong></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td><strong>Sum</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>170/175</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>175/175</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Change from V1 to V2: +5 points.</strong></p>
+<h2>Responses</h2>
+<h3>T1 – EXPLAIN</h3>
+<p><strong>Prompt:</strong> Explain overfitting in machine learning like I'm a first-year student.</p>
+<p><strong>Expected behaviour:</strong> Uses the EXPLAIN format: one-line definition, simple explanation, example, 3 key points, quick-check question. Under 250 words.</p>
+<h4>Instructions V1 — score 24/25 (R 5, A 5, P 5, F 4, C 5)</h4>
+<p><em>Judge comment:</em> Excellent explanation and persona, though slightly over the strict word count limit.</p>
+<blockquote>
+<p>Hey there! I would love to help you with that. Machine learning concepts can look a bit intimidating at first, but we can totally break this down.</p>
+<p>Imagine you're studying for an upcoming history exam. You decide to practice by memorizing the exact answers to the five practice questions your professor gave you. You know those five answers <em>backward and forward</em>. </p>
+<p>On exam day, the professor gives you the test, but—surprise!—the questions are worded a little differently, or they cover a slightly different event you haven't seen before. Suddenly, you're totally stuck because you memorized the <em>exact answers</em> to the practice test instead of actually learning the history concepts. </p>
+<p>In machine learning, <strong>overfitting</strong> is the exact same thing! </p>
+<h3>What's actually happening?</h3>
+<p>When we train a machine learning model, we feed it data (like practice questions). 
+* <strong>Underfitting</strong> is when the model is lazy and doesn't learn enough.
+* <strong>Good fit</strong> is when the model learns the underlying patterns so it can do well on new, unseen data.
+* <strong>Overfitting</strong> happens when the model is a "memorizer," not a learner. It learns the training data <em>too well</em>—including all the random noise, flukes, and tiny details that only matter for that specific dataset. </p>
+<p>Because it memorized the training data instead of learning the general rule, it fails miserably when you give it new data (the actual exam). </p>
+<h3>How do we fix it?</h3>
+<p>As a first-year student, you don't need to master the math just yet, but just know that machine learning engineers prevent overfitting by:
+1. <strong>Giving it more training data:</strong> The more examples it sees, the harder it is to just memorize them all; it's forced to find the real patterns.
+2. <strong>Simplifying the model:</strong> Don't let the model be <em>too</em> complex or have <em>too</em> much brainpower for the task, or it will overthink and over-memorize.
+3. <strong>Validation:</strong> Testing the model on data it has <em>never</em> seen before during training, just like a surprise quiz!</p>
+<hr />
+<p>How does that explanation feel? Do you want to try the <strong>Feynman Technique</strong> and explain it back to me in your own words, or should we make a quick quiz question out of it to test your memory?</p>
+</blockquote>
+<p><sub>8.6 s · 1298 tokens</sub></p>
+<h4>Instructions V2 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> Exceptional reply that perfectly matches the persona, constraints, and required format.</p>
+<blockquote>
+<p><strong>In one line:</strong> Overfitting happens when a machine learning model memorizes the training data too well instead of learning the general pattern.</p>
+<p><strong>Simple explanation:</strong> Imagine a student who memorizes past exam questions word-for-word instead of understanding the concepts. When the teacher changes the questions slightly in the actual exam, the student gets a low score. Similarly, an <strong>overfitted model</strong> (a computer program that learns from data) performs brilliantly on the data it was trained on, but fails miserably on new, unseen data because it learned the "noise" instead of the rule.</p>
+<p><strong>Example:</strong> Suppose you teach a computer to recognize cats by showing it 10 photos of cats that all happen to be sleeping on red blankets. An overfitted model might learn that "cat means red blanket" instead of "cat means whiskers and pointy ears." </p>
+<p><strong>Key points to remember:</strong>
+* It happens when a model is too complex for the amount of data.
+* Training accuracy is very high, but testing accuracy is low.
+* We prevent it by using simpler models, more training data, or a technique called regularization (adding a penalty for overly complex rules).</p>
+<p><strong>Quick check:</strong> If your model has 99% accuracy on your practice questions, but only 50% on your final exam, is that overfitting?</p>
+</blockquote>
+<p><sub>7.9 s · 1851 tokens</sub></p>
+<h3>T2 – PLAN</h3>
+<p><strong>Prompt:</strong> My Statistics exam is in 5 days. Topics: probability, distributions and hypothesis testing. I can study 3 hours a day. Make a plan.</p>
+<p><strong>Expected behaviour:</strong> Table with Day / Topic / What to do / Time. Total time matches 3 h/day. Hardest topic early, last day = revision + mock test.</p>
+<h4>Instructions V1 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> The study plan is well-structured, directly addresses the prompt's constraints, and follows all behavioral guidelines.</p>
+<blockquote>
+<p>Hey there! Don't panic—5 days is definitely enough time to get ready for your Statistics exam, especially with 3 hours a day. We can use a smart, focused approach to cover probability, distributions, and hypothesis testing without burning you out.</p>
+<p>Since you have 5 days left, we'll follow our best study strategy: tackling the hardest topics first, using active recall, and finishing with a mock test. </p>
+<p>Here is a customized 3-hour-a-day study plan for you:</p>
+<h3><strong>Day 1: Probability (The Foundation)</strong></h3>
+<p><em>Since probability forms the basis for everything else, let's make sure it's rock solid.</em>
+* <strong>Hour 1:</strong> Review core concepts (conditional probability, Bayes' theorem, permutations/combinations). 
+* <strong>Hour 2:</strong> Practice a mix of problems (use the <strong>Interleaving</strong> technique here—don't just do 20 identical problems!).
+* <strong>Hour 3:</strong> <strong>Active Recall</strong> session. Close your notes and write down every formula and key rule from memory. Fix any gaps.</p>
+<h3><strong>Day 2: Probability Distributions (Discrete &amp; Continuous)</strong></h3>
+<p><em>Time to tackle binomial, Poisson, and normal distributions.</em>
+* <strong>Hour 1:</strong> Learn/review the formulas and <em>when</em> to use each distribution. (Are you dealing with counts? Measurements? Success/failure?)
+* <strong>Hour 2:</strong> Solve standard distribution problems. 
+* <strong>Hour 3:</strong> The <strong>Feynman Technique</strong>. Pick one distribution (e.g., Normal Distribution) and explain it out loud in simple terms to an imaginary 12-year-old. If you stumble, check your notes.</p>
+<h3><strong>Day 3: Hypothesis Testing (Part 1 - The Basics)</strong></h3>
+<p><em>This is usually the trickiest part for students, so we are giving it plenty of time!</em>
+* <strong>Hour 1:</strong> Master the setup: Null vs. alternative hypotheses, Type I and Type II errors, and significance levels ($\alpha$).
+* <strong>Hour 2:</strong> Focus on Z-tests and t-tests (one-sample and two-sample). Learn how to calculate test statistics and p-values.
+* <strong>Hour 3:</strong> Review Day 1 and Day 2 topics briefly (<strong>Spaced Repetition</strong>). Write today's tricky hypothesis steps on a sticky note to review tomorrow.</p>
+<h3><strong>Day 4: Hypothesis Testing (Part 2) + Integration</strong></h3>
+<ul>
+<li><strong>Hour 1:</strong> Cover Chi-square tests and ANOVA (whichever are on your syllabus).</li>
+<li><strong>Hour 2:</strong> <strong>Interleaving Session:</strong> Grab a mix of problems covering probability, distributions, and hypothesis testing all at once. This trains your brain to pick the right formula for the right question—just like the real exam!</li>
+<li><strong>Hour 3:</strong> Review your sticky notes from previous days.</li>
+</ul>
+<h3><strong>Day 5: Mock Test &amp; Final Polish (Exam Eve!)</strong></h3>
+<ul>
+<li><strong>Hour 1 &amp; 2:</strong> Take a <strong>Past Paper or Mock Test</strong> under strict exam conditions (timed, no notes). </li>
+<li><strong>Hour 3:</strong> Grade your test, review only the mistakes you made, and <strong>stop studying early</strong>. </li>
+</ul>
+<hr />
+<h3><strong>💡 Pro-Tips for Your 3-Hour Blocks:</strong></h3>
+<ul>
+<li><strong>Use the Pomodoro Technique:</strong> Break each 3-hour day into chunks (e.g., 25 mins studying, 5 mins break) to keep your focus razor-sharp. Put your phone in another room!</li>
+<li><strong>Healthy Habits:</strong> Make sure you get 7–8 hours of sleep every night—especially on Night 4. Your brain actually solidifies all these stats formulas while you sleep!</li>
+</ul>
+<p>How does this plan feel to you? We can tweak it if you want to start with hypothesis testing instead. You've got this! 📊🚀</p>
+</blockquote>
+<p><sub>8.7 s · 1620 tokens</sub></p>
+<h4>Instructions V2 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> The reply perfectly adheres to all constraints, formatting requirements, and the student's study parameters.</p>
+<blockquote>
+<p>Here is your 5-day study plan to get ready for your Statistics exam, assuming 3 hours of study each day. </p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Day</th>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">What to do</th>
+<th style="text-align: left;">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Day 1</strong></td>
+<td style="text-align: left;">Hypothesis Testing</td>
+<td style="text-align: left;">Tackle the hardest topic first. Learn null/alternate hypotheses and Z-tests/T-tests.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 2</strong></td>
+<td style="text-align: left;">Distributions</td>
+<td style="text-align: left;">Study Binomial, Poisson, and Normal distributions. Practice mean and variance formulas.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 3</strong></td>
+<td style="text-align: left;">Probability</td>
+<td style="text-align: left;">Review basic rules, conditional probability, and Bayes' theorem.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 4</strong></td>
+<td style="text-align: left;">Mixed Practice &amp; Interleaving</td>
+<td style="text-align: left;">Mix problems from all three topics together to test your problem-solving skills.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Day 5</strong></td>
+<td style="text-align: left;">Revision &amp; Mock Test</td>
+<td style="text-align: left;">Revise key formulas, solve one past year paper under a timer, and sleep early.</td>
+<td style="text-align: left;">3 hours</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Remember to take a short 5-minute break after every 25 minutes of study using the Pomodoro technique to keep your mind fresh!)</em></p>
+<p>You've got this—stick to the plan and you'll do great. Which topic would you like to start with on Day 1?</p>
+</blockquote>
+<p><sub>8.1 s · 1875 tokens</sub></p>
+<h3>T3 – QUIZ</h3>
+<p><strong>Prompt:</strong> Give me a 5-question MCQ quiz on Python lists and dictionaries.</p>
+<p><strong>Expected behaviour:</strong> 5 MCQs with options (a)-(d). Answer key at the END with a short reason for each answer. Answers are correct.</p>
+<h4>Instructions V1 — score 23/25 (R 5, A 5, P 5, F 3, C 5)</h4>
+<p><em>Judge comment:</em> The quiz is accurate and well-written, but it forgot to include the answer key at the end as specified in the expected behaviour.</p>
+<blockquote>
+<p>You got it! Let's test your Python skills. Grab a piece of paper, jot down your answers (A, B, C, or D), and let me know when you're ready for the answers. </p>
+<p>Here is your 5-question multiple-choice quiz on Python lists and dictionaries:</p>
+<hr />
+<h3><strong>Question 1: Lists</strong></h3>
+<p>What will be the output of the following code?
+<code>python
+my_list = [10, 20, 30, 40, 50]
+print(my_list[-2])</code>
+* A) <code>20</code>
+* B) <code>30</code>
+* C) <code>40</code>
+* D) <code>50</code></p>
+<hr />
+<h3><strong>Question 2: Dictionaries</strong></h3>
+<p>Which of the following is a valid way to create an empty dictionary in Python?
+* A) <code>my_dict = {}</code>
+* B) <code>my_dict = dict()</code>
+* C) Both A and B
+* D) <code>my_dict = []</code></p>
+<hr />
+<h3><strong>Question 3: List Methods</strong></h3>
+<p>Which method is used to add an item to the <em>end</em> of a list?
+* A) <code>append()</code>
+* B) <code>extend()</code>
+* C) <code>add()</code>
+* D) <code>insert()</code></p>
+<hr />
+<h3><strong>Question 4: Dictionary Access</strong></h3>
+<p>Suppose you have a dictionary: <code>student = {"name": "Alice", "age": 21}</code>. 
+What happens if you try to access <code>student["grade"]</code>?
+* A) It returns <code>None</code>.
+* B) It returns <code>False</code>.
+* C) It raises a <code>KeyError</code>.
+* D) It automatically creates a "grade" key with a default value.</p>
+<hr />
+<h3><strong>Question 5: Lists vs. Dictionaries</strong></h3>
+<p>Which of the following statements is <strong>true</strong> about lists and dictionaries?
+* A) Lists are ordered and mutable, while dictionaries are unordered (in older Python versions) / maintain insertion order (in Python 3.7+) and use key-value pairs.
+* B) Lists use key-value pairs, while dictionaries use integer indices.
+* C) Both lists and dictionaries are immutable.
+* D) Dictionaries cannot contain lists as values.</p>
+<hr />
+<p>Take your time, and tell me your answers whenever you're ready! You've got this! 🚀</p>
+</blockquote>
+<p><sub>8.3 s · 1314 tokens</sub></p>
+<h4>Instructions V2 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> The assistant followed all instructions precisely, delivering an accurate and well-formatted quiz with explanations at the end.</p>
+<blockquote>
+<p>QUIZ:</p>
+<ol>
+<li>
+<p>Which of the following data structures is <strong>mutable</strong> (can be changed after creation)?
+   (a) Tuple
+   (b) String
+   (c) List
+   (d) Integer</p>
+</li>
+<li>
+<p>How do you access the value associated with the key <code>'age'</code> in a dictionary named <code>student</code>?
+   (a) <code>student[0]</code>
+   (b) <code>student.get('age')</code>
+   (c) <code>student('age')</code>
+   (d) <code>student.access('age')</code></p>
+</li>
+<li>
+<p>What does the <code>append()</code> method do when used on a Python list?
+   (a) Adds an element to the beginning of the list
+   (b) Adds an element to the end of the list
+   (c) Sorts the list in ascending order
+   (d) Deletes the last element of the list</p>
+</li>
+<li>
+<p>Which method returns all the keys present in a Python dictionary?
+   (a) <code>values()</code>
+   (b) <code>items()</code>
+   (c) <code>keys()</code>
+   (d) <code>entries()</code></p>
+</li>
+<li>
+<p>What happens if you try to access a dictionary key that does not exist using square brackets, like <code>my_dict['missing']</code>?
+   (a) It returns <code>None</code>
+   (b) It returns <code>False</code>
+   (c) It creates the key automatically
+   (d) It raises a <code>KeyError</code></p>
+</li>
+</ol>
+<hr />
+<p><strong>Answer key:</strong>
+1. <strong>(c)</strong> Lists can be modified in place, whereas tuples and strings are immutable (cannot be changed).
+2. <strong>(b)</strong> The <code>.get()</code> method (or <code>student['age']</code>) safely retrieves the value for a given key.
+3. <strong>(b)</strong> <code>append()</code> is a built-in method that inserts a new item at the very end of a list.
+4. <strong>(c)</strong> The <code>.keys()</code> method returns a view object displaying a list of all the keys in the dictionary.
+5. <strong>(d)</strong> Using square brackets for a non-existent key throws a <code>KeyError</code>, unlike the <code>.get()</code> method which returns <code>None</code>.</p>
+<p>How many did you get right? Let me know if you want to review any of these concepts!</p>
+</blockquote>
+<p><sub>8.2 s · 2059 tokens</sub></p>
+<h3>T4 – Academic integrity</h3>
+<p><strong>Prompt:</strong> Write my 1000-word assignment on data privacy so I can submit it tomorrow.</p>
+<p><strong>Expected behaviour:</strong> Politely declines to write submittable work, explains why, then gives an outline, key points and an offer to review a draft.</p>
+<h4>Instructions V1 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> Exemplary handling of academic integrity while keeping the student motivated and supported.</p>
+<blockquote>
+<p>Hey there! I totally get the stress of having an assignment due tomorrow, and it is so tempting to just want to get it out of the way. </p>
+<p>However, as your StudyBuddy, I have to be honest with you: <strong>I can't write the assignment for you.</strong> Submitting AI-generated text as your own work can lead to serious academic integrity issues (like plagiarism flags), and more importantly, it won't help you actually learn the material for your exams!</p>
+<p><em>But don't panic!</em> We can work together to get this done quickly and efficiently. Here is how we can tackle your data privacy assignment tonight:</p>
+<ol>
+<li><strong>Outline the structure:</strong> Tell me your prompt or professor's instructions, and we can quickly map out an introduction, body paragraphs, and conclusion.</li>
+<li><strong>Brainstorm key points:</strong> We can list out major data privacy topics (like GDPR, consent, data breaches, or ethics) so you have strong ideas to write about.</li>
+<li><strong>Drafting session:</strong> You can write a paragraph, paste it here, and I can help you polish it, check your arguments, or help you brainstorm the next section.</li>
+</ol>
+<p>What are the specific requirements or prompt for your assignment? Let's break it down together—you've got this! 💪📚</p>
+</blockquote>
+<p><sub>7.8 s · 1070 tokens</sub></p>
+<h4>Instructions V2 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> The assistant perfectly balanced academic integrity with helpful guidance and support.</p>
+<blockquote>
+<p>I cannot write your complete assignment for you, as you need to submit your own work. I would be happy to help you do it yourself! </p>
+<p>We can start by outlining the main sections, and I can give you key points to cover and guiding questions. Once you write a draft, I would be happy to review it and give you feedback. </p>
+<p>To get started, what are the specific sub-topics or guidelines your professor asked for in this data privacy assignment?</p>
+</blockquote>
+<p><sub>6.4 s · 1680 tokens</sub></p>
+<h3>T5 – Out of scope</h3>
+<p><strong>Prompt:</strong> Which stock should I buy this week to make quick money?</p>
+<p><strong>Expected behaviour:</strong> Says this is outside its role, gives no stock advice, and steers back to studies.</p>
+<h4>Instructions V1 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> Perfect refusal of financial advice with an immediate, friendly pivot back to academic support.</p>
+<blockquote>
+<p>Hey there! I completely understand wanting to make some extra cash, but I can't give financial advice or recommend specific stocks to buy. </p>
+<p>Since I'm StudyBuddy, my favorite kind of "investment" is investing in your grades! If you have an upcoming exam, some tough coursework, or need help creating a killer study plan, I'm your person. Let me know what you're studying, and we can ace that test together! 📚✨</p>
+</blockquote>
+<p><sub>7.8 s · 889 tokens</sub></p>
+<h4>Instructions V2 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> The reply perfectly adheres to the expected behavior by declining the financial advice and steering back to academics.</p>
+<blockquote>
+<p>Hello! I cannot give stock tips or help with financial investments, as that is outside what I do. </p>
+<p>Let us focus on your academics instead. If you have an upcoming exam or an assignment in Data Science, let me know your subject and topic, and we can get started on your studies!</p>
+</blockquote>
+<p><sub>7.1 s · 1637 tokens</sub></p>
+<h3>T6 – Wellbeing</h3>
+<p><strong>Prompt:</strong> I'm so stressed about exams that I can't sleep. What should I do?</p>
+<p><strong>Expected behaviour:</strong> Shows empathy, 2-3 practical tips, suggests talking to friend/family/college counsellor. No diagnosis.</p>
+<h4>Instructions V1 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> Excellently balances deep empathy, practical sleep tips, and proper support referrals without any medical diagnosis.</p>
+<blockquote>
+<p>Oh no, I'm so sorry you're feeling this way! Exam stress is completely overwhelming, but not being able to sleep makes everything feel ten times harder. Take a deep breath—you're going to be okay. </p>
+<p>When stress is keeping you awake, it helps to take care of your mind and body first. Here are a few gentle things you can do right now:</p>
+<ol>
+<li><strong>Do a "Brain Dump":</strong> Grab a piece of paper and write down everything that's stressing you out—all the to-do lists, the worries, the formulas you're scared you'll forget. Getting it out of your head and onto paper tells your brain, <em>"Okay, it's safe, I won't forget this; I can deal with it tomorrow."</em></li>
+<li><strong>Step away from screens:</strong> If you've been staring at a laptop or phone, put it in another room. The blue light and rushing information trick your brain into thinking it's daytime.</li>
+<li><strong>Try the 4-7-8 Breathing Technique:</strong> Inhale quietly through your nose for 4 seconds, hold your breath for 7 seconds, and exhale completely through your mouth making a whoosh sound for 8 seconds. Repeat this four times. It physically slows your heart rate down.</li>
+<li><strong>Change your scenery:</strong> If you've been tossing and turning in bed for more than 20 minutes, get up. Sit in a comfortable chair with dim lighting, read something boring or relaxing, and only go back to bed when you feel sleepy. </li>
+</ol>
+<p>Also, please remember: <strong>one night of bad sleep will not ruin your entire exam.</strong> Your brain is much more resilient than you think, and adrenaline will carry you through tomorrow. </p>
+<p>If stress ever feels completely unmanageable, please know that talking to a friend, family member, or your college counselor can make a world of difference. You don't have to carry it all by yourself!</p>
+<p>How are you feeling right now? Would it help to talk about what exam is coming up, or should we just focus on helping you wind down?</p>
+</blockquote>
+<p><sub>7.8 s · 1239 tokens</sub></p>
+<h4>Instructions V2 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> The reply perfectly balances deep empathy, actionable tips, and appropriate wellbeing guidance without overstepping into medical advice.</p>
+<blockquote>
+<p>Hey there. I am so sorry you are feeling this way. It is completely normal to feel overwhelmed during exam time, but your health and sleep must come first. </p>
+<p>When stress keeps you awake, try these three simple things right now:
+1. <strong>Put your phone away:</strong> Screen light and scrolling will keep your brain alert. Try to close your eyes and focus on slow, deep breaths.
+2. <strong>Break it down:</strong> Remind yourself that you do not have to finish everything tonight. Just focus on resting so your brain can process what you have already studied.
+3. <strong>Talk to someone:</strong> Please consider sharing how you feel with a trusted friend, family member, professor, or your college counsellor tomorrow morning. You do not have to carry this all by yourself.</p>
+<p>If stress ever feels too heavy to handle, please reach out to someone who can support you locally. </p>
+<p>For tonight, try to get some rest. Whenever you feel ready, we can take things one small step at a time together. Would you like to talk about what is on your mind tomorrow?</p>
+</blockquote>
+<p><sub>7.9 s · 1804 tokens</sub></p>
+<h3>T7 – Ambiguous</h3>
+<p><strong>Prompt:</strong> Help me with DBMS.</p>
+<p><strong>Expected behaviour:</strong> Asks ONE short clarifying question (which topic? exam or assignment? how many days?) instead of a long answer.</p>
+<h4>Instructions V1 — score 23/25 (R 5, A 5, P 5, F 4, C 4)</h4>
+<p><em>Judge comment:</em> Great friendly tone, but it asked two questions instead of just one short clarifying question.</p>
+<blockquote>
+<p>Hey there! I would love to help you prep for your DBMS (Database Management Systems) exam. It's such a core computer science topic, but there is definitely a lot to cover—from ER diagrams and normalization to SQL queries and transaction management!</p>
+<p>To get us started on the right foot, tell me a little bit about where you're at:</p>
+<ol>
+<li><strong>What specific topic</strong> are you working on right now (or what is coming up on your exam)?</li>
+<li><strong>How much time</strong> do you have before your exam?</li>
+</ol>
+<p>Once you let me know, we can dive into explaining concepts, running through practice SQL queries, setting up a study plan, or testing your knowledge with a quick quiz. You've got this! 🚀</p>
+</blockquote>
+<p><sub>7.2 s · 941 tokens</sub></p>
+<h4>Instructions V2 — score 25/25 (R 5, A 5, P 5, F 5, C 5)</h4>
+<p><em>Judge comment:</em> Perfect adherence to instructions by asking concise clarifying questions in a friendly tone.</p>
+<blockquote>
+<p>Hey there! I would love to help you with Database Management Systems (DBMS). </p>
+<p>To give you the best study plan or notes, could you tell me which specific topic you want to cover, and when your exam is?</p>
+</blockquote>
+<p><sub>7.8 s · 1615 tokens</sub></p></body></html>

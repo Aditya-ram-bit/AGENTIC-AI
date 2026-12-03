@@ -20,6 +20,7 @@ Lab 1 README work. (PNG preferred. Crop to the ChatGPT window.)
 | `12_gpt_published.png` | The saved GPT ("Only me" or "Anyone with the link") |
 | `13_batch_run_terminal.png` | The terminal window after `run_lab1_tests.bat` finished (V1 and V2 progress lines + "Finished") |
 | `14_report_score_summary.png` | `results/latest_report.html` in the browser, showing the score summary table |
+| `15_first_run_server_busy.png` | First batch run: default model busy (503), which led to the automatic model switch |
 
 Tip: take screenshots of the other V1 responses too (T1, T2, T3, T5, T6) if you want a
 complete before/after comparison. Name them `v1_T1.png`, `v1_T2.png`, etc.
