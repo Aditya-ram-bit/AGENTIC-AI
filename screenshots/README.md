@@ -5,7 +5,7 @@ Save the screenshots here with these exact names so the links in the Lab 2 READM
 
 | File name | What it must show |
 |-----------|-------------------|
-| `01_api_key_loaded.png` | Colab Secrets panel with `OPENAI_API_KEY` (value hidden) + Step 7 output "API key loaded securely: sk-…" |
+| `01_api_key_loaded.png` | Colab Secrets panel with `GEMINI_API_KEY` (value hidden) + Step 7 output "API key loaded securely …, Provider: gemini" |
 | `02_single_turn.png` | Step 8 outputs, including the "What is my name?" test |
 | `03_multi_turn_memory.png` | Step 9 outputs, especially Turn 4 recalling name/subject/day |
 | `04_exception_tests.png` | Step 10 outputs (all 5 error tests) |

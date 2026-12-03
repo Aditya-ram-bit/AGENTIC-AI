@@ -205,3 +205,43 @@ def test_demo_client_is_clearly_labelled_and_uses_memory():
     reply = bot.chat("second question")
     assert reply.startswith("[DEMO MODE")
     assert "first question" in reply
+
+
+# ---------------------------------------------------------------- Gemini provider
+def test_provider_is_detected_from_key(monkeypatch):
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    assert sb.detect_provider("sk-proj-something") == "openai"
+    assert sb.detect_provider("AIzaSyExampleGeminiKey") == "gemini"
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    assert sb.detect_provider("AIzaSyExampleGeminiKey") == "openai"
+
+
+def test_gemini_key_is_preferred_and_client_uses_gemini_address(monkeypatch):
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaSyExampleGeminiKey")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-other")
+    assert sb.load_api_key() == "AIzaSyExampleGeminiKey"
+    client = sb.create_client("AIzaSyExampleGeminiKey")
+    assert "generativelanguage.googleapis.com" in str(client.base_url)
+
+
+def test_gemini_call_has_no_token_limit_and_waits_between_calls():
+    waits = []
+    client = FakeClient(["one", "two"])
+    bot = sb.StudyBuddyChat(client, provider="gemini", sleep_fn=waits.append)
+    sb._last_call_time[0] = 0.0
+    bot.ask_once("first")
+    bot.ask_once("second")  # comes immediately after the first -> must wait
+    assert bot.model == sb.PROVIDER_SETTINGS["gemini"]["model"]
+    assert waits and waits[-1] > 6
+    seen = []
+    client.chat.completions.create = lambda **kw: (seen.append(kw), fake_response("ok"))[1]
+    bot.ask_once("third")
+    assert "max_completion_tokens" not in seen[0]
+
+
+def test_gemini_bad_key_400_is_reported_as_authentication_error():
+    error = make_openai_error(openai.BadRequestError, "API key not valid. Please pass a valid API key.")
+    bot, client = make_bot([error])
+    assert "Authentication failed" in bot.chat("hi")
+    assert len(client.calls) == 1

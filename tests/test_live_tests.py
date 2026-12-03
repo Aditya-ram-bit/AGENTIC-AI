@@ -18,16 +18,17 @@ from test_studybuddy_chat import make_openai_error  # noqa: E402
 class SmartFakeClient:
     """Echoes every user message it was sent, so memory is visible in the reply."""
 
-    def __init__(self, api_key="sk-good", timeout=30, max_retries=0):
+    def __init__(self, api_key="good-key", timeout=30, max_retries=0, base_url=None):
         self.api_key, self.timeout = api_key, timeout
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
     def _create(self, model, messages, **kwargs):
-        if self.api_key.startswith("sk-invalid"):
-            raise make_openai_error(openai.AuthenticationError)
+        if "invalid" in self.api_key:
+            # Gemini reports a wrong key as "400 Bad Request: API key not valid"
+            raise make_openai_error(openai.BadRequestError, "API key not valid. Please pass a valid API key.")
         if self.timeout < 0.01:
             raise make_openai_error(openai.APITimeoutError)
-        if model == "gpt-model-that-does-not-exist":
+        if model == "model-that-does-not-exist":
             raise make_openai_error(openai.NotFoundError)
         seen = " | ".join(m["content"] for m in messages if m["role"] == "user")
         return SimpleNamespace(
@@ -37,14 +38,14 @@ class SmartFakeClient:
 
 
 def test_full_live_test_flow_produces_report(tmp_path, monkeypatch):
-    monkeypatch.setattr(lt, "OpenAI", SmartFakeClient)
+    monkeypatch.setattr(lt.sb, "OpenAI", SmartFakeClient)
     monkeypatch.setattr(lt, "RESULTS_DIR", tmp_path)
-    bot = lt.sb.StudyBuddyChat(SmartFakeClient(), sleep_fn=lambda s: None)
+    bot = lt.sb.StudyBuddyChat(SmartFakeClient(), provider="gemini", sleep_fn=lambda s: None)
 
     data = {"run_time": "now", "model": "fake"}
     data["single_turn"] = lt.test_single_turn(bot)
     data["multi_turn"] = lt.test_multi_turn(bot)
-    data["exceptions"] = lt.test_exceptions(bot, "sk-good", sleep_fn=lambda s: None)
+    data["exceptions"] = lt.test_exceptions(bot, "good-key", sleep_fn=lambda s: None)
     data["batch"] = lt.test_batch(bot)
     data["total_tokens"] = bot.total_tokens
 

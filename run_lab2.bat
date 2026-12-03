@@ -2,7 +2,7 @@
 rem ======================================================================
 rem  StudyBuddy - Lab 2 launcher (Windows). Double-click this file.
 rem  1 = unit tests (no API key needed)
-rem  2 = automated live tests + report (needs an OpenAI API key)
+rem  2 = automated live tests + report (needs an API key - free Gemini key is fine)
 rem  3 = interactive StudyBuddy chat
 rem ======================================================================
 setlocal
@@ -48,7 +48,7 @@ rem ---- 3. Menu -------------------------------------------------------------
 :menu
 echo.
 echo   1. Run unit tests            - no API key needed
-echo   2. Run live tests + report   - needs an OpenAI API key
+echo   2. Run live tests + report   - needs an API key - free Gemini key is fine
 echo   3. Chat with StudyBuddy
 echo   4. Exit
 echo.

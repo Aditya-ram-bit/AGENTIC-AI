@@ -1,8 +1,8 @@
 """
 StudyBuddy – Lab 2 automated live tests
 =======================================
-Runs the same tests as the Colab notebook against the real OpenAI API and writes a
-report with the actual replies and automatic PASS/FAIL checks:
+Runs the same tests as the Colab notebook against the real API (Gemini free tier or
+OpenAI) and writes a report with the actual replies and automatic PASS/FAIL checks:
 
   A. Single-turn conversation (3 questions + proof that single-turn has no memory)
   B. Multi-turn conversation with memory (4 turns, last turn must recall earlier details)
@@ -24,8 +24,6 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-
-from openai import OpenAI
 
 import studybuddy_chat as sb
 
@@ -111,15 +109,18 @@ def test_exceptions(bot: sb.StudyBuddyChat, api_key: str, sleep_fn=time.sleep) -
     record("E1 Empty input", "empty", bot.chat("   "))
     record("E2 Very long input (5000 characters)", "too long", bot.chat("x" * 5000))
 
-    bad_key = sb.StudyBuddyChat(OpenAI(api_key="sk-invalid-key-for-testing", max_retries=0, timeout=20),
-                                sleep_fn=sleep_fn)
+    p = bot.provider
+    fake_key = "sk-invalid-key-for-testing" if p == "openai" else "invalid-key-for-testing"
+    bad_key = sb.StudyBuddyChat(sb.create_client(fake_key, provider=p, timeout=20),
+                                provider=p, sleep_fn=sleep_fn)
     record("E3 Invalid API key", "Authentication failed", bad_key.ask_once("Hello"))
 
-    wrong_model = sb.StudyBuddyChat(bot.client, model="gpt-model-that-does-not-exist", sleep_fn=sleep_fn)
+    wrong_model = sb.StudyBuddyChat(bot.client, provider=p, model="model-that-does-not-exist",
+                                    sleep_fn=sleep_fn)
     record("E4 Model that does not exist", "not found", wrong_model.ask_once("Hello"))
 
-    slow = sb.StudyBuddyChat(OpenAI(api_key=api_key, timeout=0.001, max_retries=0),
-                             max_retries=2, sleep_fn=sleep_fn)
+    slow = sb.StudyBuddyChat(sb.create_client(api_key, provider=p, timeout=0.001),
+                             provider=p, max_retries=2, sleep_fn=sleep_fn)
     record("E5 Timeout of 0.001 s (2 attempts)", "failed after 2 attempts", slow.ask_once("Hello"))
     return cases
 
@@ -152,8 +153,9 @@ def build_report(data: dict) -> str:
     a, b, c, d = data["single_turn"], data["multi_turn"], data["exceptions"], data["batch"]
     auto_checks = [a["no_memory_pass"], *b["checks"].values(), *[x["pass"] for x in c]]
     L = [
-        "# Lab 2 – Live Test Report: StudyBuddy (OpenAI Chat Completions API)", "",
-        f"* **Run:** {data['run_time']}  |  **Model:** `{data['model']}`  |  "
+        "# Lab 2 – Live Test Report: StudyBuddy (Chat Completions API)", "",
+        f"* **Run:** {data['run_time']}  |  **Provider:** {data.get('provider', '-')}  |  "
+        f"**Model:** `{data['model']}`  |  "
         f"**Total tokens:** {data['total_tokens']}",
         f"* **Automatic checks passed:** {sum(auto_checks)}/{len(auto_checks)}", "",
         "## A. Single-turn conversation", "",
@@ -216,7 +218,11 @@ def main() -> int:
     if not api_key:
         print("[ERROR] No API key. Set OPENAI_API_KEY, add it to a .env file, or paste it when asked.")
         return 1
-    bot = sb.StudyBuddyChat(sb.create_client(api_key))
+    provider = sb.detect_provider(api_key)
+    bot = sb.StudyBuddyChat(sb.create_client(api_key, provider=provider), provider=provider)
+    print(f"Provider: {provider} | Model: {bot.model}")
+    if bot.min_interval:
+        print(f"(Free tier: waiting {bot.min_interval:.0f} s between calls - a full run takes about 3-4 minutes.)\n")
 
     # Quick connection check so a bad key/no credit stops early with a clear message.
     first = bot.ask_once("Reply with the single word: ready")
@@ -224,7 +230,8 @@ def main() -> int:
         print(f"[ERROR] {first}")
         return 1
 
-    data = {"run_time": datetime.now().strftime("%Y-%m-%d %H:%M"), "model": bot.model}
+    data = {"run_time": datetime.now().strftime("%Y-%m-%d %H:%M"), "provider": provider,
+            "model": bot.model}
     try:
         data["single_turn"] = test_single_turn(bot)
         data["multi_turn"] = test_multi_turn(bot)

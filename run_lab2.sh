@@ -43,7 +43,7 @@ if [ -n "$1" ]; then run_choice "$1"; exit $?; fi
 while true; do
   echo
   echo "  1. Run unit tests            - no API key needed"
-  echo "  2. Run live tests + report   - needs an OpenAI API key"
+  echo "  2. Run live tests + report   - needs an API key - free Gemini key is fine"
   echo "  3. Chat with StudyBuddy"
   echo "  4. Exit"
   read -r -p "Choose 1, 2, 3 or 4: " c

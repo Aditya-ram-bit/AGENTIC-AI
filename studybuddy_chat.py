@@ -2,12 +2,23 @@
 StudyBuddy – Lab 2: OpenAI API Integration with Python for Chat Completions
 ===========================================================================
 Course   : BDA403-6N – Agentic AI (B.Sc. Data Science)
-Purpose  : A command-line / notebook AI study assistant built on the OpenAI
-           Chat Completions API. It continues the "StudyBuddy" persona from Lab 1.
+Purpose  : A command-line / notebook AI study assistant built with the OpenAI Python
+           library and the Chat Completions API. It continues the "StudyBuddy"
+           persona from Lab 1.
+
+API provider
+------------
+The code uses the official `openai` library and the Chat Completions format
+(client.chat.completions.create). It works with two back-ends:
+  * Google Gemini (default, FREE tier) through Google's OpenAI-compatible endpoint
+  * OpenAI (paid) with an OpenAI key
+The provider is chosen from the key: OpenAI keys start with "sk-", any other key is
+treated as a Gemini key. Force one with the environment variable LLM_PROVIDER=gemini|openai.
 
 Features
 --------
-1. Secure API-key loading (Google Colab Secrets -> environment variable / .env file).
+1. Secure API-key loading (Google Colab Secrets -> environment variable / .env file /
+   hidden prompt).
    The key is NEVER written in the code and NEVER printed in full.
 2. Single-turn conversation  -> ask_once()  (no memory, every question is independent)
 3. Multi-turn conversation   -> chat()      (remembers earlier messages)
@@ -16,8 +27,8 @@ Features
 6. Demo mode                 -> runs without a key, every reply is clearly marked [DEMO MODE]
 
 Run from a terminal:
-    export OPENAI_API_KEY="sk-..."        (Windows PowerShell: $env:OPENAI_API_KEY="sk-...")
-    python studybuddy_chat.py
+    export GEMINI_API_KEY="..."           (Windows PowerShell: $env:GEMINI_API_KEY="...")
+    python studybuddy_chat.py             (or double-click run_lab2.bat)
 """
 
 from __future__ import annotations
@@ -35,14 +46,30 @@ from openai import OpenAI
 # ======================================================================
 # SECTION 1: CONFIGURATION
 # ======================================================================
-# Model can be changed without editing code: set the OPENAI_MODEL variable.
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")  # cheap, fast, supports Chat Completions
+# Two providers, both used through the same OpenAI Python library.
+# The model can be changed without editing code: set GEMINI_MODEL or OPENAI_MODEL.
+PROVIDER_SETTINGS = {
+    "gemini": {   # Google Gemini, free tier, via its OpenAI-compatible endpoint
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+        "min_interval": 7.0,     # seconds between calls: stays under the free per-minute limit
+        "rate_limit_wait": 20,   # seconds to wait after a "too many requests" error
+    },
+    "openai": {   # OpenAI, paid
+        "base_url": None,        # None = the normal OpenAI address
+        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        "min_interval": 0.0,
+        "rate_limit_wait": 1,
+    },
+}
 TEMPERATURE = 0.5             # 0 = very focused/deterministic, 1 = more creative
-MAX_COMPLETION_TOKENS = 600   # upper limit on the length of each reply
+MAX_COMPLETION_TOKENS = 600   # upper limit on the length of each reply (OpenAI only*)
 MAX_HISTORY_TURNS = 10        # memory window: last 10 user+assistant pairs are sent
 MAX_RETRIES = 3               # attempts for temporary errors (rate limit, network)
 REQUEST_TIMEOUT = 30          # seconds to wait for the API before giving up
 MAX_INPUT_CHARS = 4000        # reject extremely long user messages
+# *Gemini models "think" before answering and thinking can use part of the token limit,
+#  so no limit is sent to Gemini; the system prompt keeps answers short instead.
 
 # The system prompt gives the model its persona and rules (same idea as Lab 1).
 SYSTEM_PROMPT = """You are StudyBuddy, a friendly and patient "senior student" who helps
@@ -73,37 +100,53 @@ class MissingAPIKeyError(Exception):
     """Raised when no API key can be found in Colab Secrets or the environment."""
 
 
-def load_api_key() -> str | None:
-    """Return the OpenAI API key without ever hard-coding it.
+KEY_NAMES = ["GEMINI_API_KEY", "OPENAI_API_KEY"]  # checked in this order
 
-    Search order:
-      1. Google Colab Secrets (key icon in the left sidebar, name: OPENAI_API_KEY)
-      2. Environment variable OPENAI_API_KEY (optionally loaded from a local .env file)
+
+def load_api_key() -> str | None:
+    """Return the API key without ever hard-coding it.
+
+    Search order (first key found wins):
+      1. Google Colab Secrets (key icon in the left sidebar): GEMINI_API_KEY, OPENAI_API_KEY
+      2. Environment variables with the same names (optionally loaded from a .env file)
     Returns None if no key is found.
     """
     # 1) Google Colab Secrets – only works inside Colab.
     try:
         from google.colab import userdata  # type: ignore
 
-        key = userdata.get("OPENAI_API_KEY")
-        if key:
-            return key.strip()
+        for name in KEY_NAMES:
+            try:
+                key = userdata.get(name)
+            except Exception:  # secret missing or "Notebook access" switched off
+                key = None
+            if key:
+                return key.strip()
     except ImportError:
         pass  # Not running in Colab: continue to the next option.
-    except Exception as err:  # e.g. secret missing or "Notebook access" switched off
-        print(f"[info] Colab secret not available ({type(err).__name__}). "
-              "Checking environment variables...")
 
-    # 2) .env file (optional) + environment variable.
+    # 2) .env file (optional) + environment variables.
     try:
         from dotenv import load_dotenv  # type: ignore
 
-        load_dotenv()  # reads OPENAI_API_KEY=... from a local .env file if present
+        load_dotenv()  # reads GEMINI_API_KEY=... from a local .env file if present
     except ImportError:
         pass  # python-dotenv is optional
 
-    key = os.getenv("OPENAI_API_KEY")
-    return key.strip() if key else None
+    for name in KEY_NAMES:
+        key = os.getenv(name, "").strip()
+        if key:
+            return key
+    return None
+
+
+def detect_provider(api_key: str) -> str:
+    """'openai' for keys starting with 'sk-', otherwise 'gemini'.
+    The LLM_PROVIDER environment variable (gemini/openai) overrides this."""
+    forced = os.getenv("LLM_PROVIDER", "").strip().lower()
+    if forced in PROVIDER_SETTINGS:
+        return forced
+    return "openai" if api_key.startswith("sk-") else "gemini"
 
 
 def mask_key(key: str) -> str:
@@ -113,16 +156,22 @@ def mask_key(key: str) -> str:
     return f"{key[:5]}...{key[-4:]}"
 
 
-def create_client(api_key: str | None = None) -> OpenAI:
-    """Create the OpenAI client. Raises MissingAPIKeyError if no key is available."""
+def create_client(api_key: str | None = None, provider: str | None = None,
+                  timeout: float = REQUEST_TIMEOUT) -> OpenAI:
+    """Create an OpenAI-library client for Gemini or OpenAI.
+    Raises MissingAPIKeyError if no key is available."""
     key = api_key or load_api_key()
     if not key:
         raise MissingAPIKeyError(
-            "OPENAI_API_KEY not found. In Colab add it under Secrets (key icon); "
-            "on your computer set it as an environment variable or in a .env file."
+            "No API key found. Get a free Gemini key at https://aistudio.google.com/apikey and "
+            "add it as GEMINI_API_KEY (Colab: Secrets/key icon; computer: environment "
+            "variable or .env file)."
         )
+    provider = provider or detect_provider(key)
+    # base_url sends the same Chat Completions request to Gemini instead of OpenAI.
     # max_retries=0 because this program implements its own retry logic (Section 5).
-    return OpenAI(api_key=key, timeout=REQUEST_TIMEOUT, max_retries=0)
+    return OpenAI(api_key=key, base_url=PROVIDER_SETTINGS[provider]["base_url"],
+                  timeout=timeout, max_retries=0)
 
 
 # ======================================================================
@@ -217,15 +266,27 @@ class ChatError(Exception):
     """A friendly, user-facing error raised after the API call finally fails."""
 
 
-class StudyBuddyChat:
-    """StudyBuddy assistant built on the OpenAI Chat Completions API."""
+AUTH_ERROR_MESSAGE = ("Authentication failed: the API key is invalid or revoked. "
+                      "Check the GEMINI_API_KEY / OPENAI_API_KEY secret.")
 
-    def __init__(self, client, model: str = MODEL, system_prompt: str = SYSTEM_PROMPT,
+
+_last_call_time = [0.0]  # shared by all assistants, used to space out API calls
+
+
+class StudyBuddyChat:
+    """StudyBuddy assistant built on the Chat Completions API (Gemini or OpenAI)."""
+
+    def __init__(self, client, provider: str = "openai", model: str | None = None,
+                 system_prompt: str = SYSTEM_PROMPT,
                  max_turns: int = MAX_HISTORY_TURNS, temperature: float = TEMPERATURE,
                  max_tokens: int = MAX_COMPLETION_TOKENS, max_retries: int = MAX_RETRIES,
                  sleep_fn=time.sleep):
+        settings = PROVIDER_SETTINGS[provider]
         self.client = client
-        self.model = model
+        self.provider = provider
+        self.model = model or settings["model"]
+        self.min_interval = settings["min_interval"]
+        self.rate_limit_wait = settings["rate_limit_wait"]
         self.system_prompt = system_prompt
         self.temperature = temperature
         self.max_tokens = max_tokens
@@ -243,15 +304,15 @@ class StudyBuddyChat:
         with exponential back-off: wait 1 s, 2 s, 4 s ...
         Permanent problems (wrong key, wrong model, bad request) fail immediately.
         """
+        params = {"model": self.model, "messages": messages, "temperature": self.temperature}
+        if self.provider == "openai":
+            params["max_completion_tokens"] = self.max_tokens
+
         reason = "unknown error"
         for attempt in range(1, max(1, self.max_retries) + 1):
+            self._wait_for_rate_limit()
             try:
-                response = self.client.chat.completions.create(
-                    model=self.model,
-                    messages=messages,
-                    temperature=self.temperature,
-                    max_completion_tokens=self.max_tokens,
-                )
+                response = self.client.chat.completions.create(**params)
                 # Track token usage (each API call costs tokens = money).
                 if getattr(response, "usage", None):
                     self.total_tokens += response.usage.total_tokens or 0
@@ -266,40 +327,53 @@ class StudyBuddyChat:
 
             # ---- Permanent errors: retrying will not help ----
             except openai.AuthenticationError:
-                raise ChatError("Authentication failed: the API key is invalid or revoked. "
-                                "Check the OPENAI_API_KEY secret.") from None
+                raise ChatError(AUTH_ERROR_MESSAGE) from None
             except openai.PermissionDeniedError:
                 raise ChatError("Permission denied: this key cannot use the requested model.") from None
             except openai.NotFoundError:
                 raise ChatError(f"Model '{self.model}' was not found. Check the model name.") from None
             except openai.BadRequestError as err:
-                raise ChatError(f"Bad request (e.g. message too long or invalid setting): "
-                                f"{getattr(err, 'message', err)}") from None
+                detail = str(getattr(err, "message", err))
+                if "api key" in detail.lower() or "api_key" in detail.lower():
+                    raise ChatError(AUTH_ERROR_MESSAGE) from None  # Gemini reports bad keys as 400
+                if "model" in detail.lower() and "not found" in detail.lower():
+                    raise ChatError(f"Model '{self.model}' was not found. Check the model name.") from None
+                raise ChatError(f"Bad request (e.g. message too long or invalid setting): {detail}") from None
 
             # ---- Rate limit: retry, unless the account has no credit left ----
             except openai.RateLimitError as err:
                 if getattr(err, "code", None) == "insufficient_quota":
                     raise ChatError("Your OpenAI account has no credit/quota left. "
                                     "Add billing credit or use another key.") from None
-                reason = "rate limit reached"
+                reason = "rate limit reached (free tiers allow only a few requests per minute)"
 
             # ---- Temporary errors: retry ----
             except (openai.APITimeoutError, openai.APIConnectionError):
                 reason = "network problem or timeout"
             except openai.InternalServerError:
-                reason = "OpenAI server error"
+                reason = "server error at the API provider"
             except openai.APIError as err:  # any other API error
                 raise ChatError(f"Unexpected API error: {getattr(err, 'message', err)}") from None
 
             # Reaching here means a temporary error happened.
             if attempt < self.max_retries:
                 wait = 2 ** (attempt - 1)
+                if reason.startswith("rate limit"):
+                    wait = max(wait, self.rate_limit_wait * attempt)
                 print(f"[retry] {reason}; attempt {attempt}/{self.max_retries} failed. "
                       f"Retrying in {wait}s...")
                 self._sleep(wait)
 
         raise ChatError(f"Request failed after {self.max_retries} attempts ({reason}). "
                         "Please check your internet connection and try again.")
+
+    def _wait_for_rate_limit(self) -> None:
+        """Free tiers allow only a few requests per minute, so keep a minimum gap
+        between calls (7 s for Gemini, none for OpenAI)."""
+        gap = time.monotonic() - _last_call_time[0]
+        if self.min_interval and gap < self.min_interval:
+            self._sleep(self.min_interval - gap)
+        _last_call_time[0] = time.monotonic()
 
     # ---------------- input validation ----------------
     @staticmethod
@@ -368,8 +442,8 @@ def ask_key_if_missing(key: str | None) -> str | None:
         return key
     import getpass
 
-    typed = getpass.getpass("Paste your OpenAI API key (typing is hidden, not saved) "
-                            "or press Enter for demo mode: ").strip()
+    typed = getpass.getpass("Paste your Gemini (or OpenAI) API key - typing is hidden, "
+                            "not saved - or press Enter for demo mode: ").strip()
     return typed or None
 
 
@@ -378,8 +452,10 @@ def build_assistant() -> StudyBuddyChat:
     key = ask_key_if_missing(load_api_key())
     try:
         client = create_client(key)
-        print(f"API key loaded ({mask_key(key)}). Model: {MODEL}")
-        return StudyBuddyChat(client)
+        provider = detect_provider(key)
+        bot = StudyBuddyChat(client, provider=provider)
+        print(f"API key loaded ({mask_key(key)}). Provider: {provider}, model: {bot.model}")
+        return bot
     except MissingAPIKeyError as err:
         print(f"[warning] {err}\n[warning] Starting in DEMO MODE (no real AI replies).")
         return StudyBuddyChat(DemoClient(), model="demo")

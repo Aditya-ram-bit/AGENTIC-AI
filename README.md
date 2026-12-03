@@ -18,6 +18,12 @@ Implement an AI assistant in Python using the OpenAI **Chat Completions API**, w
 API-key handling, single-turn and multi-turn conversations, conversational memory and
 exception handling, then test and document it.
 
+**API used:** the official `openai` Python library and the **Chat Completions API**
+(`client.chat.completions.create`). It runs on **Google Gemini's free tier** by default, through
+Gemini's OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/`), so
+only the `base_url` and the key differ from OpenAI. An OpenAI key (`sk-...`) also works and switches to
+OpenAI `gpt-4o-mini` automatically.
+
 ## 2. Folder structure
 
 ```
@@ -65,9 +71,13 @@ LAB_2-AGENTIC-AI/
 ## 4. Implementation details
 
 ### 4.1 Secure API-key configuration
-* **Google Colab Secrets:** 🔑 icon → *Add new secret* → name `OPENAI_API_KEY` → turn on *Notebook access*.
-  The code reads it with `google.colab.userdata.get("OPENAI_API_KEY")`.
-* **Local computer:** environment variable `OPENAI_API_KEY`, or a `.env` file (copy `.env.example` → `.env`).
+* **Free key:** <https://aistudio.google.com/apikey> → *Create API key* (Google sign-in, no card).
+* **Google Colab Secrets:** 🔑 icon → *Add new secret* → name `GEMINI_API_KEY` (or `OPENAI_API_KEY`) →
+  turn on *Notebook access*. The code reads it with `google.colab.userdata.get(...)`.
+* **Local computer:** environment variable `GEMINI_API_KEY`, a `.env` file (copy `.env.example` → `.env`),
+  or paste it when the program asks (hidden input).
+* `detect_provider()` chooses OpenAI for keys starting with `sk-` and Gemini otherwise;
+  `create_client()` sets the matching `base_url`.
 * The key is **never hard-coded**, is printed only in masked form (`sk-pr...9f3a`), and `.env` is listed in `.gitignore`.
 
 ### 4.2 Single-turn conversation: `ask_once()`
@@ -91,13 +101,14 @@ follow-ups like "Now give me 3 MCQs on what you just explained" work.
 | `AuthenticationError` (bad key) | Clear message, no retry |
 | `NotFoundError` (wrong model) | Clear message, no retry |
 | `BadRequestError` | Clear message, no retry |
+| `BadRequestError` "API key not valid" (how Gemini reports a wrong key) | Same message as `AuthenticationError`, no retry |
 | `RateLimitError` → `insufficient_quota` | "No credit left" message, no retry |
 | `RateLimitError`, `APITimeoutError`, `APIConnectionError`, `InternalServerError` | Retry up to 3 times with exponential back-off (1 s, 2 s) |
 | Any failed call in `chat()` | The unanswered question is removed from memory |
 | `Ctrl+C` in the command-line app | Exits politely |
 
 ### 4.6 Configuration
-`MODEL = gpt-4o-mini` (low cost; override with `OPENAI_MODEL`), `TEMPERATURE = 0.5`,
+`PROVIDER_SETTINGS`: Gemini `gemini-3.8-flash` (free; override with `GEMINI_MODEL`) or OpenAI `gpt-4o-mini` (override with `OPENAI_MODEL`), `TEMPERATURE = 0.5`,
 `MAX_COMPLETION_TOKENS = 600`, `REQUEST_TIMEOUT = 30 s`. Total token usage is tracked in `bot.total_tokens`.
 
 ## 5. Execution procedure
@@ -105,7 +116,7 @@ follow-ups like "Now give me 3 MCQs on what you just explained" work.
 ### Option A: Google Colab (recommended)
 1. Click the **Open in Colab** badge above, or in Colab choose *File → Open notebook → GitHub* and
    paste `https://github.com/Aditya-ram-bit/LAB_2-AGENTIC-AI`. Tick *Include private repos* if the repo is private.
-2. Add the `OPENAI_API_KEY` secret (🔑 icon) and enable *Notebook access*.
+2. Add the `GEMINI_API_KEY` secret (🔑 icon) and enable *Notebook access*.
 3. *Runtime → Run all*. The last cell starts an interactive chat; type `exit` to stop.
 4. *File → Save a copy in GitHub* (or *Download → .ipynb* and upload it here) so the notebook is saved **with outputs**.
 
@@ -120,9 +131,10 @@ private virtual environment and installs the packages, then shows a menu:
 | 2 | Runs every live test (single-turn, multi-turn memory, 5 error tests, 7 queries), writes `results/lab2_test_report.md` + `.html` with automatic PASS/FAIL checks, and opens it in the browser | Yes |
 | 3 | Starts the interactive StudyBuddy chat (`/help` for commands) | Yes (or demo mode) |
 
-If `OPENAI_API_KEY` is not set, the program asks for it with **hidden input** and does not save it.
+If no `GEMINI_API_KEY`/`OPENAI_API_KEY` is set, the program asks for it with **hidden input** and does not save it.
 Optionally copy `.env.example` to `.env` and put the key there so you aren't asked each time.
-A full live run makes about 25 short API calls, well under 5 US cents with `gpt-4o-mini`.
+A full live run makes about 25 API calls: **free** on Gemini's free tier, about 3–4 minutes because calls are
+spaced 7 s apart to stay under the free per-minute limit (with OpenAI: well under 5 US cents).
 
 ### Option C: Local computer, manual commands
 ```bash
@@ -177,6 +189,8 @@ See [`screenshots/README.md`](screenshots/README.md) for the list. Key ones:
 | How does memory work if the API is stateless? | We store all messages in a list and send the recent ones with every request. |
 | Why a sliding window? | Every resent message costs tokens and the model has a context limit. |
 | Single-turn vs multi-turn? | Single-turn sends only system + current question; multi-turn also sends previous turns. |
+| Why Gemini if the lab says OpenAI API? | Gemini offers an OpenAI-compatible endpoint, so the same `openai` library and Chat Completions code work; only `base_url` and key change, and Gemini has a free tier. An OpenAI key works without code changes. |
+| Why wait 7 s between calls? | Free tiers allow only a few requests per minute; spacing the calls avoids `RateLimitError`. |
 | Why not put the key in the code? | Anyone who sees the code/GitHub could use your credit; GitHub also scans and revokes leaked keys. |
 | Which errors are retried? Why? | Rate limit, timeout, connection and server errors are temporary, so a retry can succeed. Bad key or wrong model will fail every time. |
 | What is exponential back-off? | Waiting longer after each failure (1 s, 2 s, 4 s) so the server isn't flooded. |
