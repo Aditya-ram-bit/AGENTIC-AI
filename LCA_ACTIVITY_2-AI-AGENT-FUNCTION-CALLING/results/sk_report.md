@@ -8,5 +8,5 @@ Weakest subject: Statistics (65 marks)
 Total: 240/300  ->  80%
 
 Interpretation (semantic function):
-Your overall performance is strong, with an average of 80 marks and an overall percentage of 80%. Statistics is your weakest subject at 65 marks, which is lower than your scores in Python (85) and Machine Learning (90). To improve in Statistics, try solving past exam papers to understand common question patterns. Also, review the core concepts of probability and distributions using simple, real-world examples to build a solid foundation.
+Your overall performance is strong, with an average of 80 marks and an overall percentage of 80%. Statistics is your weakest subject at 65 marks, which is significantly lower than your scores in Python (85) and Machine Learning (90). To improve in Statistics, focus on understanding the core concepts rather than just memorizing formulas, and practice solving past exam papers regularly. Additionally, try applying statistical methods to real-world datasets to see how they work in practice, which can make the subject more engaging and easier to grasp.
 ```
