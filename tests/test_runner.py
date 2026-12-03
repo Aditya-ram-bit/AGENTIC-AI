@@ -138,3 +138,46 @@ def test_gemini_calls_are_spaced_out():
         rt.call_model(client, "m", [{"role": "user", "content": "hi"}], 0.5,
                       provider="gemini", sleep_fn=waits.append)
     assert waits and waits[-1] > 6
+
+
+# ---------------------------------------------------------------- busy model fallback
+def _server_error(message="The model is overloaded. Please try again later."):
+    import openai
+    err = openai.InternalServerError.__new__(openai.InternalServerError)
+    Exception.__init__(err, message)
+    err.message, err.status_code = message, 503
+    return err
+
+
+def test_busy_model_falls_back_to_another_flash_model():
+    names = ["models/gemini-3.8-flash", "models/gemini-3.6-flash", "models/gemini-3.5-flash-lite",
+             "models/gemini-embedding-2", "models/gemini-4-argon-pro"]
+    used = []
+
+    def create(model, messages, temperature, **kw):
+        used.append(model)
+        if model == "gemini-3.8-flash":
+            raise _server_error()
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="ready"))],
+                               usage=SimpleNamespace(total_tokens=1))
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)),
+                             models=SimpleNamespace(list=lambda: [SimpleNamespace(id=n) for n in names]))
+    assert rt.candidate_models(client, "gemini", "gemini-3.8-flash") == \
+        ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+    chosen = rt.find_working_model(client, "gemini", "gemini-3.8-flash", "SYSTEM", sleep_fn=lambda s: None)
+    assert chosen == "gemini-3.6-flash"
+    assert used == ["gemini-3.8-flash", "gemini-3.6-flash"]
+
+
+def test_server_error_message_is_shown_and_waits_longer():
+    waits = []
+
+    def create(**kw):
+        raise _server_error()
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    with pytest.raises(RuntimeError, match="503: The model is overloaded"):
+        rt.call_model(client, "m", [{"role": "user", "content": "x"}], 0.5,
+                      provider="gemini", sleep_fn=waits.append)
+    assert [w for w in waits if w >= 10] == [10, 20]

@@ -40,6 +40,7 @@ import csv
 import getpass
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -63,11 +64,13 @@ PROVIDER_SETTINGS = {
     "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
                "model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
                "min_interval": 7.0,       # free tier: only a few requests per minute
-               "rate_limit_wait": 20},
+               "rate_limit_wait": 20,
+               "server_error_wait": 10},  # "model overloaded" errors need a longer pause
     "openai": {"base_url": None,
                "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
                "min_interval": 0.0,
-               "rate_limit_wait": 2},
+               "rate_limit_wait": 2,
+               "server_error_wait": 2},
 }
 KEY_NAMES = ["GEMINI_API_KEY", "OPENAI_API_KEY"]
 TEMPERATURE = 0.7          # similar to normal ChatGPT behaviour
@@ -178,9 +181,16 @@ class RunnerError(Exception):
 _last_call_time = [0.0]
 
 
+def _error_detail(err) -> str:
+    """Short 'status: message' text from an API error, e.g. '503: The model is overloaded'."""
+    status = getattr(err, "status_code", None)
+    message = " ".join(str(getattr(err, "message", err)).split())[:100]
+    return f"{status}: {message}" if status else message
+
+
 def call_model(client, model: str, messages: list[dict], temperature: float,
                json_mode: bool = False, provider: str = "openai",
-               sleep_fn=time.sleep) -> tuple[str, int]:
+               sleep_fn=time.sleep, retries: int = MAX_RETRIES) -> tuple[str, int]:
     """Return (reply_text, tokens_used). Retries temporary errors with back-off."""
     import openai
 
@@ -190,7 +200,7 @@ def call_model(client, model: str, messages: list[dict], temperature: float,
         kwargs["response_format"] = {"type": "json_object"}
 
     reason = "unknown error"
-    for attempt in range(1, MAX_RETRIES + 1):
+    for attempt in range(1, retries + 1):
         # Keep a minimum gap between calls so free-tier per-minute limits are respected.
         gap = time.monotonic() - _last_call_time[0]
         if gap < settings["min_interval"]:
@@ -215,18 +225,70 @@ def call_model(client, model: str, messages: list[dict], temperature: float,
         except openai.RateLimitError as err:
             if getattr(err, "code", None) == "insufficient_quota":
                 raise RunnerError("The OpenAI account has no credit left (insufficient_quota).") from None
-            reason = "rate limit (free tiers allow only a few requests per minute)"
+            reason = f"rate limit ({_error_detail(err)})"
         except (openai.APITimeoutError, openai.APIConnectionError):
             reason = "network problem"
-        except openai.InternalServerError:
-            reason = "server error at the API provider"
-        if attempt < MAX_RETRIES:
+        except openai.InternalServerError as err:
+            reason = f"server busy/error at the API provider ({_error_detail(err)})"
+        if attempt < retries:
             wait = 2 ** attempt
             if reason.startswith("rate limit"):
                 wait = max(wait, settings["rate_limit_wait"] * attempt)
-            print(f"    [retry] {reason}, waiting {wait}s (attempt {attempt}/{MAX_RETRIES})")
+            elif reason.startswith("server"):
+                wait = max(wait, settings["server_error_wait"] * attempt)
+            print(f"    [retry] {reason}, waiting {wait}s (attempt {attempt}/{retries})")
             sleep_fn(wait)
-    raise RuntimeError(f"Failed after {MAX_RETRIES} attempts ({reason})")
+    raise RuntimeError(f"Failed after {retries} attempt(s): {reason}")
+
+
+def candidate_models(client, provider: str, preferred: str) -> list[str]:
+    """The preferred model first, then other Gemini 'flash' models this key can use."""
+    if provider != "gemini":
+        return [preferred]
+    try:
+        names = {m.id.removeprefix("models/") for m in client.models.list()}
+    except Exception:
+        names = set()
+
+    def version(name):
+        found = re.search(r"\d+(?:\.\d+)?", name)
+        return float(found.group()) if found else 0.0
+
+    flash = [n for n in names if "flash" in n and n != preferred
+             and not any(w in n.lower() for w in NON_CHAT_WORDS)]
+    is_test = lambda n: "preview" in n or "exp" in n  # noqa: E731
+    stable = sorted([n for n in flash if not is_test(n) and "lite" not in n], key=version, reverse=True)
+    lite = sorted([n for n in flash if not is_test(n) and "lite" in n], key=version, reverse=True)
+    previews = sorted([n for n in flash if is_test(n)], key=version, reverse=True)
+    return ([preferred] + stable + lite + previews)[:8]
+
+
+def find_working_model(client, provider: str, preferred: str, system_prompt: str,
+                       allow_fallback: bool = True, sleep_fn=time.sleep) -> str:
+    """Send one short test message. If the model is busy/unavailable, try the next one."""
+    print("  Checking that the model answers...")
+    candidates = candidate_models(client, provider, preferred) if allow_fallback else [preferred]
+    messages = [{"role": "system", "content": system_prompt},
+                {"role": "user", "content": "Reply with the single word: ready"}]
+    for name in candidates:
+        try:
+            call_model(client, name, messages, TEMPERATURE, provider=provider,
+                       sleep_fn=sleep_fn, retries=1)
+        except RunnerError as err:
+            if "API key" in str(err) or "credit" in str(err):
+                raise  # the key itself is the problem: switching models will not help
+            print(f"     {name}: not available ({err})")
+            continue
+        except Exception as err:
+            print(f"     {name}: not available ({err})")
+            continue
+        if name == preferred:
+            print(f"  -> {name} is working.")
+        else:
+            print(f"  -> {preferred} is busy or unavailable right now, so using {name} instead.")
+        return name
+    raise RunnerError("No model answered. Google's free servers may be busy: wait a few minutes "
+                      "and run again, or choose a model from --list-models with --model <name>.")
 
 
 def parse_json_object(text: str) -> dict:
@@ -474,8 +536,11 @@ def main(argv=None) -> int:
               f"(about {minutes:.0f} minutes in total).")
 
     run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
+    client = create_client(api_key, provider)
     try:
-        results = run_tests(create_client(api_key, provider), model, args.versions, tests,
+        model = find_working_model(client, provider, model, build_system_prompt(args.versions[0]),
+                                   allow_fallback=args.model is None)
+        results = run_tests(client, model, args.versions, tests,
                             use_judge=not args.no_judge, provider=provider)
     except RunnerError as err:
         print(f"\n[ERROR] {err}")
