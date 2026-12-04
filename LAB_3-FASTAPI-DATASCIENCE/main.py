@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from enum import Enum
 
 from fastapi import FastAPI, HTTPException, Path, Query
+from pydantic import BaseModel, Field
 
 from recommender import GENRES, InvalidRequestError, MovieNotFoundError, MovieRecommender
 
@@ -22,7 +23,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Movie Recommendation API",
-    version="0.2.0",
+    version="0.3.0",
     description="Lab 3: a FastAPI service that recommends movies from the MovieLens dataset.",
     lifespan=lifespan,
 )
@@ -35,6 +36,12 @@ class SortMovies(str, Enum):
     rating = "rating"
     year = "year"
     title = "title"
+
+
+class Method(str, Enum):
+    content = "content"
+    collaborative = "collaborative"
+    hybrid = "hybrid"
 
 
 class SortGenres(str, Enum):
@@ -89,3 +96,62 @@ def dataset_summary():
 @app.get("/analysis/genres", tags=["Analysis"], summary="Statistics per genre")
 def genre_statistics(sort_by: SortGenres = Query(SortGenres.movies)):
     return {"genres": rec.genre_stats(sort_by.value)}
+
+
+# ---------------------------------------------------------------------------
+# Custom actions: recommendations
+# ---------------------------------------------------------------------------
+class RatedMovie(BaseModel):
+    title: str | None = Field(None, max_length=150)
+    movie_id: int | None = Field(None, gt=0)
+    rating: float = Field(..., ge=0.5, le=5.0)
+
+
+class RecommendRequest(BaseModel):
+    ratings: list[RatedMovie] = Field(..., min_length=1, max_length=50)
+    n: int = Field(10, ge=1, le=30)
+    method: Method = Method.hybrid
+    genre: Genre | None = None
+    min_ratings: int = Field(10, ge=0)
+
+
+@app.get("/recommend/top-rated", tags=["Recommendations"], summary="Top-rated movies (weighted rating)")
+def top_rated(
+    genre: Genre | None = Query(None),
+    year_from: int | None = Query(None, ge=1900, le=2030),
+    year_to: int | None = Query(None, ge=1900, le=2030),
+    min_ratings: int = Query(20, ge=1, le=300),
+    n: int = Query(10, ge=1, le=50),
+):
+    try:
+        return rec.top_rated(genre.value if genre else None, n, min_ratings, year_from, year_to)
+    except InvalidRequestError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.get("/recommend/similar", tags=["Recommendations"], summary="Movies similar to one movie")
+def similar_movies(
+    title: str | None = Query(None, max_length=150),
+    movie_id: int | None = Query(None, gt=0),
+    method: Method = Query(Method.content),
+    n: int = Query(10, ge=1, le=30),
+    min_ratings: int = Query(10, ge=0),
+):
+    if title is None and movie_id is None:
+        raise HTTPException(status_code=400, detail="Give either title or movie_id.")
+    try:
+        return rec.similar(movie_id, title, n, method.value, min_ratings)
+    except MovieNotFoundError as err:
+        raise HTTPException(status_code=404, detail={"message": str(err), "suggestions": err.suggestions})
+
+
+@app.post("/recommend/for-me", tags=["Recommendations"], summary="Personal recommendations from your ratings")
+def recommend_for_me(request: RecommendRequest):
+    try:
+        rated = [(rec.resolve(item.movie_id, item.title), item.rating) for item in request.ratings]
+        return rec.recommend_for_user(rated, request.n, request.method.value,
+                                      request.genre.value if request.genre else None, request.min_ratings)
+    except MovieNotFoundError as err:
+        raise HTTPException(status_code=404, detail={"message": str(err), "suggestions": err.suggestions})
+    except InvalidRequestError as err:
+        raise HTTPException(status_code=400, detail=str(err))
