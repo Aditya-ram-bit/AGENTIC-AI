@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Student name** | ✏️ *your full name* |
-| **Registration number** | ✏️ *your registration number* |
+| **Student name** | **Aditya Ram** |
+| **Registration number** | **24215202** |
 | **Class / course** | 6BDA · BDA403-6N Agentic AI · B.Sc. Data Science, CHRIST (Deemed to be University), Delhi NCR |
 | **Lab** | Lab 3: Creating a FastAPI Service with Custom Actions and an OpenAPI Specification |
 | **Application chosen** | Movie recommendation system |
