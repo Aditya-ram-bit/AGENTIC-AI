@@ -13,6 +13,7 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 |---|-----|--------|------------|
 | 1 | Building a Custom GPT Assistant with a Persona and Instructions | [`LAB_1-CUSTOM-GPT-ASSISTANT`](LAB_1-CUSTOM-GPT-ASSISTANT/README.md) | persona, instructions v1 → v2, guardrails, knowledge file, automated evaluation (170 → 175/175) |
 | 2 | OpenAI API Integration with Python for Chat Completions | [`LAB_2-OPENAI-API-CHAT`](LAB_2-OPENAI-API-CHAT/README.md) | Chat Completions API, Colab Secrets, single/multi-turn, memory, exception handling (live tests 10/10) |
+| 3 | Creating a FastAPI Service with Custom Actions and an OpenAPI Specification | [`LAB_3-FASTAPI-DATASCIENCE`](LAB_3-FASTAPI-DATASCIENCE/README.md) | Movie recommendation API: FastAPI, Swagger UI/ReDoc, OpenAPI 3.1, pandas, **ML** (TF-IDF + collaborative filtering), 36 tests, evaluation (hit rate @ 10) |
 
 ## Learner-centric activities (LCA)
 
@@ -20,8 +21,8 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 |---|----------|--------|------------|
 | 2 | Build Your Own Intelligent AI Agent Using a Free API | [`LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING`](LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/README.md) | Groq (free), function calling with JSON schemas, native functions, Semantic Kernel, agent testing |
 
-All the work uses the same theme: helping college students with their studies (🎓 StudyBuddy →
-Student Performance Agent), so each part builds on the previous one.
+Labs 1–2 and LCA Activity 2 share one theme, helping college students with their studies (🎓 StudyBuddy →
+Student Performance Agent). Lab 3 is a movie recommendation system, chosen from the lab's list of applications.
 
 ## Repository structure
 
@@ -31,6 +32,7 @@ AGENTIC-AI/
 ├── .gitignore                          ← keeps .env / keys / virtual environments out of GitHub
 ├── LAB_1-CUSTOM-GPT-ASSISTANT/         ← Lab 1 (copied with its full commit history)
 ├── LAB_2-OPENAI-API-CHAT/              ← Lab 2 (copied with its full commit history)
+├── LAB_3-FASTAPI-DATASCIENCE/          ← Lab 3 (FastAPI movie recommendation API)
 └── LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/   ← LCA Activity 2
 ```
 
@@ -42,13 +44,14 @@ Future Agentic AI work will be added here as new `LAB_<n>-...` or `LCA_ACTIVITY_
 ## Running any lab
 
 Each folder has a **double-click launcher** (`run_*.bat` on Windows, `run_*.sh` on macOS/Linux)
-that creates a private virtual environment, installs the packages and shows a menu. Each lab also has a
-**Google Colab notebook**. API keys are read from Colab Secrets, environment variables or a hidden prompt.
+that creates a private virtual environment, installs the packages and shows a menu. Labs 1–2 and LCA 2 also
+have a **Google Colab notebook**. API keys are read from Colab Secrets, environment variables or a hidden prompt.
 
 | Work | Free API used | Key name |
 |-----|---------------|----------|
 | Lab 1, Lab 2 | Google Gemini free tier (OpenAI key also works) | `GEMINI_API_KEY` |
 | LCA Activity 2 | Groq free tier (Gemini/OpenAI also work) | `GROQ_API_KEY` |
+| Lab 3 | none: runs locally with free open-source libraries | – |
 
 ## Security
 
