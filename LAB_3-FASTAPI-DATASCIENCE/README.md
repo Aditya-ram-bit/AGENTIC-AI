@@ -308,7 +308,8 @@ The work was committed step by step (all in the `AGENTIC-AI` repository, folder 
 4. Recommendation custom actions: weighted top-rated, similar movies (TF-IDF + collaborative), personal recommendations (POST)
 5. Input validation, consistent errors, response schemas, OpenAPI export and 36 tests
 6. Offline evaluation without data leakage; hybrid weight chosen from the experiment
-7. Screenshots, README, reflection and launchers
+7. Swagger UI/ReDoc screenshots, sample inputs and outputs, test results
+8. Complete README, learning reflection and launchers (plus later documentation fixes)
 
 ## 15. Results and learning outcomes
 
@@ -335,7 +336,7 @@ The work was committed step by step (all in the `AGENTIC-AI` repository, folder 
 | Data science custom actions | 20 % | §5, §6: weighted rating, TF-IDF, collaborative filtering, hybrid, EDA, evaluation |
 | OpenAPI specification and documentation | 15 % | §10, [`openapi.json`](openapi.json), `/docs`, `/redoc`, this README |
 | Testing and error handling | 10 % | §7, §11: 36 tests, 400/404/422/500 handlers |
-| GitHub repository and version control | 15 % | required structure (§13), 7 commits (§14) |
+| GitHub repository and version control | 15 % | required structure (§13), 8+ commits showing progress (§14) |
 | Demonstration and learning reflection | 10 % | [`reflection.md`](reflection.md), `run_lab3.bat` for the live demo |
 
 ---
