@@ -19,6 +19,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 METHODS = ("content", "collaborative", "hybrid")
 NEUTRAL_RATING = 3.0   # ratings above this count as "liked", below as "disliked"
 SHRINKAGE = 10         # collaborative similarity is trusted more when more users rated both movies
+CONTENT_WEIGHT = 0.2   # chosen with evaluate.py; hybrid = CONTENT_WEIGHT x content + (1 - CONTENT_WEIGHT) x collaborative (both scaled 0-1)
 
 # The 19 MovieLens genres (a few movies have "(no genres listed)").
 GENRES = [
@@ -80,10 +81,11 @@ def normalise(text: str) -> str:
 class MovieRecommender:
     """Loads the MovieLens data once and answers search, analysis and recommendation requests."""
 
-    def __init__(self, data_dir: Path | str = DATA_DIR):
+    def __init__(self, data_dir: Path | str = DATA_DIR, ratings: pd.DataFrame | None = None):
+        """ratings: optional training ratings to use instead of ratings.csv (used by evaluate.py)."""
         data_dir = Path(data_dir)
         movies = pd.read_csv(data_dir / "movies.csv")
-        self.ratings = pd.read_csv(data_dir / "ratings.csv")
+        self.ratings = pd.read_csv(data_dir / "ratings.csv") if ratings is None else ratings.copy()
         self.tags = pd.read_csv(data_dir / "tags.csv")
         links = pd.read_csv(data_dir / "links.csv", dtype={"imdbId": str})
 
@@ -234,7 +236,7 @@ class MovieRecommender:
                 "m_min_ratings": m, "movies_considered": int(len(df)), "movies": results}
 
     # ------------------------------------------------------------------ custom action 2: similar movies
-    def similar(self, movie_id=None, title=None, n=10, method="content", min_ratings=10) -> dict:
+    def similar(self, movie_id=None, title=None, n=10, method="hybrid", min_ratings=10) -> dict:
         """Movies most similar to one movie ('people who liked X may also like ...')."""
         mid = self.resolve(movie_id, title)
         idx = self._pos[mid]
@@ -246,7 +248,7 @@ class MovieRecommender:
         elif method == "collaborative":
             scores = collab
         else:
-            scores = 0.5 * self._scale(content, mask) + 0.5 * self._scale(collab, mask)
+            scores = CONTENT_WEIGHT * self._scale(content, mask) + (1 - CONTENT_WEIGHT) * self._scale(collab, mask)
 
         recommendations = []
         for p in self._rank(scores, mask, n):
@@ -302,7 +304,8 @@ class MovieRecommender:
         elif method == "collaborative":
             scores = collab_score
         else:
-            scores = 0.5 * self._scale(content_score, mask) + 0.5 * self._scale(collab_score, mask)
+            scores = (CONTENT_WEIGHT * self._scale(content_score, mask)
+                      + (1 - CONTENT_WEIGHT) * self._scale(collab_score, mask))
 
         recommendations = []
         for p in self._rank(scores, mask, n):

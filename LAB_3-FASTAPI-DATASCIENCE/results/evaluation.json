@@ -1,0 +1,22 @@
+{
+  "users_evaluated": 609,
+  "top_n": 10,
+  "profile_size": 50,
+  "min_ratings": 10,
+  "candidate_movies": 2267,
+  "hybrid_content_weight": 0.2,
+  "hit_rate_percent": {
+    "random": 0.2,
+    "top_rated": 5.1,
+    "content": 2.5,
+    "collaborative": 9.5,
+    "hybrid": 9.9
+  },
+  "hybrid_weight_experiment": {
+    "0.1": 9.2,
+    "0.2": 9.9,
+    "0.3": 9.4,
+    "0.5": 6.7
+  },
+  "seconds": 104.7
+}

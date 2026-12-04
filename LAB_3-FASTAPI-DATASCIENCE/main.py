@@ -388,14 +388,14 @@ def similar_movies(
     title: str | None = Query(None, max_length=150, description="Movie title (year optional)",
                               examples=["Toy Story"]),
     movie_id: int | None = Query(None, gt=0, description="Or the MovieLens id"),
-    method: Method = Query(Method.content, description="content, collaborative or hybrid"),
+    method: Method = Query(Method.hybrid, description="content, collaborative or hybrid"),
     n: int = Query(10, ge=1, le=30),
     min_ratings: int = Query(10, ge=0, le=300, description="Skip obscure movies"),
 ):
     """**Custom action 2 (machine learning).** Give a title or a movie_id.
     * `content`: TF-IDF vectors of genres + user tags + decade, compared with cosine similarity.
     * `collaborative`: item-based collaborative filtering; movies that the same users rated alike.
-    * `hybrid`: the average of both (each scaled to 0–1).
+    * `hybrid` (default): 20 % content + 80 % collaborative, each scaled to 0–1 (best in the evaluation).
 
     Each result says *why* it was recommended."""
     if title is None and movie_id is None:

@@ -384,7 +384,7 @@
           "Recommendations"
         ],
         "summary": "Movies similar to one movie (ML)",
-        "description": "**Custom action 2 (machine learning).** Give a title or a movie_id.\n* `content`: TF-IDF vectors of genres + user tags + decade, compared with cosine similarity.\n* `collaborative`: item-based collaborative filtering; movies that the same users rated alike.\n* `hybrid`: the average of both (each scaled to 0–1).\n\nEach result says *why* it was recommended.",
+        "description": "**Custom action 2 (machine learning).** Give a title or a movie_id.\n* `content`: TF-IDF vectors of genres + user tags + decade, compared with cosine similarity.\n* `collaborative`: item-based collaborative filtering; movies that the same users rated alike.\n* `hybrid` (default): 20 % content + 80 % collaborative, each scaled to 0–1 (best in the evaluation).\n\nEach result says *why* it was recommended.",
         "operationId": "similar_movies_recommend_similar_get",
         "parameters": [
           {
@@ -435,7 +435,7 @@
             "schema": {
               "$ref": "#/components/schemas/Method",
               "description": "content, collaborative or hybrid",
-              "default": "content"
+              "default": "hybrid"
             },
             "description": "content, collaborative or hybrid"
           },
