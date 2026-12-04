@@ -319,6 +319,9 @@ class MovieRecommender:
             recommendations.append(card)
 
         note = None
+        if (weights <= 0).all():
+            note = ("You did not rate any movie above 3 stars, so these recommendations only steer away from "
+                    "what you disliked. Add a few movies you liked for better results.")
         if not recommendations:
             # Cold start: fall back to the top-rated movies, skipping anything close to a disliked movie.
             too_close = [int(self._ids[p]) for p in np.flatnonzero(scores < -1e-9)]

@@ -1,0 +1,1800 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Movie Recommendation API",
+    "summary": "Lab 3: FastAPI service with data science custom actions on the MovieLens dataset.",
+    "description": "\nA REST API that **recommends movies** and **analyses the MovieLens dataset**\n(9,742 movies, 100,836 ratings by 610 users).\n\n### Custom actions (data science)\n| Endpoint | What it does | Technique |\n|---|---|---|\n| `GET /recommend/top-rated` | best movies for a new user | IMDb-style weighted rating (statistics) |\n| `GET /recommend/similar` | movies like one movie | **ML**: TF-IDF + cosine similarity (content-based), item-based collaborative filtering, or both (hybrid) |\n| `POST /recommend/for-me` | personal recommendations from your own ratings | **ML**: user taste vector + collaborative filtering, with predicted ratings |\n| `GET /analysis/summary`, `GET /analysis/genres` | descriptive statistics and EDA | pandas |\n\n### Status codes\n`200` OK · `400` values are valid but do not make sense together · `404` movie not found (with suggestions) ·\n`422` wrong type or out of range (FastAPI/Pydantic validation) · `500` unexpected server error.\n\nData: F. Maxwell Harper and Joseph A. Konstan. 2015. *The MovieLens Datasets: History and Context.*\nACM TiiS 5, 4: 19. Used for non-commercial education under the GroupLens licence.\n",
+    "license": {
+      "name": "MovieLens data: GroupLens non-commercial licence",
+      "url": "https://grouplens.org/datasets/movielens/"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "summary": "Welcome message",
+        "description": "Home endpoint: what the API does and where to find everything.",
+        "operationId": "home__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Welcome"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/movies": {
+      "get": {
+        "tags": [
+          "Movies"
+        ],
+        "summary": "Search and filter movies",
+        "description": "Search the catalogue by title, genre and year range. Use it to find a movie's `movie_id`.",
+        "operationId": "search_movies_movies_get",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the title",
+              "examples": [
+                "toy story"
+              ],
+              "title": "Title"
+            },
+            "description": "Part of the title"
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Genre"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only movies of this genre",
+              "title": "Genre"
+            },
+            "description": "Only movies of this genre"
+          },
+          {
+            "name": "year_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2030,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                2000
+              ],
+              "title": "Year From"
+            }
+          },
+          {
+            "name": "year_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2030,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                2010
+              ],
+              "title": "Year To"
+            }
+          },
+          {
+            "name": "min_ratings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Hide movies with fewer ratings than this",
+              "default": 0,
+              "title": "Min Ratings"
+            },
+            "description": "Hide movies with fewer ratings than this"
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortMovies",
+              "description": "popularity = number of ratings",
+              "default": "popularity"
+            },
+            "description": "popularity = number of ratings"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Values are valid but do not make sense together",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong type or value out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/movies/{movie_id}": {
+      "get": {
+        "tags": [
+          "Movies"
+        ],
+        "summary": "Details of one movie",
+        "description": "Rating statistics, rating distribution, most common user tags and the IMDb link of one movie.",
+        "operationId": "movie_details_movies__movie_id__get",
+        "parameters": [
+          {
+            "name": "movie_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "MovieLens id, e.g. 1 = Toy Story",
+              "examples": [
+                1
+              ],
+              "title": "Movie Id"
+            },
+            "description": "MovieLens id, e.g. 1 = Toy Story"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Movie not found; the response suggests close titles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong type or value out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/top-rated": {
+      "get": {
+        "tags": [
+          "Recommendations"
+        ],
+        "summary": "Top-rated movies (weighted rating)",
+        "description": "**Custom action 1.** Ranks movies by the IMDb-style weighted rating\n`WR = v/(v+m)·R + m/(v+m)·C`, so a movie with an average of 5.0 from two people does not beat\na movie with 4.4 from 300 people. Works for new users who have rated nothing yet (cold start).",
+        "operationId": "top_rated_recommend_top_rated_get",
+        "parameters": [
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Genre"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only movies of this genre",
+              "title": "Genre"
+            },
+            "description": "Only movies of this genre"
+          },
+          {
+            "name": "year_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2030,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year From"
+            }
+          },
+          {
+            "name": "year_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2030,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year To"
+            }
+          },
+          {
+            "name": "min_ratings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 300,
+              "minimum": 1,
+              "description": "m in the formula: minimum number of ratings",
+              "default": 20,
+              "title": "Min Ratings"
+            },
+            "description": "m in the formula: minimum number of ratings"
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "N"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopRatedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Values are valid but do not make sense together",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong type or value out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/similar": {
+      "get": {
+        "tags": [
+          "Recommendations"
+        ],
+        "summary": "Movies similar to one movie (ML)",
+        "description": "**Custom action 2 (machine learning).** Give a title or a movie_id.\n* `content`: TF-IDF vectors of genres + user tags + decade, compared with cosine similarity.\n* `collaborative`: item-based collaborative filtering; movies that the same users rated alike.\n* `hybrid`: the average of both (each scaled to 0–1).\n\nEach result says *why* it was recommended.",
+        "operationId": "similar_movies_recommend_similar_get",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 150
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Movie title (year optional)",
+              "examples": [
+                "Toy Story"
+              ],
+              "title": "Title"
+            },
+            "description": "Movie title (year optional)"
+          },
+          {
+            "name": "movie_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Or the MovieLens id",
+              "title": "Movie Id"
+            },
+            "description": "Or the MovieLens id"
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Method",
+              "description": "content, collaborative or hybrid",
+              "default": "content"
+            },
+            "description": "content, collaborative or hybrid"
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 30,
+              "minimum": 1,
+              "default": 10,
+              "title": "N"
+            }
+          },
+          {
+            "name": "min_ratings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 300,
+              "minimum": 0,
+              "description": "Skip obscure movies",
+              "default": 10,
+              "title": "Min Ratings"
+            },
+            "description": "Skip obscure movies"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Values are valid but do not make sense together",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Movie not found; the response suggests close titles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong type or value out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/for-me": {
+      "post": {
+        "tags": [
+          "Recommendations"
+        ],
+        "summary": "Personal recommendations from your ratings (ML)",
+        "description": "**Custom action 3 (machine learning).** Send the movies you have watched with your ratings.\nRatings above 3 stars pull the recommendations towards a movie; ratings below 3 push them away.\n\nThe response shows how each title was matched, your taste profile (favourite genres),\nand for every recommendation the movie *because you liked* it and, with collaborative filtering,\nyour predicted rating. With no liked movies it falls back to the top-rated movies (cold start).",
+        "operationId": "recommend_for_me_recommend_for_me_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendRequest"
+              },
+              "examples": {
+                "animation_fan": {
+                  "summary": "Animation fan who dislikes horror",
+                  "value": {
+                    "ratings": [
+                      {
+                        "title": "Toy Story",
+                        "rating": 5
+                      },
+                      {
+                        "title": "Finding Nemo",
+                        "rating": 4.5
+                      },
+                      {
+                        "title": "Shrek",
+                        "rating": 4
+                      },
+                      {
+                        "title": "Saw",
+                        "rating": 1
+                      }
+                    ],
+                    "n": 5,
+                    "method": "hybrid"
+                  }
+                },
+                "action_fan_collaborative": {
+                  "summary": "Action / sci-fi fan, collaborative filtering only",
+                  "value": {
+                    "ratings": [
+                      {
+                        "title": "The Dark Knight",
+                        "rating": 5
+                      },
+                      {
+                        "title": "Inception",
+                        "rating": 4.5
+                      },
+                      {
+                        "title": "The Matrix",
+                        "rating": 5
+                      },
+                      {
+                        "title": "The Notebook",
+                        "rating": 1.5
+                      }
+                    ],
+                    "n": 5,
+                    "method": "collaborative"
+                  }
+                },
+                "by_movie_id_and_genre": {
+                  "summary": "Movies given by id, only Comedy recommendations",
+                  "value": {
+                    "ratings": [
+                      {
+                        "movie_id": 1,
+                        "rating": 4.5
+                      },
+                      {
+                        "movie_id": 2571,
+                        "rating": 4
+                      }
+                    ],
+                    "n": 5,
+                    "genre": "Comedy"
+                  }
+                },
+                "invalid_input": {
+                  "summary": "Invalid: rating 6, rating 3.3, no title or id (gives 422)",
+                  "value": {
+                    "ratings": [
+                      {
+                        "title": "Toy Story",
+                        "rating": 6
+                      },
+                      {
+                        "title": "Shrek",
+                        "rating": 3.3
+                      },
+                      {
+                        "rating": 4
+                      }
+                    ],
+                    "n": 5
+                  }
+                },
+                "unknown_title": {
+                  "summary": "Typo in a title (gives 404 with suggestions)",
+                  "value": {
+                    "ratings": [
+                      {
+                        "title": "Toy Stroy",
+                        "rating": 5
+                      }
+                    ],
+                    "n": 5
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Values are valid but do not make sense together",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Movie not found; the response suggests close titles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong type or value out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analysis/summary": {
+      "get": {
+        "tags": [
+          "Analysis"
+        ],
+        "summary": "Descriptive statistics of the dataset",
+        "description": "**Custom action 4.** Size, sparsity, rating mean/median/standard deviation,\nrating distribution and ratings per user and per movie.",
+        "operationId": "dataset_summary_analysis_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analysis/genres": {
+      "get": {
+        "tags": [
+          "Analysis"
+        ],
+        "summary": "Statistics per genre",
+        "description": "**Custom action 5.** For each genre: number of movies, share of the catalogue,\nnumber of ratings and average rating.",
+        "operationId": "genre_statistics_analysis_genres_get",
+        "parameters": [
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortGenres",
+              "default": "movies"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenreStatsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong type or value out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Distribution": {
+        "properties": {
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "median": {
+            "type": "number",
+            "title": "Median"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min",
+          "median",
+          "max"
+        ],
+        "title": "Distribution"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "problem": {
+            "type": "string",
+            "title": "Problem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "problem"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "examples": [
+              "movie_not_found"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "No movie found for 'Toy Stroy'."
+            ]
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggestions",
+            "examples": [
+              [
+                "Toy Story (1995)"
+              ]
+            ]
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "title": "ErrorResponse"
+      },
+      "Genre": {
+        "type": "string",
+        "enum": [
+          "Action",
+          "Adventure",
+          "Animation",
+          "Children",
+          "Comedy",
+          "Crime",
+          "Documentary",
+          "Drama",
+          "Fantasy",
+          "Film-Noir",
+          "Horror",
+          "IMAX",
+          "Musical",
+          "Mystery",
+          "Romance",
+          "Sci-Fi",
+          "Thriller",
+          "War",
+          "Western"
+        ],
+        "title": "Genre"
+      },
+      "GenrePreference": {
+        "properties": {
+          "genre": {
+            "type": "string",
+            "title": "Genre"
+          },
+          "average_rating": {
+            "type": "number",
+            "title": "Average Rating"
+          },
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "genre",
+          "average_rating",
+          "movies"
+        ],
+        "title": "GenrePreference"
+      },
+      "GenreStat": {
+        "properties": {
+          "genre": {
+            "type": "string",
+            "title": "Genre"
+          },
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          },
+          "share_of_movies_percent": {
+            "type": "number",
+            "title": "Share Of Movies Percent"
+          },
+          "ratings": {
+            "type": "integer",
+            "title": "Ratings"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          }
+        },
+        "type": "object",
+        "required": [
+          "genre",
+          "movies",
+          "share_of_movies_percent",
+          "ratings",
+          "average_rating"
+        ],
+        "title": "GenreStat"
+      },
+      "GenreStatsResponse": {
+        "properties": {
+          "genres": {
+            "items": {
+              "$ref": "#/components/schemas/GenreStat"
+            },
+            "type": "array",
+            "title": "Genres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "genres"
+        ],
+        "title": "GenreStatsResponse"
+      },
+      "MatchedMovie": {
+        "properties": {
+          "you_gave": {
+            "type": "string",
+            "title": "You Gave"
+          },
+          "matched_to": {
+            "type": "string",
+            "title": "Matched To"
+          },
+          "movie_id": {
+            "type": "integer",
+            "title": "Movie Id"
+          },
+          "rating": {
+            "type": "number",
+            "title": "Rating"
+          }
+        },
+        "type": "object",
+        "required": [
+          "you_gave",
+          "matched_to",
+          "movie_id",
+          "rating"
+        ],
+        "title": "MatchedMovie"
+      },
+      "Method": {
+        "type": "string",
+        "enum": [
+          "content",
+          "collaborative",
+          "hybrid"
+        ],
+        "title": "Method"
+      },
+      "MovieCard": {
+        "properties": {
+          "movie_id": {
+            "type": "integer",
+            "title": "Movie Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "genres": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Genres"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "num_ratings": {
+            "type": "integer",
+            "title": "Num Ratings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "genres",
+          "average_rating",
+          "num_ratings"
+        ],
+        "title": "MovieCard"
+      },
+      "MovieDetail": {
+        "properties": {
+          "movie_id": {
+            "type": "integer",
+            "title": "Movie Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "genres": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Genres"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "num_ratings": {
+            "type": "integer",
+            "title": "Num Ratings"
+          },
+          "median_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Rating"
+          },
+          "rating_std": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Std"
+          },
+          "rating_distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Rating Distribution"
+          },
+          "top_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Top Tags"
+          },
+          "imdb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imdb Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "genres",
+          "average_rating",
+          "num_ratings",
+          "median_rating",
+          "rating_std",
+          "rating_distribution",
+          "top_tags",
+          "imdb_url"
+        ],
+        "title": "MovieDetail"
+      },
+      "PersonalMovie": {
+        "properties": {
+          "movie_id": {
+            "type": "integer",
+            "title": "Movie Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "genres": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Genres"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "num_ratings": {
+            "type": "integer",
+            "title": "Num Ratings"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "because_you_liked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Because You Liked"
+          },
+          "predicted_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Rating",
+            "description": "Collaborative filtering estimate of your rating"
+          },
+          "weighted_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weighted Rating",
+            "description": "Only in the top-rated fallback"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "genres",
+          "average_rating",
+          "num_ratings"
+        ],
+        "title": "PersonalMovie"
+      },
+      "PersonalResponse": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/Method"
+          },
+          "matched_movies": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedMovie"
+            },
+            "type": "array",
+            "title": "Matched Movies"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/TasteProfile"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/PersonalMovie"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "matched_movies",
+          "profile",
+          "recommendations",
+          "note"
+        ],
+        "title": "PersonalResponse"
+      },
+      "RatedMovie": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Title, year optional",
+            "examples": [
+              "Toy Story"
+            ]
+          },
+          "movie_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Movie Id",
+            "description": "MovieLens id (see GET /movies)",
+            "examples": [
+              1
+            ]
+          },
+          "rating": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.5,
+            "title": "Rating",
+            "description": "0.5 to 5 stars, in steps of 0.5",
+            "examples": [
+              4.5
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "rating"
+        ],
+        "title": "RatedMovie",
+        "description": "One movie the user has rated. Give the title or the movie_id (movie_id wins if both are given)."
+      },
+      "RecommendRequest": {
+        "properties": {
+          "ratings": {
+            "items": {
+              "$ref": "#/components/schemas/RatedMovie"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Ratings",
+            "description": "1 to 50 movies you have watched, with your rating"
+          },
+          "n": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "N",
+            "description": "How many recommendations",
+            "default": 10
+          },
+          "method": {
+            "$ref": "#/components/schemas/Method",
+            "description": "content, collaborative or hybrid (both)",
+            "default": "hybrid"
+          },
+          "genre": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Genre"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only recommend movies of this genre"
+          },
+          "min_ratings": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Min Ratings",
+            "description": "Skip movies with fewer ratings (obscure movies)",
+            "default": 10
+          }
+        },
+        "type": "object",
+        "required": [
+          "ratings"
+        ],
+        "title": "RecommendRequest"
+      },
+      "SearchResponse": {
+        "properties": {
+          "total_matches": {
+            "type": "integer",
+            "title": "Total Matches"
+          },
+          "movies": {
+            "items": {
+              "$ref": "#/components/schemas/MovieCard"
+            },
+            "type": "array",
+            "title": "Movies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_matches",
+          "movies"
+        ],
+        "title": "SearchResponse"
+      },
+      "SimilarMovie": {
+        "properties": {
+          "movie_id": {
+            "type": "integer",
+            "title": "Movie Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "genres": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Genres"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "num_ratings": {
+            "type": "integer",
+            "title": "Num Ratings"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "Similarity, higher = more similar"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "genres",
+          "average_rating",
+          "num_ratings",
+          "score",
+          "reason"
+        ],
+        "title": "SimilarMovie"
+      },
+      "SimilarResponse": {
+        "properties": {
+          "movie": {
+            "$ref": "#/components/schemas/MovieCard"
+          },
+          "method": {
+            "$ref": "#/components/schemas/Method"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarMovie"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movie",
+          "method",
+          "recommendations",
+          "note"
+        ],
+        "title": "SimilarResponse"
+      },
+      "SortGenres": {
+        "type": "string",
+        "enum": [
+          "movies",
+          "ratings",
+          "average_rating",
+          "genre"
+        ],
+        "title": "SortGenres"
+      },
+      "SortMovies": {
+        "type": "string",
+        "enum": [
+          "popularity",
+          "rating",
+          "year",
+          "title"
+        ],
+        "title": "SortMovies"
+      },
+      "SummaryResponse": {
+        "properties": {
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          },
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "ratings": {
+            "type": "integer",
+            "title": "Ratings"
+          },
+          "tags": {
+            "type": "integer",
+            "title": "Tags"
+          },
+          "years_covered": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years Covered"
+          },
+          "sparsity_percent": {
+            "type": "number",
+            "title": "Sparsity Percent"
+          },
+          "rating_mean": {
+            "type": "number",
+            "title": "Rating Mean"
+          },
+          "rating_median": {
+            "type": "number",
+            "title": "Rating Median"
+          },
+          "rating_std": {
+            "type": "number",
+            "title": "Rating Std"
+          },
+          "rating_distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Rating Distribution"
+          },
+          "ratings_per_user": {
+            "$ref": "#/components/schemas/Distribution"
+          },
+          "ratings_per_movie": {
+            "$ref": "#/components/schemas/Distribution"
+          },
+          "movies_without_ratings": {
+            "type": "integer",
+            "title": "Movies Without Ratings"
+          },
+          "most_rated_movie": {
+            "$ref": "#/components/schemas/MovieCard"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movies",
+          "users",
+          "ratings",
+          "tags",
+          "years_covered",
+          "sparsity_percent",
+          "rating_mean",
+          "rating_median",
+          "rating_std",
+          "rating_distribution",
+          "ratings_per_user",
+          "ratings_per_movie",
+          "movies_without_ratings",
+          "most_rated_movie"
+        ],
+        "title": "SummaryResponse"
+      },
+      "TasteProfile": {
+        "properties": {
+          "movies_rated": {
+            "type": "integer",
+            "title": "Movies Rated"
+          },
+          "average_rating_given": {
+            "type": "number",
+            "title": "Average Rating Given"
+          },
+          "liked_4_or_more": {
+            "type": "integer",
+            "title": "Liked 4 Or More"
+          },
+          "disliked_2_or_less": {
+            "type": "integer",
+            "title": "Disliked 2 Or Less"
+          },
+          "favourite_genres": {
+            "items": {
+              "$ref": "#/components/schemas/GenrePreference"
+            },
+            "type": "array",
+            "title": "Favourite Genres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movies_rated",
+          "average_rating_given",
+          "liked_4_or_more",
+          "disliked_2_or_less",
+          "favourite_genres"
+        ],
+        "title": "TasteProfile"
+      },
+      "TopRatedMovie": {
+        "properties": {
+          "movie_id": {
+            "type": "integer",
+            "title": "Movie Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "genres": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Genres"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "num_ratings": {
+            "type": "integer",
+            "title": "Num Ratings"
+          },
+          "weighted_rating": {
+            "type": "number",
+            "title": "Weighted Rating"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "genres",
+          "average_rating",
+          "num_ratings",
+          "weighted_rating"
+        ],
+        "title": "TopRatedMovie"
+      },
+      "TopRatedResponse": {
+        "properties": {
+          "formula": {
+            "type": "string",
+            "title": "Formula"
+          },
+          "C_mean_of_all_ratings": {
+            "type": "number",
+            "title": "C Mean Of All Ratings"
+          },
+          "m_min_ratings": {
+            "type": "integer",
+            "title": "M Min Ratings"
+          },
+          "movies_considered": {
+            "type": "integer",
+            "title": "Movies Considered"
+          },
+          "movies": {
+            "items": {
+              "$ref": "#/components/schemas/TopRatedMovie"
+            },
+            "type": "array",
+            "title": "Movies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "formula",
+          "C_mean_of_all_ratings",
+          "m_min_ratings",
+          "movies_considered",
+          "movies"
+        ],
+        "title": "TopRatedResponse"
+      },
+      "Welcome": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "endpoints": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Endpoints"
+          },
+          "docs": {
+            "type": "string",
+            "title": "Docs"
+          },
+          "redoc": {
+            "type": "string",
+            "title": "Redoc"
+          },
+          "openapi": {
+            "type": "string",
+            "title": "Openapi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "description",
+          "dataset",
+          "endpoints",
+          "docs",
+          "redoc",
+          "openapi"
+        ],
+        "title": "Welcome"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Home",
+      "description": "Welcome message and links to the documentation."
+    },
+    {
+      "name": "Movies",
+      "description": "Search the catalogue and look at one movie (pandas filtering)."
+    },
+    {
+      "name": "Recommendations",
+      "description": "Custom actions that recommend movies. `similar` and `for-me` use machine learning."
+    },
+    {
+      "name": "Analysis",
+      "description": "Custom actions with descriptive statistics of the dataset (EDA)."
+    }
+  ]
+}
