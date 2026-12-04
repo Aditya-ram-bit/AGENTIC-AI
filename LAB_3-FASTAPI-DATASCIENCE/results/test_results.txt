@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: LAB_3-FASTAPI-DATASCIENCE
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 36 items
+
+tests/test_api.py ....................................                   [100%]
+
+============================== 36 passed in 1.40s ==============================
