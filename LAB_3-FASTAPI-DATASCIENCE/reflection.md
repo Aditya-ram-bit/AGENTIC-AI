@@ -1,6 +1,6 @@
 # Lab 3 – Learning Reflection
 
-**Student:** ✏️ *your name* · **Registration number:** ✏️ *your number* · **Application:** Movie Recommendation API
+**Student:** Aditya Ram · **Registration number:** 24215202 · **Application:** Movie Recommendation API
 
 > ✏️ These answers describe what really happened while building and testing this project.
 > Read them, rewrite them in your own words, and add anything you noticed during your own runs.
@@ -72,11 +72,13 @@ of date with the code (a test also checks that `openapi.json` matches the code).
 | My first evaluation said collaborative filtering hit **21.2 %**, which was too good to be true. | The models had been built **with the hidden ratings included** (data leakage). After removing them before training, the honest result is **9.5 %**. |
 | Content-based filtering alone (2.5 %) was worse than a simple top-rated chart (5.1 %). | Only 1,572 of 9,742 movies have user tags. I tested hybrid weights (0.1, 0.2, 0.3, 0.5) and chose 20 % content + 80 % collaborative (9.9 %), which keeps the accuracy and the explanations. |
 | The rating matrix is 610 × 9,742 and 98.3 % empty. | Used SciPy **sparse matrices**; a recommendation takes about 10 ms. |
+| On my laptop (Python 3.14.6) the evaluation gave slightly different numbers (hybrid 10.2 % instead of 9.9 %). | Many ratings share the same timestamp, and the order of tied rows after sorting is not guaranteed, so a few users get a different hidden movie. The ranking of the methods stayed the same. I documented both runs. |
 
 ## 6. What improvements would you make in the future?
 
 * **Better models:** matrix factorisation (SVD or ALS) or a neural recommender, and richer movie content
   (plot summaries and cast through the TMDB ids in `links.csv`) to make the content-based part stronger.
+* **Reproducible evaluation:** sort by timestamp *and* movieId so every computer gives exactly the same numbers.
 * **Better evaluation:** more metrics (precision, recall, NDCG, coverage, diversity), confidence intervals
   (9.9 % vs 9.5 % is not a significant difference), and tuning on a separate validation set instead of the test users.
 * **Store users:** a database (SQLite/PostgreSQL) with `POST /users/{id}/ratings`, so recommendations improve over

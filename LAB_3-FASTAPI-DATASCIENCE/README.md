@@ -137,6 +137,22 @@ What I learned from it:
   The weight was tuned on the same users, and 9.9 % vs 9.5 % is a difference of about 2 users,
   so hybrid and collaborative perform about equally well.
 
+**Run on my own laptop** (Windows, Python 3.14.6; [screenshot 17](screenshots/17_laptop_evaluation_and_openapi_export.png)):
+
+| Recommender | Development run | My laptop |
+|---|---|---|
+| Random movies (baseline) | 0.2 % | 0.2 % |
+| Top-rated chart (baseline) | 5.1 % | 5.3 % |
+| Content-based (TF-IDF) | 2.5 % | 2.6 % |
+| Collaborative filtering | 9.5 % | 9.7 % |
+| **Hybrid (20 % content + 80 % collaborative)** | **9.9 %** | **10.2 %** |
+| Hybrid weight experiment (0.1 / 0.2 / 0.3 / 0.5) | 9.2 / 9.9 / 9.4 / 6.7 % | 9.7 / 10.2 / 9.5 / 6.9 % |
+
+The ranking and the conclusions are the same. The small differences come from **ties**: many ratings in
+MovieLens have exactly the same timestamp, and `sort_values("timestamp")` does not guarantee the order of tied
+rows, so a different library version can pick a different "last liked movie" for some users. Sorting by
+timestamp *and* movieId (a stable sort) would make the result identical on every computer.
+
 ## 7. Input validation and error handling
 
 All errors have the same JSON shape (`ErrorResponse`): `error`, `message`, `suggestions`, `details`.
@@ -249,6 +265,8 @@ body, every response schema, error responses and examples. [`openapi.json`](open
 
 * **36 automated tests** in [`tests/test_api.py`](tests/test_api.py) (FastAPI `TestClient`): every endpoint with valid
   inputs, and invalid inputs for each error code. **36/36 passed** ([results/test_results.txt](results/test_results.txt)).
+* **Also on my laptop:** 36/36 passed on Windows with Python 3.14.6 ([screenshot 16](screenshots/16_laptop_tests_36_passed.png)).
+  The one warning comes from inside the FastAPI library (its `opentelemetry` import), not from this project.
 * **Manual testing in Swagger UI:** screenshots 01–11 below.
 * Testing found real bugs, which I fixed (see [reflection.md](reflection.md)): a pandas merge error in the genre
   statistics, read-only arrays in pandas 3, and a missing warning for users who rated only movies they disliked.
@@ -272,9 +290,11 @@ body, every response schema, error responses and examples. [`openapi.json`](open
 | 13 | [openapi.json](screenshots/13_openapi_json.png) | exported specification |
 | 14 | [tests](screenshots/14_pytest_36_passed.png) | 36 passed |
 | 15 | [evaluation](screenshots/15_evaluation_hit_rate.png) | hit rate @ 10 of every recommender |
+| 16 | [tests on my laptop](screenshots/16_laptop_tests_36_passed.png) | `run_lab3.bat` option 2: 36 passed (Windows, Python 3.14.6) |
+| 17 | [evaluation on my laptop](screenshots/17_laptop_evaluation_and_openapi_export.png) | option 4: hit rate @ 10 (hybrid 10.2 %), option 5: openapi.json exported |
 
-Screenshots were taken from a development run of this code (server on port 8765).
-✏️ *Add your own from your laptop (port 8000) for the demonstration.*
+Screenshots 01–15 were taken from a development run of this code (server on port 8765);
+16–17 are from my own laptop.
 
 ## 13. Repository structure
 
