@@ -19,5 +19,8 @@ API execution and testing screenshots (taken from a development run of this code
 | `13_openapi_json.png` | exported OpenAPI specification |
 | `14_pytest_36_passed.png` | 36 automated tests passed |
 | `15_evaluation_hit_rate.png` | evaluation of the recommenders (hit rate @ 10) |
+| `16_laptop_tests_36_passed.png` | **my laptop** (Windows, Python 3.14.6): `run_lab3.bat` option 2, 36 tests passed |
+| `17_laptop_evaluation_and_openapi_export.png` | **my laptop**: option 4 evaluation (hybrid 10.2 %) and option 5 openapi.json export |
 
-✏️ Add your own screenshots from your laptop (http://127.0.0.1:8000/docs), e.g. `16_my_own_ratings.png`.
+01–15: development run. 16–17: my own laptop.
+✏️ More Swagger UI screenshots from the laptop (http://127.0.0.1:8000/docs) can be added as `18_...png`.
