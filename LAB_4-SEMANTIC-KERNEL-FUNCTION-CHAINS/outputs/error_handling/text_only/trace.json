@@ -1,0 +1,124 @@
+{
+  "chain": "full_eda",
+  "source": "data/test_inputs/text_only.csv",
+  "status": "completed",
+  "error": null,
+  "seconds": 0.007,
+  "output_dir": "outputs/error_handling/text_only",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "completed",
+      "seconds": 0.001,
+      "result": "DataFrame 4 rows x 1 columns [comment]",
+      "error": null,
+      "saved_as": [
+        "01_raw_data_preview.csv"
+      ]
+    },
+    {
+      "number": 2,
+      "function": "DataProfiler.profile_dataset",
+      "inputs": {
+        "data": "raw_data"
+      },
+      "output": "profile",
+      "status": "completed",
+      "seconds": 0.002,
+      "result": "4 rows x 1 columns (1 text); 0 missing cells, 0 duplicates, 0 problems; quality 100/100",
+      "error": null,
+      "saved_as": [
+        "02_profile.json"
+      ]
+    },
+    {
+      "number": 3,
+      "function": "DataCleaner.clean_dataset",
+      "inputs": {
+        "data": "raw_data",
+        "profile": "profile",
+        "missing_strategy": "missing_strategy",
+        "outlier_action": "outlier_action",
+        "valid_ranges": "valid_ranges"
+      },
+      "output": "cleaned",
+      "status": "completed",
+      "seconds": 0.001,
+      "result": "4 -> 4 rows, 1 -> 1 columns, missing 0 -> 0; 0 cleaning actions",
+      "error": null,
+      "saved_as": [
+        "03_cleaned.csv",
+        "03_cleaned.json"
+      ]
+    },
+    {
+      "number": 4,
+      "function": "StatisticsAnalyzer.compute_statistics",
+      "inputs": {
+        "data": "cleaned.data",
+        "column_types": "cleaned.column_types"
+      },
+      "output": "statistics",
+      "status": "completed",
+      "seconds": 0.0,
+      "result": "0 numeric and 0 categorical columns analysed; 0 strong correlations; 0 large group differences",
+      "error": null,
+      "saved_as": [
+        "04_statistics.json"
+      ]
+    },
+    {
+      "number": 5,
+      "function": "InsightGenerator.generate_insights",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics"
+      },
+      "output": "insights",
+      "status": "completed",
+      "seconds": 0.0,
+      "result": "2 insights (1 high importance), 1 recommendation",
+      "error": null,
+      "saved_as": [
+        "05_insights.json"
+      ]
+    },
+    {
+      "number": 6,
+      "function": "ReportBuilder.build_report",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics",
+        "insights": "insights",
+        "output_dir": "output_dir",
+        "chain_name": "chain_name",
+        "ai_summary": "?ai_summary"
+      },
+      "output": "report",
+      "status": "completed",
+      "seconds": 0.001,
+      "result": "report.md + report.html with 0 charts in outputs/error_handling/text_only",
+      "error": null,
+      "saved_as": [
+        "06_report.json"
+      ]
+    }
+  ],
+  "headline": "text_only: 4 rows x 1 columns, quality 100/100. There are no numeric or categorical columns to analyse: the data looks like free text.",
+  "insights": [
+    "There are no numeric or categorical columns to analyse: the data looks like free text.",
+    "Data quality was good: 100/100 before cleaning (0.0% of cells missing, 0 duplicate rows)."
+  ],
+  "recommendations": [
+    "Use text analysis instead (cleaning, word counts, keywords, sentiment)."
+  ],
+  "ai_summary": null,
+  "report": "outputs/error_handling/text_only/report.html"
+}

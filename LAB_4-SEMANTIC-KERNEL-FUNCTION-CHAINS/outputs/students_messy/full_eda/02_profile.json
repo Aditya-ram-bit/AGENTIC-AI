@@ -1,0 +1,181 @@
+{
+  "dataset": "students_messy",
+  "rows": 154,
+  "columns": 10,
+  "memory_kb": 39.6,
+  "duplicate_rows": 4,
+  "missing_cells": 13,
+  "missing_percent": 0.84,
+  "column_types": {
+    "identifier": 1,
+    "categorical": 2,
+    "constant": 1,
+    "numeric": 4,
+    "numeric_as_text": 1,
+    "boolean": 1
+  },
+  "columns_detail": {
+    "student_id": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 150,
+      "examples": [
+        "S001",
+        "S002",
+        "S003"
+      ],
+      "type": "identifier",
+      "repeated_ids": 4
+    },
+    "department": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 9,
+      "examples": [
+        "Data Science",
+        "CS",
+        "Mathematics"
+      ],
+      "type": "categorical",
+      "inconsistent_labels": {
+        "cs": [
+          "CS",
+          "CS ",
+          "Cs",
+          "cs"
+        ],
+        "data science": [
+          "Data Science",
+          "Data Science ",
+          "data science"
+        ],
+        "mathematics": [
+          "Mathematics",
+          "mathematics"
+        ]
+      }
+    },
+    "semester": {
+      "dtype": "int64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 3,
+      "examples": [
+        2,
+        4,
+        6
+      ],
+      "type": "categorical"
+    },
+    "batch": {
+      "dtype": "int64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 1,
+      "examples": [
+        2024
+      ],
+      "type": "constant"
+    },
+    "attendance_pct": {
+      "dtype": "float64",
+      "missing": 5,
+      "missing_percent": 3.2,
+      "unique": 112,
+      "examples": [
+        67.5,
+        78.0,
+        86.6
+      ],
+      "type": "numeric"
+    },
+    "study_hours_week": {
+      "dtype": "float64",
+      "missing": 3,
+      "missing_percent": 1.9,
+      "unique": 97,
+      "examples": [
+        19.2,
+        3.2,
+        14.5
+      ],
+      "type": "numeric"
+    },
+    "python_marks": {
+      "dtype": "float64",
+      "missing": 5,
+      "missing_percent": 3.2,
+      "unique": 51,
+      "examples": [
+        81.0,
+        47.0,
+        61.0
+      ],
+      "type": "numeric"
+    },
+    "statistics_marks": {
+      "dtype": "float64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 57,
+      "examples": [
+        74.0,
+        46.0,
+        66.0
+      ],
+      "type": "numeric"
+    },
+    "ml_marks": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 56,
+      "examples": [
+        "absent",
+        "47.0",
+        "73.0"
+      ],
+      "type": "numeric_as_text",
+      "non_numeric_values": [
+        "absent"
+      ],
+      "non_numeric_count": 5
+    },
+    "assignment_submitted": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 6,
+      "examples": [
+        "Yes",
+        "no",
+        "No"
+      ],
+      "type": "boolean",
+      "inconsistent_labels": {
+        "no": [
+          "No",
+          "no"
+        ],
+        "yes": [
+          "YES",
+          "Yes",
+          "Yes ",
+          "yes"
+        ]
+      }
+    }
+  },
+  "problems": [
+    "4 duplicate rows",
+    "'student_id' is an identifier but 4 values are repeated",
+    "'department' has inconsistent labels: 'CS' / 'CS ' / 'Cs' / 'cs'; 'Data Science' / 'Data Science ' / 'data science'; 'Mathematics' / 'mathematics'",
+    "'batch' has only one value (2024), so it carries no information",
+    "'ml_marks' holds numbers stored as text; non-numeric values: 'absent'",
+    "'assignment_submitted' has inconsistent labels: 'No' / 'no'; 'YES' / 'Yes' / 'Yes ' / 'yes'"
+  ],
+  "quality_score": 80,
+  "summary": "154 rows x 10 columns (4 numeric, 2 categorical, 1 identifier, 1 constant, 1 numeric_as_text, 1 boolean); 13 missing cells, 4 duplicates, 6 problems; quality 80/100"
+}

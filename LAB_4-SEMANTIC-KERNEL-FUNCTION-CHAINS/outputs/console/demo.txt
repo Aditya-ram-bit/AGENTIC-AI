@@ -1,0 +1,154 @@
+
+==============================================================================
+  DEMO: chain 'full_eda' on 'penguins'
+==============================================================================
+[1/6] DataLoader.load_dataset  <- source=source
+      -> raw_data: DataFrame 344 rows x 7 columns [species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, ...]  (0.004 s)
+[2/6] DataProfiler.profile_dataset  <- data=raw_data
+      -> profile: 344 rows x 7 columns (4 numeric, 3 categorical); 19 missing cells, 0 duplicates, 0 problems; quality 98/100  (0.009 s)
+[3/6] DataCleaner.clean_dataset  <- data=raw_data, profile=profile, missing_strategy=missing_strategy, outlier_action=outlier_action, valid_ranges=valid_ranges
+      -> cleaned: 344 -> 344 rows, 7 -> 7 columns, missing 19 -> 0; 5 cleaning actions  (0.013 s)
+[4/6] StatisticsAnalyzer.compute_statistics  <- data=cleaned.data, column_types=cleaned.column_types
+      -> statistics: 4 numeric and 3 categorical columns analysed; 2 strong correlations; 9 large group differences; strongest: flipper_length_mm ~ body_mass_g (r = 0.87)  (0.023 s)
+[5/6] InsightGenerator.generate_insights  <- profile=profile, cleaning=cleaned, statistics=statistics
+      -> insights: 14 insights (6 high importance), 1 recommendation  (0.000 s)
+[6/6] ReportBuilder.build_report  <- profile=profile, cleaning=cleaned, statistics=statistics, insights=insights, output_dir=output_dir, chain_name=chain_name, ai_summary=ai_summary
+      -> report: report.md + report.html with 5 charts in outputs/penguins/full_eda  (0.657 s)
+------------------------------------------------------------------------------
+Chain 'full_eda' COMPLETED in 0.71 s
+
+HEADLINE: penguins: 344 rows x 7 columns, quality 98/100. Very strong positive correlation between 'flipper_length_mm' and 'body_mass_g' (r = 0.87). Strong positive correlation between 'bill_length_mm' and 'flipper_length_mm' (r = 0.66).
+
+Top insights:
+  * Very strong positive correlation between 'flipper_length_mm' and 'body_mass_g' (r = 0.87).
+  * Strong positive correlation between 'bill_length_mm' and 'flipper_length_mm' (r = 0.66).
+  * 'flipper_length_mm' differs by 'species' (large effect, eta² = 0.772, p < 0.001); means: Gentoo 217.02, Chinstrap 195.82, Adelie 190.
+  * 'bill_length_mm' differs by 'species' (large effect, eta² = 0.704, p < 0.001); means: Chinstrap 48.83, Gentoo 47.48, Adelie 38.83.
+  * 'bill_depth_mm' differs by 'species' (large effect, eta² = 0.675, p < 0.001); means: Chinstrap 18.42, Adelie 18.34, Gentoo 15.00.
+  * 'body_mass_g' differs by 'species' (large effect, eta² = 0.664, p < 0.001); means: Gentoo 5067.74, Chinstrap 3733.09, Adelie 3702.96.
+Recommendations:
+  * 'flipper_length_mm' and 'body_mass_g' are closely related (r = 0.87): one could predict the other with regression, but avoid using both as features in the same linear model.
+
+Final report: outputs/penguins/full_eda/report.html
+Intermediate results: outputs/penguins/full_eda
+
+==============================================================================
+  DEMO: chain 'full_eda' on 'students_messy'
+==============================================================================
+[1/6] DataLoader.load_dataset  <- source=source
+      -> raw_data: DataFrame 154 rows x 10 columns [student_id, department, semester, batch, attendance_pct, study_hours_week, ...]  (0.002 s)
+[2/6] DataProfiler.profile_dataset  <- data=raw_data
+      -> profile: 154 rows x 10 columns (4 numeric, 2 categorical, 1 identifier, 1 constant, 1 numeric_as_text, 1 boolean); 13 missing cells, 4 duplicates, 6 problems; quality 80/100  (0.007 s)
+[3/6] DataCleaner.clean_dataset  <- data=raw_data, profile=profile, missing_strategy=missing_strategy, outlier_action=outlier_action, valid_ranges=valid_ranges
+      -> cleaned: 154 -> 150 rows, 10 -> 9 columns, missing 13 -> 0; 14 cleaning actions  (0.015 s)
+[4/6] StatisticsAnalyzer.compute_statistics  <- data=cleaned.data, column_types=cleaned.column_types
+      -> statistics: 5 numeric and 3 categorical columns analysed; 5 strong correlations; 0 large group differences; strongest: statistics_marks ~ ml_marks (r = 0.77)  (0.027 s)
+[5/6] InsightGenerator.generate_insights  <- profile=profile, cleaning=cleaned, statistics=statistics
+      -> insights: 25 insights (9 high importance), 3 recommendations  (0.000 s)
+[6/6] ReportBuilder.build_report  <- profile=profile, cleaning=cleaned, statistics=statistics, insights=insights, output_dir=output_dir, chain_name=chain_name, ai_summary=ai_summary
+      -> report: report.md + report.html with 5 charts in outputs/students_messy/full_eda  (0.695 s)
+------------------------------------------------------------------------------
+Chain 'full_eda' COMPLETED in 0.75 s
+
+HEADLINE: students_messy: 154 rows x 10 columns, quality 80/100. Data quality was fair: 80/100 before cleaning (0.84% of cells missing, 4 duplicate rows). Impossible values: 'attendance_pct': 1 impossible value (112) outside [0, 100] set to missing.
+
+Top insights:
+  * Data quality was fair: 80/100 before cleaning (0.84% of cells missing, 4 duplicate rows).
+  * Impossible values: 'attendance_pct': 1 impossible value (112) outside [0, 100] set to missing.
+  * Impossible values: 'python_marks': 1 impossible value (120) outside [0, 100] set to missing.
+  * Impossible values: 'statistics_marks': 1 impossible value (-5) outside [0, 100] set to missing.
+  * Strong positive correlation between 'statistics_marks' and 'ml_marks' (r = 0.77).
+  * Strong positive correlation between 'python_marks' and 'statistics_marks' (r = 0.73).
+Recommendations:
+  * Use the median for 'study_hours_week' or a log transform before modelling.
+  * Account for the imbalance in 'assignment_submitted' (stratified sampling, class weights).
+  * 'statistics_marks' and 'ml_marks' are closely related (r = 0.77): one could predict the other with regression, but avoid using both as features in the same linear model.
+
+Final report: outputs/students_messy/full_eda/report.html
+Intermediate results: outputs/students_messy/full_eda
+
+==============================================================================
+  DEMO: chain 'full_eda' on 'lab3_movies'
+==============================================================================
+[1/6] DataLoader.load_dataset  <- source=source
+      -> raw_data: DataFrame 9,742 rows x 7 columns [movie_id, title, year, main_genre, n_genres, num_ratings, ...]  (0.044 s)
+[2/6] DataProfiler.profile_dataset  <- data=raw_data
+      -> profile: 9,742 rows x 7 columns (4 numeric, 1 identifier, 1 text, 1 categorical); 65 missing cells, 0 duplicates, 0 problems; quality 100/100  (0.034 s)
+[3/6] DataCleaner.clean_dataset  <- data=raw_data, profile=profile, missing_strategy=missing_strategy, outlier_action=outlier_action, valid_ranges=valid_ranges
+      -> cleaned: 9,742 -> 9,742 rows, 7 -> 7 columns, missing 65 -> 0; 4 cleaning actions  (0.023 s)
+[4/6] StatisticsAnalyzer.compute_statistics  <- data=cleaned.data, column_types=cleaned.column_types
+      -> statistics: 4 numeric and 1 categorical columns analysed; 0 strong correlations; 1 large group differences  (0.024 s)
+[5/6] InsightGenerator.generate_insights  <- profile=profile, cleaning=cleaned, statistics=statistics
+      -> insights: 14 insights (2 high importance), 2 recommendations  (0.000 s)
+[6/6] ReportBuilder.build_report  <- profile=profile, cleaning=cleaned, statistics=statistics, insights=insights, output_dir=output_dir, chain_name=chain_name, ai_summary=ai_summary
+      -> report: report.md + report.html with 5 charts in outputs/lab3_movies/full_eda  (0.632 s)
+------------------------------------------------------------------------------
+Chain 'full_eda' COMPLETED in 0.78 s
+
+HEADLINE: lab3_movies: 9,742 rows x 7 columns, quality 100/100. 'num_ratings' has 1,179 outliers (12.1%) outside [-11, 21], e.g. 22, 23, 24. 'n_genres' differs by 'main_genre' (large effect, eta² = 0.362, p < 0.001); means: Adventure 3.28, Action 3.25, Animation 2.85.
+
+Top insights:
+  * 'num_ratings' has 1,179 outliers (12.1%) outside [-11, 21], e.g. 22, 23, 24.
+  * 'n_genres' differs by 'main_genre' (large effect, eta² = 0.362, p < 0.001); means: Adventure 3.28, Action 3.25, Animation 2.85.
+  * 3 cleaning actions applied; the dataset now has 9,742 rows, 7 columns and 0 missing values.
+  * 'year' is left-skewed (skewness -1.43): the mean 1994.62 is pulled away from the median 1999.
+  * 'num_ratings' is right-skewed (skewness 5.25): the mean 10.35 is pulled away from the median 3.
+  * 'year' has 591 outliers (6.1%) outside [1958, 2038], e.g. 1902, 1903, 1908.
+Recommendations:
+  * Use the median for 'num_ratings' or a log transform before modelling.
+  * Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything.
+
+Final report: outputs/lab3_movies/full_eda/report.html
+Intermediate results: outputs/lab3_movies/full_eda
+
+==============================================================================
+  DEMO: other chains (reuse of the same functions)
+==============================================================================
+[1/3] DataLoader.load_dataset  <- source=source
+      -> raw_data: DataFrame 154 rows x 10 columns [student_id, department, semester, batch, attendance_pct, study_hours_week, ...]  (0.002 s)
+[2/3] DataProfiler.profile_dataset  <- data=raw_data
+      -> profile: 154 rows x 10 columns (4 numeric, 2 categorical, 1 identifier, 1 constant, 1 numeric_as_text, 1 boolean); 13 missing cells, 4 duplicates, 6 problems; quality 80/100  (0.008 s)
+[3/3] DataCleaner.clean_dataset  <- data=raw_data, profile=profile, missing_strategy=missing_strategy, outlier_action=outlier_action, valid_ranges=valid_ranges
+      -> cleaned: 154 -> 150 rows, 10 -> 9 columns, missing 13 -> 0; 14 cleaning actions  (0.016 s)
+   => completed in 0.03 s
+
+[1/5] DataLoader.load_dataset  <- source=source
+      -> raw_data: DataFrame 344 rows x 7 columns [species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, ...]  (0.002 s)
+[2/5] DataProfiler.profile_dataset  <- data=raw_data
+      -> profile: 344 rows x 7 columns (4 numeric, 3 categorical); 19 missing cells, 0 duplicates, 0 problems; quality 98/100  (0.007 s)
+[3/5] DataCleaner.clean_dataset  <- data=raw_data, profile=profile, missing_strategy=missing_strategy, outlier_action=outlier_action, valid_ranges=valid_ranges
+      -> cleaned: 344 -> 344 rows, 7 -> 7 columns, missing 19 -> 0; 5 cleaning actions  (0.011 s)
+[4/5] StatisticsAnalyzer.compute_statistics  <- data=cleaned.data, column_types=cleaned.column_types
+      -> statistics: 4 numeric and 3 categorical columns analysed; 2 strong correlations; 9 large group differences; strongest: flipper_length_mm ~ body_mass_g (r = 0.87)  (0.023 s)
+[5/5] InsightGenerator.generate_insights  <- profile=profile, cleaning=cleaned, statistics=statistics
+      -> insights: 14 insights (6 high importance), 1 recommendation  (0.000 s)
+   => completed in 0.05 s
+
+
+==============================================================================
+  DEMO: missing, incorrect and unexpected inputs (error handling)
+==============================================================================
+FAILED     data/test_inputs/empty.csv
+           Step 1 (DataLoader.load_dataset): 'empty.csv' is empty (0 bytes).
+FAILED     data/test_inputs/header_only.csv
+           Step 1 (DataLoader.load_dataset): 'header_only' has column names but no data rows.
+FAILED     data/test_inputs/one_row.csv
+           Step 1 (DataLoader.load_dataset): 'one_row' has only 1 data row; at least 2 rows are needed for statistics.
+FAILED     data/test_inputs/ragged_rows.csv
+           Step 1 (DataLoader.load_dataset): 'ragged_rows.csv' could not be read as a table (Error tokenizing data. C error: Expected 3 fields in line 3, saw 5). Check that every row has the same number of values.
+FAILED     data/test_inputs/notes.txt
+           Step 1 (DataLoader.load_dataset): 'notes.txt' is not a supported file type (.txt). Use .csv, .tsv or .json.
+FAILED     data/does_not_exist.csv
+           Step 1 (DataLoader.load_dataset): File not found: 'data/does_not_exist.csv'. Give a correct path or a built-in dataset: penguins, students_messy, lab3_movies.
+COMPLETED  data/test_inputs/text_only.csv
+           text_only: 4 rows x 1 columns, quality 100/100. There are no numeric or categorical columns to analyse: the data looks like free text.
+COMPLETED  data/test_inputs/numbers_as_text.csv
+           numbers_as_text: 8 rows x 2 columns, quality 82/100. Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows). 'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.
+COMPLETED  data/test_inputs/semicolon_separated.csv
+           semicolon_separated: 5 rows x 3 columns, quality 100/100. 'temperature' has 1 outlier (20.0%) outside [25.25, 35.25], e.g. 24.80.
+FAILED     penguins  {'missing_strategy': 'guess'}
+           Step 3 (DataCleaner.clean_dataset): missing_strategy must be one of auto, median, mean, mode, drop, not 'guess'.
+FAILED     penguins  {'outlier_action': 'delete'}
+           Step 3 (DataCleaner.clean_dataset): outlier_action must be one of flag, cap, remove, not 'delete'.
+
+Summary saved to outputs/demo_summary.md

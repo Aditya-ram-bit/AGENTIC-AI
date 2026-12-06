@@ -1,0 +1,137 @@
+{
+  "chain": "full_eda",
+  "source": "lab3_movies",
+  "status": "completed",
+  "error": null,
+  "seconds": 0.775,
+  "output_dir": "outputs/lab3_movies/full_eda",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "completed",
+      "seconds": 0.044,
+      "result": "DataFrame 9,742 rows x 7 columns [movie_id, title, year, main_genre, n_genres, num_ratings, ...]",
+      "error": null,
+      "saved_as": [
+        "01_raw_data_preview.csv"
+      ]
+    },
+    {
+      "number": 2,
+      "function": "DataProfiler.profile_dataset",
+      "inputs": {
+        "data": "raw_data"
+      },
+      "output": "profile",
+      "status": "completed",
+      "seconds": 0.034,
+      "result": "9,742 rows x 7 columns (4 numeric, 1 identifier, 1 text, 1 categorical); 65 missing cells, 0 duplicates, 0 problems; quality 100/100",
+      "error": null,
+      "saved_as": [
+        "02_profile.json"
+      ]
+    },
+    {
+      "number": 3,
+      "function": "DataCleaner.clean_dataset",
+      "inputs": {
+        "data": "raw_data",
+        "profile": "profile",
+        "missing_strategy": "missing_strategy",
+        "outlier_action": "outlier_action",
+        "valid_ranges": "valid_ranges"
+      },
+      "output": "cleaned",
+      "status": "completed",
+      "seconds": 0.023,
+      "result": "9,742 -> 9,742 rows, 7 -> 7 columns, missing 65 -> 0; 4 cleaning actions",
+      "error": null,
+      "saved_as": [
+        "03_cleaned.csv",
+        "03_cleaned.json"
+      ]
+    },
+    {
+      "number": 4,
+      "function": "StatisticsAnalyzer.compute_statistics",
+      "inputs": {
+        "data": "cleaned.data",
+        "column_types": "cleaned.column_types"
+      },
+      "output": "statistics",
+      "status": "completed",
+      "seconds": 0.024,
+      "result": "4 numeric and 1 categorical columns analysed; 0 strong correlations; 1 large group differences",
+      "error": null,
+      "saved_as": [
+        "04_statistics.json"
+      ]
+    },
+    {
+      "number": 5,
+      "function": "InsightGenerator.generate_insights",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics"
+      },
+      "output": "insights",
+      "status": "completed",
+      "seconds": 0.0,
+      "result": "14 insights (2 high importance), 2 recommendations",
+      "error": null,
+      "saved_as": [
+        "05_insights.json"
+      ]
+    },
+    {
+      "number": 6,
+      "function": "ReportBuilder.build_report",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics",
+        "insights": "insights",
+        "output_dir": "output_dir",
+        "chain_name": "chain_name",
+        "ai_summary": "?ai_summary"
+      },
+      "output": "report",
+      "status": "completed",
+      "seconds": 0.632,
+      "result": "report.md + report.html with 5 charts in outputs/lab3_movies/full_eda",
+      "error": null,
+      "saved_as": [
+        "06_report.json"
+      ]
+    }
+  ],
+  "headline": "lab3_movies: 9,742 rows x 7 columns, quality 100/100. 'num_ratings' has 1,179 outliers (12.1%) outside [-11, 21], e.g. 22, 23, 24. 'n_genres' differs by 'main_genre' (large effect, eta² = 0.362, p < 0.001); means: Adventure 3.28, Action 3.25, Animation 2.85.",
+  "insights": [
+    "'num_ratings' has 1,179 outliers (12.1%) outside [-11, 21], e.g. 22, 23, 24.",
+    "'n_genres' differs by 'main_genre' (large effect, eta² = 0.362, p < 0.001); means: Adventure 3.28, Action 3.25, Animation 2.85.",
+    "3 cleaning actions applied; the dataset now has 9,742 rows, 7 columns and 0 missing values.",
+    "'year' is left-skewed (skewness -1.43): the mean 1994.62 is pulled away from the median 1999.",
+    "'num_ratings' is right-skewed (skewness 5.25): the mean 10.35 is pulled away from the median 3.",
+    "'year' has 591 outliers (6.1%) outside [1958, 2038], e.g. 1902, 1903, 1908.",
+    "'mean_rating' has 263 outliers (2.7%) outside [1.13, 5.58], e.g. 0.50, 0.75, 0.80.",
+    "'mean_rating' differs by 'main_genre' (medium effect, eta² = 0.062, p < 0.001); means: Film-Noir 3.86, Documentary 3.79, Animation 3.57.",
+    "'year' differs by 'main_genre' (small effect, eta² = 0.036, p < 0.001); means: Documentary 2002.23, Action 1998.29, Thriller 1997.49.",
+    "'num_ratings' differs by 'main_genre' (small effect, eta² = 0.034, p < 0.001); means: Mystery 20.33, Action 16.76, Adventure 15.84.",
+    "Data quality was good: 100/100 before cleaning (0.1% of cells missing, 0 duplicate rows).",
+    "movie_id identified as an ID column and left out of the statistics.",
+    "'main_genre' has 18 levels; the most common is 'Comedy' (28.9%).",
+    "No strong linear relationship between the numeric columns (strongest r = 0.19)."
+  ],
+  "recommendations": [
+    "Use the median for 'num_ratings' or a log transform before modelling.",
+    "Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything."
+  ],
+  "ai_summary": null,
+  "report": "outputs/lab3_movies/full_eda/report.html"
+}

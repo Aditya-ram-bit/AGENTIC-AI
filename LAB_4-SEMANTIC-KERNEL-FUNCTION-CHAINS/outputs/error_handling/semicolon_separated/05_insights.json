@@ -1,0 +1,45 @@
+{
+  "headline": "semicolon_separated: 5 rows x 3 columns, quality 100/100. 'temperature' has 1 outlier (20.0%) outside [25.25, 35.25], e.g. 24.80.",
+  "insights": [
+    {
+      "category": "outliers",
+      "text": "'temperature' has 1 outlier (20.0%) outside [25.25, 35.25], e.g. 24.80.",
+      "importance": 3
+    },
+    {
+      "category": "distribution",
+      "text": "'temperature' is left-skewed (skewness -1.01): the mean 29.72 is pulled away from the median 30.20.",
+      "importance": 2
+    },
+    {
+      "category": "distribution",
+      "text": "'humidity' is left-skewed (skewness -1.30): the mean 64.60 is pulled away from the median 70.",
+      "importance": 2
+    },
+    {
+      "category": "data quality",
+      "text": "Data quality was good: 100/100 before cleaning (0.0% of cells missing, 0 duplicate rows).",
+      "importance": 1
+    },
+    {
+      "category": "categories",
+      "text": "'city' has 5 levels; the most common is 'Delhi' (20.0%).",
+      "importance": 1
+    },
+    {
+      "category": "relationships",
+      "text": "No strong linear relationship between the numeric columns (strongest r = -0.04).",
+      "importance": 1
+    },
+    {
+      "category": "group differences",
+      "text": "No significant difference between groups for any numeric column.",
+      "importance": 1
+    }
+  ],
+  "recommendations": [
+    "Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything."
+  ],
+  "text": "- 'temperature' has 1 outlier (20.0%) outside [25.25, 35.25], e.g. 24.80.\n- 'temperature' is left-skewed (skewness -1.01): the mean 29.72 is pulled away from the median 30.20.\n- 'humidity' is left-skewed (skewness -1.30): the mean 64.60 is pulled away from the median 70.\n- Data quality was good: 100/100 before cleaning (0.0% of cells missing, 0 duplicate rows).\n- 'city' has 5 levels; the most common is 'Delhi' (20.0%).\n- No strong linear relationship between the numeric columns (strongest r = -0.04).\n- No significant difference between groups for any numeric column.\n\nRecommendations:\n- Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything.",
+  "summary": "7 insights (1 high importance), 1 recommendation"
+}

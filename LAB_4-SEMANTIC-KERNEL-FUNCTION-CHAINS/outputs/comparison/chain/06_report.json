@@ -1,0 +1,12 @@
+{
+  "markdown_path": "outputs/comparison/chain/report.md",
+  "html_path": "outputs/comparison/chain/report.html",
+  "charts": [
+    "outputs/comparison/chain/charts/01_missing_values.png",
+    "outputs/comparison/chain/charts/02_distributions.png",
+    "outputs/comparison/chain/charts/03_correlations.png",
+    "outputs/comparison/chain/charts/04_categories.png",
+    "outputs/comparison/chain/charts/05_group_difference.png"
+  ],
+  "summary": "report.md + report.html with 5 charts in outputs/comparison/chain"
+}

@@ -1,0 +1,20 @@
+{
+  "headline": "text_only: 4 rows x 1 columns, quality 100/100. There are no numeric or categorical columns to analyse: the data looks like free text.",
+  "insights": [
+    {
+      "category": "content",
+      "text": "There are no numeric or categorical columns to analyse: the data looks like free text.",
+      "importance": 3
+    },
+    {
+      "category": "data quality",
+      "text": "Data quality was good: 100/100 before cleaning (0.0% of cells missing, 0 duplicate rows).",
+      "importance": 1
+    }
+  ],
+  "recommendations": [
+    "Use text analysis instead (cleaning, word counts, keywords, sentiment)."
+  ],
+  "text": "- There are no numeric or categorical columns to analyse: the data looks like free text.\n- Data quality was good: 100/100 before cleaning (0.0% of cells missing, 0 duplicate rows).\n\nRecommendations:\n- Use text analysis instead (cleaning, word counts, keywords, sentiment).",
+  "summary": "2 insights (1 high importance), 1 recommendation"
+}

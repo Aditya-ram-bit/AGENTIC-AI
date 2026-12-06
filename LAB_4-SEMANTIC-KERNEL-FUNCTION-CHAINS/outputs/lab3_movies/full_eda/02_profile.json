@@ -1,0 +1,104 @@
+{
+  "dataset": "lab3_movies",
+  "rows": 9742,
+  "columns": 7,
+  "memory_kb": 1569.0,
+  "duplicate_rows": 0,
+  "missing_cells": 65,
+  "missing_percent": 0.1,
+  "column_types": {
+    "identifier": 1,
+    "text": 1,
+    "numeric": 4,
+    "categorical": 1
+  },
+  "columns_detail": {
+    "movie_id": {
+      "dtype": "int64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 9742,
+      "examples": [
+        1,
+        2,
+        3
+      ],
+      "type": "identifier"
+    },
+    "title": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 9461,
+      "examples": [
+        "Toy Story",
+        "Jumanji",
+        "Grumpier Old Men"
+      ],
+      "type": "text"
+    },
+    "year": {
+      "dtype": "float64",
+      "missing": 13,
+      "missing_percent": 0.1,
+      "unique": 106,
+      "examples": [
+        1995.0,
+        1994.0,
+        1996.0
+      ],
+      "type": "numeric"
+    },
+    "main_genre": {
+      "dtype": "str",
+      "missing": 34,
+      "missing_percent": 0.3,
+      "unique": 18,
+      "examples": [
+        "Adventure",
+        "Comedy",
+        "Action"
+      ],
+      "type": "categorical"
+    },
+    "n_genres": {
+      "dtype": "int64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 10,
+      "examples": [
+        5,
+        3,
+        2
+      ],
+      "type": "numeric"
+    },
+    "num_ratings": {
+      "dtype": "int64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 178,
+      "examples": [
+        215,
+        110,
+        52
+      ],
+      "type": "numeric"
+    },
+    "mean_rating": {
+      "dtype": "float64",
+      "missing": 18,
+      "missing_percent": 0.2,
+      "unique": 1067,
+      "examples": [
+        3.921,
+        3.432,
+        3.26
+      ],
+      "type": "numeric"
+    }
+  },
+  "problems": [],
+  "quality_score": 100,
+  "summary": "9,742 rows x 7 columns (4 numeric, 1 identifier, 1 text, 1 categorical); 65 missing cells, 0 duplicates, 0 problems; quality 100/100"
+}

@@ -1,0 +1,40 @@
+{
+  "numeric": {
+    "sales": {
+      "count": 8,
+      "mean": 1370.5,
+      "std": 3486.450754,
+      "min": 120.0,
+      "q1": 137.25,
+      "median": 140.0,
+      "q3": 144.0,
+      "max": 9999.0,
+      "skewness": 2.828,
+      "kurtosis": 8.0,
+      "shape": "right-skewed"
+    }
+  },
+  "categorical": {
+    "month": {
+      "levels": 8,
+      "top": "Jan",
+      "top_share_percent": 12.5,
+      "frequencies": {
+        "Jan": 1,
+        "Feb": 1,
+        "Mar": 1,
+        "Apr": 1,
+        "May": 1,
+        "Jun": 1,
+        "Jul": 1,
+        "Aug": 1
+      }
+    }
+  },
+  "correlations": {
+    "matrix": {},
+    "pairs": []
+  },
+  "group_differences": [],
+  "summary": "1 numeric and 1 categorical columns analysed; 0 strong correlations; 0 large group differences"
+}

@@ -1,0 +1,46 @@
+
+==============================================================================
+  Plugins and functions registered in the Semantic Kernel
+==============================================================================
+
+DataLoader.list_datasets  (native)
+   List the built-in sample datasets and what they contain.
+
+DataLoader.load_dataset  (native)
+   Load a dataset into a pandas DataFrame. Accepts a built-in name (penguins, students_messy, lab3_movies) or the path to a CSV, TSV or JSON file. Validates the file before and after reading.
+   - source: str   Built-in dataset name or path to a .csv/.tsv/.json file
+
+DataProfiler.profile_dataset  (native)
+   Profile a DataFrame: inferred type of every column (numeric, categorical, identifier, ...), missing values, duplicates, numbers stored as text, inconsistent labels and a 0-100 quality score.
+   - data: Any   pandas DataFrame from DataLoader.load_dataset
+
+DataCleaner.clean_dataset  (native)
+   Clean a DataFrame using its profile: remove duplicates and useless columns, convert numbers stored as text, unify inconsistent labels, blank out values outside the valid ranges, treat missing values and detect outliers (IQR rule). Returns the cleaned DataFrame and a log.
+   - data: Any   raw pandas DataFrame from DataLoader.load_dataset
+   - profile: dict[dict]   output of DataProfiler.profile_dataset for the same data
+   - missing_strategy: str = 'auto'   auto, median, mean, mode or drop
+   - outlier_action: str = 'flag'   flag (only report), cap (clip to the IQR fences) or remove (drop rows)
+   - drop_threshold: float = 0.5   drop a column if more than this share of it is missing (0-1)
+   - valid_ranges: dict[dict] = None   optional rules {column: [min, max]}; {} = no rules
+
+StatisticsAnalyzer.compute_statistics  (native)
+   Compute descriptive statistics of a cleaned DataFrame: numeric summaries with skewness, category frequencies, Pearson correlations and one-way ANOVA group comparisons.
+   - data: Any   cleaned pandas DataFrame (the 'data' output of DataCleaner.clean_dataset)
+   - column_types: dict[dict]   column types after cleaning (the 'column_types' output of the cleaner)
+   - max_groups: int = 20   compare groups only for categorical columns with at most this many levels
+
+InsightGenerator.generate_insights  (native)
+   Interpret the results of the earlier steps (profile, cleaning, statistics) and write plain-language insights and recommendations, ordered by importance.
+   - profile: dict[dict]   output of DataProfiler.profile_dataset
+   - cleaning: dict[dict]   output of DataCleaner.clean_dataset
+   - statistics: dict[dict]   output of StatisticsAnalyzer.compute_statistics
+
+ReportBuilder.build_report  (native)
+   Build the final EDA report from the outputs of the earlier steps: charts (PNG), a Markdown report and a self-contained HTML report, saved in output_dir.
+   - profile: dict[dict]   output of DataProfiler.profile_dataset
+   - cleaning: dict[dict]   output of DataCleaner.clean_dataset
+   - statistics: dict[dict]   output of StatisticsAnalyzer.compute_statistics
+   - insights: dict[dict]   output of InsightGenerator.generate_insights
+   - output_dir: str   folder for the report and charts
+   - ai_summary: str = ''   optional summary written by a local LLM
+   - chain_name: str = ''   name of the chain that produced this report

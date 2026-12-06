@@ -1,0 +1,129 @@
+{
+  "chain": "full_eda",
+  "source": "data/test_inputs/semicolon_separated.csv",
+  "status": "completed",
+  "error": null,
+  "seconds": 0.29,
+  "output_dir": "outputs/error_handling/semicolon_separated",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "completed",
+      "seconds": 0.002,
+      "result": "DataFrame 5 rows x 3 columns [city, temperature, humidity]",
+      "error": null,
+      "saved_as": [
+        "01_raw_data_preview.csv"
+      ]
+    },
+    {
+      "number": 2,
+      "function": "DataProfiler.profile_dataset",
+      "inputs": {
+        "data": "raw_data"
+      },
+      "output": "profile",
+      "status": "completed",
+      "seconds": 0.003,
+      "result": "5 rows x 3 columns (2 numeric, 1 categorical); 0 missing cells, 0 duplicates, 0 problems; quality 100/100",
+      "error": null,
+      "saved_as": [
+        "02_profile.json"
+      ]
+    },
+    {
+      "number": 3,
+      "function": "DataCleaner.clean_dataset",
+      "inputs": {
+        "data": "raw_data",
+        "profile": "profile",
+        "missing_strategy": "missing_strategy",
+        "outlier_action": "outlier_action",
+        "valid_ranges": "valid_ranges"
+      },
+      "output": "cleaned",
+      "status": "completed",
+      "seconds": 0.005,
+      "result": "5 -> 5 rows, 3 -> 3 columns, missing 0 -> 0; 1 cleaning actions",
+      "error": null,
+      "saved_as": [
+        "03_cleaned.csv",
+        "03_cleaned.json"
+      ]
+    },
+    {
+      "number": 4,
+      "function": "StatisticsAnalyzer.compute_statistics",
+      "inputs": {
+        "data": "cleaned.data",
+        "column_types": "cleaned.column_types"
+      },
+      "output": "statistics",
+      "status": "completed",
+      "seconds": 0.004,
+      "result": "2 numeric and 1 categorical columns analysed; 0 strong correlations; 0 large group differences",
+      "error": null,
+      "saved_as": [
+        "04_statistics.json"
+      ]
+    },
+    {
+      "number": 5,
+      "function": "InsightGenerator.generate_insights",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics"
+      },
+      "output": "insights",
+      "status": "completed",
+      "seconds": 0.0,
+      "result": "7 insights (1 high importance), 1 recommendation",
+      "error": null,
+      "saved_as": [
+        "05_insights.json"
+      ]
+    },
+    {
+      "number": 6,
+      "function": "ReportBuilder.build_report",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics",
+        "insights": "insights",
+        "output_dir": "output_dir",
+        "chain_name": "chain_name",
+        "ai_summary": "?ai_summary"
+      },
+      "output": "report",
+      "status": "completed",
+      "seconds": 0.273,
+      "result": "report.md + report.html with 3 charts in outputs/error_handling/semicolon_separated",
+      "error": null,
+      "saved_as": [
+        "06_report.json"
+      ]
+    }
+  ],
+  "headline": "semicolon_separated: 5 rows x 3 columns, quality 100/100. 'temperature' has 1 outlier (20.0%) outside [25.25, 35.25], e.g. 24.80.",
+  "insights": [
+    "'temperature' has 1 outlier (20.0%) outside [25.25, 35.25], e.g. 24.80.",
+    "'temperature' is left-skewed (skewness -1.01): the mean 29.72 is pulled away from the median 30.20.",
+    "'humidity' is left-skewed (skewness -1.30): the mean 64.60 is pulled away from the median 70.",
+    "Data quality was good: 100/100 before cleaning (0.0% of cells missing, 0 duplicate rows).",
+    "'city' has 5 levels; the most common is 'Delhi' (20.0%).",
+    "No strong linear relationship between the numeric columns (strongest r = -0.04).",
+    "No significant difference between groups for any numeric column."
+  ],
+  "recommendations": [
+    "Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything."
+  ],
+  "ai_summary": null,
+  "report": "outputs/error_handling/semicolon_separated/report.html"
+}

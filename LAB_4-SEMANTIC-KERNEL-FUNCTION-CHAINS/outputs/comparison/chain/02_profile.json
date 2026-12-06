@@ -1,0 +1,101 @@
+{
+  "dataset": "penguins",
+  "rows": 344,
+  "columns": 7,
+  "memory_kb": 66.0,
+  "duplicate_rows": 0,
+  "missing_cells": 19,
+  "missing_percent": 0.79,
+  "column_types": {
+    "categorical": 3,
+    "numeric": 4
+  },
+  "columns_detail": {
+    "species": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 3,
+      "examples": [
+        "Adelie",
+        "Chinstrap",
+        "Gentoo"
+      ],
+      "type": "categorical"
+    },
+    "island": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 3,
+      "examples": [
+        "Torgersen",
+        "Biscoe",
+        "Dream"
+      ],
+      "type": "categorical"
+    },
+    "bill_length_mm": {
+      "dtype": "float64",
+      "missing": 2,
+      "missing_percent": 0.6,
+      "unique": 164,
+      "examples": [
+        39.1,
+        39.5,
+        40.3
+      ],
+      "type": "numeric"
+    },
+    "bill_depth_mm": {
+      "dtype": "float64",
+      "missing": 2,
+      "missing_percent": 0.6,
+      "unique": 80,
+      "examples": [
+        18.7,
+        17.4,
+        18.0
+      ],
+      "type": "numeric"
+    },
+    "flipper_length_mm": {
+      "dtype": "float64",
+      "missing": 2,
+      "missing_percent": 0.6,
+      "unique": 55,
+      "examples": [
+        181.0,
+        186.0,
+        195.0
+      ],
+      "type": "numeric"
+    },
+    "body_mass_g": {
+      "dtype": "float64",
+      "missing": 2,
+      "missing_percent": 0.6,
+      "unique": 94,
+      "examples": [
+        3750.0,
+        3800.0,
+        3250.0
+      ],
+      "type": "numeric"
+    },
+    "sex": {
+      "dtype": "str",
+      "missing": 11,
+      "missing_percent": 3.2,
+      "unique": 2,
+      "examples": [
+        "MALE",
+        "FEMALE"
+      ],
+      "type": "categorical"
+    }
+  },
+  "problems": [],
+  "quality_score": 98,
+  "summary": "344 rows x 7 columns (4 numeric, 3 categorical); 19 missing cells, 0 duplicates, 0 problems; quality 98/100"
+}

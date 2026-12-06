@@ -1,0 +1,28 @@
+{
+  "chain": "full_eda",
+  "source": "data/test_inputs/ragged_rows.csv",
+  "status": "failed",
+  "error": "Step 1 (DataLoader.load_dataset): 'ragged_rows.csv' could not be read as a table (Error tokenizing data. C error: Expected 3 fields in line 3, saw 5). Check that every row has the same number of values.",
+  "seconds": 0.001,
+  "output_dir": "outputs/error_handling/ragged_rows",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "failed",
+      "seconds": 0.001,
+      "result": "",
+      "error": "'ragged_rows.csv' could not be read as a table (Error tokenizing data. C error: Expected 3 fields in line 3, saw 5). Check that every row has the same number of values.",
+      "saved_as": []
+    }
+  ],
+  "headline": null,
+  "insights": [],
+  "recommendations": [],
+  "ai_summary": null,
+  "report": null
+}

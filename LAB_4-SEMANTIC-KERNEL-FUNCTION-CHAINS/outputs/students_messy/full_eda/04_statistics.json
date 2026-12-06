@@ -1,0 +1,356 @@
+{
+  "numeric": {
+    "attendance_pct": {
+      "count": 150,
+      "mean": 81.157333,
+      "std": 9.030207,
+      "min": 59.9,
+      "q1": 75.475,
+      "median": 81.85,
+      "q3": 86.175,
+      "max": 100.0,
+      "skewness": -0.019,
+      "kurtosis": -0.293,
+      "shape": "roughly symmetric"
+    },
+    "study_hours_week": {
+      "count": 150,
+      "mean": 9.646667,
+      "std": 6.806517,
+      "min": 2.9,
+      "q1": 5.9,
+      "median": 8.3,
+      "q3": 11.375,
+      "max": 70.0,
+      "skewness": 5.052,
+      "kurtosis": 41.182,
+      "shape": "right-skewed"
+    },
+    "python_marks": {
+      "count": 150,
+      "mean": 67.0,
+      "std": 12.97442,
+      "min": 34.0,
+      "q1": 58.0,
+      "median": 67.0,
+      "q3": 76.75,
+      "max": 100.0,
+      "skewness": 0.022,
+      "kurtosis": -0.143,
+      "shape": "roughly symmetric"
+    },
+    "statistics_marks": {
+      "count": 150,
+      "mean": 60.84,
+      "std": 14.861815,
+      "min": 31.0,
+      "q1": 49.0,
+      "median": 60.0,
+      "q3": 70.0,
+      "max": 100.0,
+      "skewness": 0.325,
+      "kurtosis": -0.254,
+      "shape": "roughly symmetric"
+    },
+    "ml_marks": {
+      "count": 150,
+      "mean": 60.253333,
+      "std": 13.64762,
+      "min": 29.0,
+      "q1": 51.0,
+      "median": 60.0,
+      "q3": 69.75,
+      "max": 100.0,
+      "skewness": 0.205,
+      "kurtosis": 0.077,
+      "shape": "roughly symmetric"
+    }
+  },
+  "categorical": {
+    "department": {
+      "levels": 3,
+      "top": "CS",
+      "top_share_percent": 44.0,
+      "frequencies": {
+        "CS": 66,
+        "Data Science": 58,
+        "Mathematics": 26
+      }
+    },
+    "semester": {
+      "levels": 3,
+      "top": "6",
+      "top_share_percent": 36.0,
+      "frequencies": {
+        "6": 54,
+        "4": 52,
+        "2": 44
+      }
+    },
+    "assignment_submitted": {
+      "levels": 2,
+      "top": "Yes",
+      "top_share_percent": 82.0,
+      "frequencies": {
+        "Yes": 123,
+        "No": 27
+      }
+    }
+  },
+  "correlations": {
+    "matrix": {
+      "attendance_pct": {
+        "attendance_pct": 1.0,
+        "study_hours_week": 0.192,
+        "python_marks": 0.592,
+        "statistics_marks": 0.641,
+        "ml_marks": 0.661
+      },
+      "study_hours_week": {
+        "attendance_pct": 0.192,
+        "study_hours_week": 1.0,
+        "python_marks": 0.42,
+        "statistics_marks": 0.4,
+        "ml_marks": 0.417
+      },
+      "python_marks": {
+        "attendance_pct": 0.592,
+        "study_hours_week": 0.42,
+        "python_marks": 1.0,
+        "statistics_marks": 0.727,
+        "ml_marks": 0.706
+      },
+      "statistics_marks": {
+        "attendance_pct": 0.641,
+        "study_hours_week": 0.4,
+        "python_marks": 0.727,
+        "statistics_marks": 1.0,
+        "ml_marks": 0.773
+      },
+      "ml_marks": {
+        "attendance_pct": 0.661,
+        "study_hours_week": 0.417,
+        "python_marks": 0.706,
+        "statistics_marks": 0.773,
+        "ml_marks": 1.0
+      }
+    },
+    "pairs": [
+      {
+        "a": "statistics_marks",
+        "b": "ml_marks",
+        "r": 0.773,
+        "strength": "strong",
+        "direction": "positive"
+      },
+      {
+        "a": "python_marks",
+        "b": "statistics_marks",
+        "r": 0.727,
+        "strength": "strong",
+        "direction": "positive"
+      },
+      {
+        "a": "python_marks",
+        "b": "ml_marks",
+        "r": 0.706,
+        "strength": "strong",
+        "direction": "positive"
+      },
+      {
+        "a": "attendance_pct",
+        "b": "ml_marks",
+        "r": 0.661,
+        "strength": "strong",
+        "direction": "positive"
+      },
+      {
+        "a": "attendance_pct",
+        "b": "statistics_marks",
+        "r": 0.641,
+        "strength": "strong",
+        "direction": "positive"
+      },
+      {
+        "a": "attendance_pct",
+        "b": "python_marks",
+        "r": 0.592,
+        "strength": "moderate",
+        "direction": "positive"
+      },
+      {
+        "a": "study_hours_week",
+        "b": "python_marks",
+        "r": 0.42,
+        "strength": "moderate",
+        "direction": "positive"
+      },
+      {
+        "a": "study_hours_week",
+        "b": "ml_marks",
+        "r": 0.417,
+        "strength": "moderate",
+        "direction": "positive"
+      },
+      {
+        "a": "study_hours_week",
+        "b": "statistics_marks",
+        "r": 0.4,
+        "strength": "weak",
+        "direction": "positive"
+      },
+      {
+        "a": "attendance_pct",
+        "b": "study_hours_week",
+        "r": 0.192,
+        "strength": "weak",
+        "direction": "positive"
+      }
+    ]
+  },
+  "group_differences": [
+    {
+      "group_by": "department",
+      "value": "statistics_marks",
+      "p_value": 0.016978,
+      "eta_squared": 0.054,
+      "significant": true,
+      "group_means": {
+        "CS": 64.03,
+        "Data Science": 60.086,
+        "Mathematics": 54.423
+      }
+    },
+    {
+      "group_by": "department",
+      "value": "ml_marks",
+      "p_value": 0.038333,
+      "eta_squared": 0.043,
+      "significant": true,
+      "group_means": {
+        "CS": 63.03,
+        "Data Science": 59.328,
+        "Mathematics": 55.269
+      }
+    },
+    {
+      "group_by": "department",
+      "value": "attendance_pct",
+      "p_value": 0.051535,
+      "eta_squared": 0.04,
+      "significant": false,
+      "group_means": {
+        "CS": 82.795,
+        "Data Science": 80.808,
+        "Mathematics": 77.781
+      }
+    },
+    {
+      "group_by": "semester",
+      "value": "attendance_pct",
+      "p_value": 0.220994,
+      "eta_squared": 0.02,
+      "significant": false,
+      "group_means": {
+        "6": 82.491,
+        "2": 81.5,
+        "4": 79.483
+      }
+    },
+    {
+      "group_by": "semester",
+      "value": "ml_marks",
+      "p_value": 0.257352,
+      "eta_squared": 0.018,
+      "significant": false,
+      "group_means": {
+        "6": 62.63,
+        "4": 59.442,
+        "2": 58.295
+      }
+    },
+    {
+      "group_by": "semester",
+      "value": "python_marks",
+      "p_value": 0.290144,
+      "eta_squared": 0.017,
+      "significant": false,
+      "group_means": {
+        "6": 69.222,
+        "2": 65.909,
+        "4": 65.615
+      }
+    },
+    {
+      "group_by": "department",
+      "value": "python_marks",
+      "p_value": 0.333231,
+      "eta_squared": 0.015,
+      "significant": false,
+      "group_means": {
+        "CS": 68.758,
+        "Data Science": 65.828,
+        "Mathematics": 65.154
+      }
+    },
+    {
+      "group_by": "assignment_submitted",
+      "value": "python_marks",
+      "p_value": 0.140969,
+      "eta_squared": 0.015,
+      "significant": false,
+      "group_means": {
+        "No": 70.333,
+        "Yes": 66.268
+      }
+    },
+    {
+      "group_by": "semester",
+      "value": "study_hours_week",
+      "p_value": 0.476226,
+      "eta_squared": 0.01,
+      "significant": false,
+      "group_means": {
+        "6": 10.548,
+        "4": 9.221,
+        "2": 9.043
+      }
+    },
+    {
+      "group_by": "department",
+      "value": "study_hours_week",
+      "p_value": 0.529845,
+      "eta_squared": 0.009,
+      "significant": false,
+      "group_means": {
+        "CS": 9.955,
+        "Data Science": 9.912,
+        "Mathematics": 8.273
+      }
+    },
+    {
+      "group_by": "semester",
+      "value": "statistics_marks",
+      "p_value": 0.528614,
+      "eta_squared": 0.009,
+      "significant": false,
+      "group_means": {
+        "6": 62.574,
+        "2": 60.477,
+        "4": 59.346
+      }
+    },
+    {
+      "group_by": "assignment_submitted",
+      "value": "study_hours_week",
+      "p_value": 0.366305,
+      "eta_squared": 0.006,
+      "significant": false,
+      "group_means": {
+        "No": 10.722,
+        "Yes": 9.411
+      }
+    }
+  ],
+  "summary": "5 numeric and 3 categorical columns analysed; 5 strong correlations; 0 large group differences; strongest: statistics_marks ~ ml_marks (r = 0.77)"
+}

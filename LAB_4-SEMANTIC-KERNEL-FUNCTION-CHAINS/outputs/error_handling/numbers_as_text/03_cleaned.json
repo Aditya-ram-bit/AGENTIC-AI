@@ -1,0 +1,47 @@
+{
+  "log": [
+    {
+      "step": "types",
+      "action": "'sales': text converted to numbers; 1 non-numeric value became missing",
+      "count": 1
+    },
+    {
+      "step": "outliers",
+      "action": "flagged 1 row with outliers in 1 column (kept)",
+      "count": 1
+    },
+    {
+      "step": "missing values",
+      "action": "'sales': filled 2 missing values with the median (140)",
+      "count": 2
+    }
+  ],
+  "column_types": {
+    "month": "categorical",
+    "sales": "numeric"
+  },
+  "outliers": {
+    "sales": {
+      "count": 1,
+      "percent": 12.5,
+      "lower_fence": 117.375,
+      "upper_fence": 166.375,
+      "examples": [
+        9999.0
+      ]
+    }
+  },
+  "options": {
+    "missing_strategy": "auto",
+    "outlier_action": "flag",
+    "drop_threshold": 0.5,
+    "valid_ranges": {}
+  },
+  "rows_before": 8,
+  "rows_after": 8,
+  "columns_before": 2,
+  "columns_after": 2,
+  "missing_before": 1,
+  "missing_after": 0,
+  "summary": "8 -> 8 rows, 2 -> 2 columns, missing 1 -> 0; 3 cleaning actions"
+}

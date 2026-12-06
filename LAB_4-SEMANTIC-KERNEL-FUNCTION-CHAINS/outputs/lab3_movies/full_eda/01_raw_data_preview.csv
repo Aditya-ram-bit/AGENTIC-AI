@@ -1,0 +1,21 @@
+movie_id,title,year,main_genre,n_genres,num_ratings,mean_rating
+1,Toy Story,1995.0,Adventure,5,215,3.921
+2,Jumanji,1995.0,Adventure,3,110,3.432
+3,Grumpier Old Men,1995.0,Comedy,2,52,3.26
+4,Waiting to Exhale,1995.0,Comedy,3,7,2.357
+5,Father of the Bride Part II,1995.0,Comedy,1,49,3.071
+6,Heat,1995.0,Action,3,102,3.946
+7,Sabrina,1995.0,Comedy,2,54,3.185
+8,Tom and Huck,1995.0,Adventure,2,8,2.875
+9,Sudden Death,1995.0,Action,1,16,3.125
+10,GoldenEye,1995.0,Action,3,132,3.496
+11,"American President, The",1995.0,Comedy,3,70,3.671
+12,Dracula: Dead and Loving It,1995.0,Comedy,2,19,2.421
+13,Balto,1995.0,Adventure,3,8,3.125
+14,Nixon,1995.0,Drama,1,18,3.833
+15,Cutthroat Island,1995.0,Action,3,13,3.0
+16,Casino,1995.0,Crime,2,82,3.927
+17,Sense and Sensibility,1995.0,Drama,2,67,3.776
+18,Four Rooms,1995.0,Comedy,1,20,3.7
+19,Ace Ventura: When Nature Calls,1995.0,Comedy,1,88,2.727
+20,Money Train,1995.0,Action,5,15,2.5

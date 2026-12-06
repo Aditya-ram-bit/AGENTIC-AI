@@ -1,0 +1,28 @@
+{
+  "chain": "full_eda",
+  "source": "data/test_inputs/header_only.csv",
+  "status": "failed",
+  "error": "Step 1 (DataLoader.load_dataset): 'header_only' has column names but no data rows.",
+  "seconds": 0.001,
+  "output_dir": "outputs/error_handling/header_only",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "failed",
+      "seconds": 0.001,
+      "result": "",
+      "error": "'header_only' has column names but no data rows.",
+      "saved_as": []
+    }
+  ],
+  "headline": null,
+  "insights": [],
+  "recommendations": [],
+  "ai_summary": null,
+  "report": null
+}

@@ -1,0 +1,103 @@
+{
+  "log": [
+    {
+      "step": "outliers",
+      "action": "flagged 1,992 rows with outliers in 4 columns (kept)",
+      "count": 1992
+    },
+    {
+      "step": "missing values",
+      "action": "'year': filled 13 missing values with the median (1999)",
+      "count": 13
+    },
+    {
+      "step": "missing values",
+      "action": "'main_genre': filled 34 missing values with the most frequent value ('Comedy')",
+      "count": 34
+    },
+    {
+      "step": "missing values",
+      "action": "'mean_rating': filled 18 missing values with the median (3.42)",
+      "count": 18
+    }
+  ],
+  "column_types": {
+    "movie_id": "identifier",
+    "title": "text",
+    "year": "numeric",
+    "main_genre": "categorical",
+    "n_genres": "numeric",
+    "num_ratings": "numeric",
+    "mean_rating": "numeric"
+  },
+  "outliers": {
+    "year": {
+      "count": 591,
+      "percent": 6.1,
+      "lower_fence": 1958.0,
+      "upper_fence": 2038.0,
+      "examples": [
+        1902.0,
+        1903.0,
+        1908.0,
+        1915.0,
+        1916.0
+      ]
+    },
+    "n_genres": {
+      "count": 14,
+      "percent": 0.1,
+      "lower_fence": -2.0,
+      "upper_fence": 6.0,
+      "examples": [
+        7.0,
+        8.0,
+        10.0
+      ]
+    },
+    "num_ratings": {
+      "count": 1179,
+      "percent": 12.1,
+      "lower_fence": -11.0,
+      "upper_fence": 21.0,
+      "examples": [
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0
+      ]
+    },
+    "mean_rating": {
+      "count": 263,
+      "percent": 2.7,
+      "lower_fence": 1.132,
+      "upper_fence": 5.58,
+      "examples": [
+        0.5,
+        0.75,
+        0.8,
+        0.833,
+        1.0
+      ]
+    }
+  },
+  "options": {
+    "missing_strategy": "auto",
+    "outlier_action": "flag",
+    "drop_threshold": 0.5,
+    "valid_ranges": {
+      "mean_rating": [
+        0.5,
+        5.0
+      ]
+    }
+  },
+  "rows_before": 9742,
+  "rows_after": 9742,
+  "columns_before": 7,
+  "columns_after": 7,
+  "missing_before": 65,
+  "missing_after": 0,
+  "summary": "9,742 -> 9,742 rows, 7 -> 7 columns, missing 65 -> 0; 4 cleaning actions"
+}

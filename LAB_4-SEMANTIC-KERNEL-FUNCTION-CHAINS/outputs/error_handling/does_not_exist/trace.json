@@ -1,0 +1,28 @@
+{
+  "chain": "full_eda",
+  "source": "data/does_not_exist.csv",
+  "status": "failed",
+  "error": "Step 1 (DataLoader.load_dataset): File not found: 'data/does_not_exist.csv'. Give a correct path or a built-in dataset: penguins, students_messy, lab3_movies.",
+  "seconds": 0.0,
+  "output_dir": "outputs/error_handling/does_not_exist",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "failed",
+      "seconds": 0.0,
+      "result": "",
+      "error": "File not found: 'data/does_not_exist.csv'. Give a correct path or a built-in dataset: penguins, students_messy, lab3_movies.",
+      "saved_as": []
+    }
+  ],
+  "headline": null,
+  "insights": [],
+  "recommendations": [],
+  "ai_summary": null,
+  "report": null
+}

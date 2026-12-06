@@ -1,0 +1,12 @@
+{
+  "markdown_path": "outputs/lab3_movies/full_eda/report.md",
+  "html_path": "outputs/lab3_movies/full_eda/report.html",
+  "charts": [
+    "outputs/lab3_movies/full_eda/charts/01_missing_values.png",
+    "outputs/lab3_movies/full_eda/charts/02_distributions.png",
+    "outputs/lab3_movies/full_eda/charts/03_correlations.png",
+    "outputs/lab3_movies/full_eda/charts/04_categories.png",
+    "outputs/lab3_movies/full_eda/charts/05_group_difference.png"
+  ],
+  "summary": "report.md + report.html with 5 charts in outputs/lab3_movies/full_eda"
+}

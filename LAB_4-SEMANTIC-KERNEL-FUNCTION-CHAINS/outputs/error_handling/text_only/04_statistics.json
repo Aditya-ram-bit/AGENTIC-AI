@@ -1,0 +1,10 @@
+{
+  "numeric": {},
+  "categorical": {},
+  "correlations": {
+    "matrix": {},
+    "pairs": []
+  },
+  "group_differences": [],
+  "summary": "0 numeric and 0 categorical columns analysed; 0 strong correlations; 0 large group differences"
+}

@@ -1,0 +1,33 @@
+
+==============================================================================
+  Function chains
+==============================================================================
+
+full_eda: Complete automated EDA: load -> profile -> clean -> statistics -> insights -> report
+   1. DataLoader.load_dataset(source<-source) -> raw_data
+   2. DataProfiler.profile_dataset(data<-raw_data) -> profile
+   3. DataCleaner.clean_dataset(data<-raw_data, profile<-profile, missing_strategy<-missing_strategy, outlier_action<-outlier_action, valid_ranges<-valid_ranges) -> cleaned
+   4. StatisticsAnalyzer.compute_statistics(data<-cleaned.data, column_types<-cleaned.column_types) -> statistics
+   5. InsightGenerator.generate_insights(profile<-profile, cleaning<-cleaned, statistics<-statistics) -> insights
+   6. ReportBuilder.build_report(profile<-profile, cleaning<-cleaned, statistics<-statistics, insights<-insights, output_dir<-output_dir, chain_name<-chain_name, ai_summary<-?ai_summary) -> report
+
+clean_data: Data preprocessing only: load -> profile -> clean (saves the cleaned CSV)
+   1. DataLoader.load_dataset(source<-source) -> raw_data
+   2. DataProfiler.profile_dataset(data<-raw_data) -> profile
+   3. DataCleaner.clean_dataset(data<-raw_data, profile<-profile, missing_strategy<-missing_strategy, outlier_action<-outlier_action, valid_ranges<-valid_ranges) -> cleaned
+
+quick_stats: Statistics without a report: load -> profile -> clean -> statistics -> insights
+   1. DataLoader.load_dataset(source<-source) -> raw_data
+   2. DataProfiler.profile_dataset(data<-raw_data) -> profile
+   3. DataCleaner.clean_dataset(data<-raw_data, profile<-profile, missing_strategy<-missing_strategy, outlier_action<-outlier_action, valid_ranges<-valid_ranges) -> cleaned
+   4. StatisticsAnalyzer.compute_statistics(data<-cleaned.data, column_types<-cleaned.column_types) -> statistics
+   5. InsightGenerator.generate_insights(profile<-profile, cleaning<-cleaned, statistics<-statistics) -> insights
+
+full_eda_ai: Full EDA plus an optional summary written by a local LLM (Ollama)
+   1. DataLoader.load_dataset(source<-source) -> raw_data
+   2. DataProfiler.profile_dataset(data<-raw_data) -> profile
+   3. DataCleaner.clean_dataset(data<-raw_data, profile<-profile, missing_strategy<-missing_strategy, outlier_action<-outlier_action, valid_ranges<-valid_ranges) -> cleaned
+   4. StatisticsAnalyzer.compute_statistics(data<-cleaned.data, column_types<-cleaned.column_types) -> statistics
+   5. InsightGenerator.generate_insights(profile<-profile, cleaning<-cleaned, statistics<-statistics) -> insights
+   6. AIAnalyst.write_summary(insights<-insights.text, dataset<-profile.dataset) -> ai_summary  [optional]
+   7. ReportBuilder.build_report(profile<-profile, cleaning<-cleaned, statistics<-statistics, insights<-insights, output_dir<-output_dir, chain_name<-chain_name, ai_summary<-?ai_summary) -> report

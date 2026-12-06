@@ -1,0 +1,80 @@
+{
+  "headline": "penguins: 344 rows x 7 columns, quality 98/100. Very strong positive correlation between 'flipper_length_mm' and 'body_mass_g' (r = 0.87). Strong positive correlation between 'bill_length_mm' and 'flipper_length_mm' (r = 0.66).",
+  "insights": [
+    {
+      "category": "relationships",
+      "text": "Very strong positive correlation between 'flipper_length_mm' and 'body_mass_g' (r = 0.87).",
+      "importance": 3
+    },
+    {
+      "category": "relationships",
+      "text": "Strong positive correlation between 'bill_length_mm' and 'flipper_length_mm' (r = 0.66).",
+      "importance": 3
+    },
+    {
+      "category": "group differences",
+      "text": "'flipper_length_mm' differs by 'species' (large effect, eta² = 0.772, p < 0.001); means: Gentoo 217.02, Chinstrap 195.82, Adelie 190.",
+      "importance": 3
+    },
+    {
+      "category": "group differences",
+      "text": "'bill_length_mm' differs by 'species' (large effect, eta² = 0.704, p < 0.001); means: Chinstrap 48.83, Gentoo 47.48, Adelie 38.83.",
+      "importance": 3
+    },
+    {
+      "category": "group differences",
+      "text": "'bill_depth_mm' differs by 'species' (large effect, eta² = 0.675, p < 0.001); means: Chinstrap 18.42, Adelie 18.34, Gentoo 15.00.",
+      "importance": 3
+    },
+    {
+      "category": "group differences",
+      "text": "'body_mass_g' differs by 'species' (large effect, eta² = 0.664, p < 0.001); means: Gentoo 5067.74, Chinstrap 3733.09, Adelie 3702.96.",
+      "importance": 3
+    },
+    {
+      "category": "cleaning",
+      "text": "5 cleaning actions applied; the dataset now has 344 rows, 7 columns and 0 missing values.",
+      "importance": 2
+    },
+    {
+      "category": "relationships",
+      "text": "Moderate positive correlation between 'bill_length_mm' and 'body_mass_g' (r = 0.59).",
+      "importance": 2
+    },
+    {
+      "category": "relationships",
+      "text": "Moderate negative correlation between 'bill_depth_mm' and 'flipper_length_mm' (r = -0.58).",
+      "importance": 2
+    },
+    {
+      "category": "relationships",
+      "text": "Moderate negative correlation between 'bill_depth_mm' and 'body_mass_g' (r = -0.47).",
+      "importance": 2
+    },
+    {
+      "category": "data quality",
+      "text": "Data quality was good: 98/100 before cleaning (0.79% of cells missing, 0 duplicate rows).",
+      "importance": 1
+    },
+    {
+      "category": "categories",
+      "text": "'species' has 3 levels; the most common is 'Adelie' (44.2%).",
+      "importance": 1
+    },
+    {
+      "category": "categories",
+      "text": "'island' has 3 levels; the most common is 'Biscoe' (48.8%).",
+      "importance": 1
+    },
+    {
+      "category": "categories",
+      "text": "'sex' has 2 levels; the most common is 'MALE' (52.0%).",
+      "importance": 1
+    }
+  ],
+  "recommendations": [
+    "'flipper_length_mm' and 'body_mass_g' are closely related (r = 0.87): one could predict the other with regression, but avoid using both as features in the same linear model."
+  ],
+  "text": "- Very strong positive correlation between 'flipper_length_mm' and 'body_mass_g' (r = 0.87).\n- Strong positive correlation between 'bill_length_mm' and 'flipper_length_mm' (r = 0.66).\n- 'flipper_length_mm' differs by 'species' (large effect, eta² = 0.772, p < 0.001); means: Gentoo 217.02, Chinstrap 195.82, Adelie 190.\n- 'bill_length_mm' differs by 'species' (large effect, eta² = 0.704, p < 0.001); means: Chinstrap 48.83, Gentoo 47.48, Adelie 38.83.\n- 'bill_depth_mm' differs by 'species' (large effect, eta² = 0.675, p < 0.001); means: Chinstrap 18.42, Adelie 18.34, Gentoo 15.00.\n- 'body_mass_g' differs by 'species' (large effect, eta² = 0.664, p < 0.001); means: Gentoo 5067.74, Chinstrap 3733.09, Adelie 3702.96.\n- 5 cleaning actions applied; the dataset now has 344 rows, 7 columns and 0 missing values.\n- Moderate positive correlation between 'bill_length_mm' and 'body_mass_g' (r = 0.59).\n- Moderate negative correlation between 'bill_depth_mm' and 'flipper_length_mm' (r = -0.58).\n- Moderate negative correlation between 'bill_depth_mm' and 'body_mass_g' (r = -0.47).\n- Data quality was good: 98/100 before cleaning (0.79% of cells missing, 0 duplicate rows).\n- 'species' has 3 levels; the most common is 'Adelie' (44.2%).\n- 'island' has 3 levels; the most common is 'Biscoe' (48.8%).\n- 'sex' has 2 levels; the most common is 'MALE' (52.0%).\n\nRecommendations:\n- 'flipper_length_mm' and 'body_mass_g' are closely related (r = 0.87): one could predict the other with regression, but avoid using both as features in the same linear model.",
+  "summary": "14 insights (6 high importance), 1 recommendation"
+}

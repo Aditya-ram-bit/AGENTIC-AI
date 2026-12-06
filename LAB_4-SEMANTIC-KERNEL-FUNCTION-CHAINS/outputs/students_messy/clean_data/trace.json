@@ -1,0 +1,65 @@
+{
+  "chain": "clean_data",
+  "source": "students_messy",
+  "status": "completed",
+  "error": null,
+  "seconds": 0.029,
+  "output_dir": "outputs/students_messy/clean_data",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "completed",
+      "seconds": 0.002,
+      "result": "DataFrame 154 rows x 10 columns [student_id, department, semester, batch, attendance_pct, study_hours_week, ...]",
+      "error": null,
+      "saved_as": [
+        "01_raw_data_preview.csv"
+      ]
+    },
+    {
+      "number": 2,
+      "function": "DataProfiler.profile_dataset",
+      "inputs": {
+        "data": "raw_data"
+      },
+      "output": "profile",
+      "status": "completed",
+      "seconds": 0.008,
+      "result": "154 rows x 10 columns (4 numeric, 2 categorical, 1 identifier, 1 constant, 1 numeric_as_text, 1 boolean); 13 missing cells, 4 duplicates, 6 problems; quality 80/100",
+      "error": null,
+      "saved_as": [
+        "02_profile.json"
+      ]
+    },
+    {
+      "number": 3,
+      "function": "DataCleaner.clean_dataset",
+      "inputs": {
+        "data": "raw_data",
+        "profile": "profile",
+        "missing_strategy": "missing_strategy",
+        "outlier_action": "outlier_action",
+        "valid_ranges": "valid_ranges"
+      },
+      "output": "cleaned",
+      "status": "completed",
+      "seconds": 0.016,
+      "result": "154 -> 150 rows, 10 -> 9 columns, missing 13 -> 0; 14 cleaning actions",
+      "error": null,
+      "saved_as": [
+        "03_cleaned.csv",
+        "03_cleaned.json"
+      ]
+    }
+  ],
+  "headline": null,
+  "insights": [],
+  "recommendations": [],
+  "ai_summary": null,
+  "report": null
+}

@@ -1,0 +1,62 @@
+{
+  "chain": "full_eda",
+  "source": "penguins",
+  "status": "failed",
+  "error": "Step 3 (DataCleaner.clean_dataset): outlier_action must be one of flag, cap, remove, not 'delete'.",
+  "seconds": 0.01,
+  "output_dir": "outputs/error_handling/penguins",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "completed",
+      "seconds": 0.001,
+      "result": "DataFrame 344 rows x 7 columns [species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, ...]",
+      "error": null,
+      "saved_as": [
+        "01_raw_data_preview.csv"
+      ]
+    },
+    {
+      "number": 2,
+      "function": "DataProfiler.profile_dataset",
+      "inputs": {
+        "data": "raw_data"
+      },
+      "output": "profile",
+      "status": "completed",
+      "seconds": 0.007,
+      "result": "344 rows x 7 columns (4 numeric, 3 categorical); 19 missing cells, 0 duplicates, 0 problems; quality 98/100",
+      "error": null,
+      "saved_as": [
+        "02_profile.json"
+      ]
+    },
+    {
+      "number": 3,
+      "function": "DataCleaner.clean_dataset",
+      "inputs": {
+        "data": "raw_data",
+        "profile": "profile",
+        "missing_strategy": "missing_strategy",
+        "outlier_action": "outlier_action",
+        "valid_ranges": "valid_ranges"
+      },
+      "output": "cleaned",
+      "status": "failed",
+      "seconds": 0.0,
+      "result": "",
+      "error": "outlier_action must be one of flag, cap, remove, not 'delete'.",
+      "saved_as": []
+    }
+  ],
+  "headline": null,
+  "insights": [],
+  "recommendations": [],
+  "ai_summary": null,
+  "report": null
+}

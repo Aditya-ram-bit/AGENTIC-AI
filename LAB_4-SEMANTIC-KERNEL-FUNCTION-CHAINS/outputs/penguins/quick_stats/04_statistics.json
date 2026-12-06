@@ -1,0 +1,302 @@
+{
+  "numeric": {
+    "bill_length_mm": {
+      "count": 344,
+      "mean": 43.925,
+      "std": 5.443792,
+      "min": 32.1,
+      "q1": 39.275,
+      "median": 44.45,
+      "q3": 48.5,
+      "max": 59.6,
+      "skewness": 0.052,
+      "kurtosis": -0.864,
+      "shape": "roughly symmetric"
+    },
+    "bill_depth_mm": {
+      "count": 344,
+      "mean": 17.152035,
+      "std": 1.96906,
+      "min": 13.1,
+      "q1": 15.6,
+      "median": 17.3,
+      "q3": 18.7,
+      "max": 21.5,
+      "skewness": -0.145,
+      "kurtosis": -0.894,
+      "shape": "roughly symmetric"
+    },
+    "flipper_length_mm": {
+      "count": 344,
+      "mean": 200.892442,
+      "std": 14.023826,
+      "min": 172.0,
+      "q1": 190.0,
+      "median": 197.0,
+      "q3": 213.0,
+      "max": 231.0,
+      "skewness": 0.351,
+      "kurtosis": -0.972,
+      "shape": "roughly symmetric"
+    },
+    "body_mass_g": {
+      "count": 344,
+      "mean": 4200.872093,
+      "std": 799.696532,
+      "min": 2700.0,
+      "q1": 3550.0,
+      "median": 4050.0,
+      "q3": 4750.0,
+      "max": 6300.0,
+      "skewness": 0.475,
+      "kurtosis": -0.705,
+      "shape": "roughly symmetric"
+    }
+  },
+  "categorical": {
+    "species": {
+      "levels": 3,
+      "top": "Adelie",
+      "top_share_percent": 44.2,
+      "frequencies": {
+        "Adelie": 152,
+        "Gentoo": 124,
+        "Chinstrap": 68
+      }
+    },
+    "island": {
+      "levels": 3,
+      "top": "Biscoe",
+      "top_share_percent": 48.8,
+      "frequencies": {
+        "Biscoe": 168,
+        "Dream": 124,
+        "Torgersen": 52
+      }
+    },
+    "sex": {
+      "levels": 2,
+      "top": "MALE",
+      "top_share_percent": 52.0,
+      "frequencies": {
+        "MALE": 179,
+        "FEMALE": 165
+      }
+    }
+  },
+  "correlations": {
+    "matrix": {
+      "bill_length_mm": {
+        "bill_length_mm": 1.0,
+        "bill_depth_mm": -0.235,
+        "flipper_length_mm": 0.656,
+        "body_mass_g": 0.595
+      },
+      "bill_depth_mm": {
+        "bill_length_mm": -0.235,
+        "bill_depth_mm": 1.0,
+        "flipper_length_mm": -0.584,
+        "body_mass_g": -0.472
+      },
+      "flipper_length_mm": {
+        "bill_length_mm": 0.656,
+        "bill_depth_mm": -0.584,
+        "flipper_length_mm": 1.0,
+        "body_mass_g": 0.871
+      },
+      "body_mass_g": {
+        "bill_length_mm": 0.595,
+        "bill_depth_mm": -0.472,
+        "flipper_length_mm": 0.871,
+        "body_mass_g": 1.0
+      }
+    },
+    "pairs": [
+      {
+        "a": "flipper_length_mm",
+        "b": "body_mass_g",
+        "r": 0.871,
+        "strength": "very strong",
+        "direction": "positive"
+      },
+      {
+        "a": "bill_length_mm",
+        "b": "flipper_length_mm",
+        "r": 0.656,
+        "strength": "strong",
+        "direction": "positive"
+      },
+      {
+        "a": "bill_length_mm",
+        "b": "body_mass_g",
+        "r": 0.595,
+        "strength": "moderate",
+        "direction": "positive"
+      },
+      {
+        "a": "bill_depth_mm",
+        "b": "flipper_length_mm",
+        "r": -0.584,
+        "strength": "moderate",
+        "direction": "negative"
+      },
+      {
+        "a": "bill_depth_mm",
+        "b": "body_mass_g",
+        "r": -0.472,
+        "strength": "moderate",
+        "direction": "negative"
+      },
+      {
+        "a": "bill_length_mm",
+        "b": "bill_depth_mm",
+        "r": -0.235,
+        "strength": "weak",
+        "direction": "negative"
+      }
+    ]
+  },
+  "group_differences": [
+    {
+      "group_by": "species",
+      "value": "flipper_length_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.772,
+      "significant": true,
+      "group_means": {
+        "Gentoo": 217.024,
+        "Chinstrap": 195.824,
+        "Adelie": 190.0
+      }
+    },
+    {
+      "group_by": "species",
+      "value": "bill_length_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.704,
+      "significant": true,
+      "group_means": {
+        "Chinstrap": 48.834,
+        "Gentoo": 47.48,
+        "Adelie": 38.829
+      }
+    },
+    {
+      "group_by": "species",
+      "value": "bill_depth_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.675,
+      "significant": true,
+      "group_means": {
+        "Chinstrap": 18.421,
+        "Adelie": 18.339,
+        "Gentoo": 15.001
+      }
+    },
+    {
+      "group_by": "species",
+      "value": "body_mass_g",
+      "p_value": 0.0,
+      "eta_squared": 0.664,
+      "significant": true,
+      "group_means": {
+        "Gentoo": 5067.742,
+        "Chinstrap": 3733.088,
+        "Adelie": 3702.961
+      }
+    },
+    {
+      "group_by": "island",
+      "value": "bill_depth_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.398,
+      "significant": true,
+      "group_means": {
+        "Torgersen": 18.408,
+        "Dream": 18.344,
+        "Biscoe": 15.883
+      }
+    },
+    {
+      "group_by": "island",
+      "value": "body_mass_g",
+      "p_value": 0.0,
+      "eta_squared": 0.391,
+      "significant": true,
+      "group_means": {
+        "Biscoe": 4712.054,
+        "Torgersen": 3712.981,
+        "Dream": 3712.903
+      }
+    },
+    {
+      "group_by": "island",
+      "value": "flipper_length_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.373,
+      "significant": true,
+      "group_means": {
+        "Biscoe": 209.631,
+        "Dream": 193.073,
+        "Torgersen": 191.308
+      }
+    },
+    {
+      "group_by": "sex",
+      "value": "body_mass_g",
+      "p_value": 0.0,
+      "eta_squared": 0.166,
+      "significant": true,
+      "group_means": {
+        "MALE": 4512.989,
+        "FEMALE": 3862.273
+      }
+    },
+    {
+      "group_by": "island",
+      "value": "bill_length_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.151,
+      "significant": true,
+      "group_means": {
+        "Biscoe": 45.253,
+        "Dream": 44.168,
+        "Torgersen": 39.057
+      }
+    },
+    {
+      "group_by": "sex",
+      "value": "bill_depth_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.126,
+      "significant": true,
+      "group_means": {
+        "MALE": 17.822,
+        "FEMALE": 16.425
+      }
+    },
+    {
+      "group_by": "sex",
+      "value": "bill_length_mm",
+      "p_value": 0.0,
+      "eta_squared": 0.104,
+      "significant": true,
+      "group_means": {
+        "MALE": 45.61,
+        "FEMALE": 42.097
+      }
+    },
+    {
+      "group_by": "sex",
+      "value": "flipper_length_mm",
+      "p_value": 6e-06,
+      "eta_squared": 0.059,
+      "significant": true,
+      "group_means": {
+        "MALE": 204.145,
+        "FEMALE": 197.364
+      }
+    }
+  ],
+  "summary": "4 numeric and 3 categorical columns analysed; 2 strong correlations; 9 large group differences; strongest: flipper_length_mm ~ body_mass_g (r = 0.87)"
+}

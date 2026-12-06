@@ -1,0 +1,26 @@
+
+==============================================================================
+  Manual execution vs automated function chain on 'students_messy'
+==============================================================================
+  OK  profile identical
+  OK  cleaned data identical
+  OK  cleaning log identical
+  OK  statistics identical
+  OK  insights identical
+
+  Code needed to run it        | manual: 6 calls; every output must be passed to the next call by hand
+                               | chain : 1 call: `wrapper.run_chain("full_eda", source)`
+  Order of the steps           | manual: written by the programmer each time
+                               | chain : defined once in chains.py
+  Intermediate results saved   | manual: no (only the final report)
+                               | chain : yes, 7 files
+  Timing per step / trace      | manual: no
+                               | chain : yes: chain_trace.md, trace.json, Semantic Kernel filter log
+  Error handling               | manual: a Python exception stops the program
+                               | chain : error caught, chain stops at the failed step and reports it
+  Validation of the order      | manual: none
+                               | chain : a step cannot run if its input was not produced
+  Total time                   | manual: 0.719 s
+                               | chain : 0.698 s
+
+Saved outputs/comparison/comparison_students_messy.md

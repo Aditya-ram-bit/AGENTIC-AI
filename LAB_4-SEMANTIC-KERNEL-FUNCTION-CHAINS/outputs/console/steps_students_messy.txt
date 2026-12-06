@@ -1,0 +1,82 @@
+
+==============================================================================
+  Functions executed ONE BY ONE on 'students_messy'
+==============================================================================
+
+1) DataLoader.load_dataset(source)
+   returns a DataFrame 154 x 10. First rows:
+  student_id    department  semester  batch  attendance_pct  study_hours_week  python_marks  statistics_marks ml_marks assignment_submitted
+0       S001  Data Science         2   2024             NaN              19.2          81.0              74.0   absent                Yes  
+1       S002            CS         2   2024            67.5               3.2          47.0              46.0     47.0                Yes  
+2       S003  Data Science         4   2024            78.0              14.5          61.0              66.0     73.0                Yes  
+3       S004            CS         6   2024            86.6               8.9           NaN              71.0     71.0                Yes  
+4       S005            CS         6   2024            66.1               4.9          44.0              44.0     29.0                Yes  
+
+2) DataProfiler.profile_dataset(data=<the DataFrame from step 1>)
+   154 rows x 10 columns (4 numeric, 2 categorical, 1 identifier, 1 constant, 1 numeric_as_text, 1 boolean); 13 missing cells, 4 duplicates, 6 problems; quality 80/100
+                                 type missing unique
+student_id                 identifier       0    150
+department                categorical       0      9
+semester                  categorical       0      3
+batch                        constant       0      1
+attendance_pct                numeric       5    112
+study_hours_week              numeric       3     97
+python_marks                  numeric       5     51
+statistics_marks              numeric       0     57
+ml_marks              numeric_as_text       0     56
+assignment_submitted          boolean       0      6
+   problem: 4 duplicate rows
+   problem: 'student_id' is an identifier but 4 values are repeated
+   problem: 'department' has inconsistent labels: 'CS' / 'CS ' / 'Cs' / 'cs'; 'Data Science' / 'Data Science ' / 'data science'; 'Mathematics' / 'mathematics'
+   problem: 'batch' has only one value (2024), so it carries no information
+   problem: 'ml_marks' holds numbers stored as text; non-numeric values: 'absent'
+   problem: 'assignment_submitted' has inconsistent labels: 'No' / 'no'; 'YES' / 'Yes' / 'Yes ' / 'yes'
+
+3) DataCleaner.clean_dataset(data=<step 1>, profile=<step 2>)
+   154 -> 150 rows, 10 -> 9 columns, missing 13 -> 0; 14 cleaning actions
+   - removed 4 duplicate rows
+   - dropped 'batch' (constant)
+   - 'ml_marks': text converted to numbers; 5 non-numeric values became missing
+   - 'department': unified 6 labels to CS, Data Science, Mathematics
+   - 'assignment_submitted': unified 5 labels to No, Yes
+   - 'attendance_pct': 1 impossible value (112) outside [0, 100] set to missing
+   - 'python_marks': 1 impossible value (120) outside [0, 100] set to missing
+   - 'statistics_marks': 1 impossible value (-5) outside [0, 100] set to missing
+   - flagged 4 rows with outliers in 2 columns (kept)
+   - 'attendance_pct': filled 6 missing values with the median (81.85)
+   - 'study_hours_week': filled 3 missing values with the median (8.30)
+   - 'python_marks': filled 5 missing values with the median (67)
+   - 'statistics_marks': filled 1 missing value with the median (60)
+   - 'ml_marks': filled 5 missing values with the median (60)
+
+4) StatisticsAnalyzer.compute_statistics(data=<step 3 'data'>, column_types=<step 3 'column_types'>)
+   5 numeric and 3 categorical columns analysed; 5 strong correlations; 0 large group differences; strongest: statistics_marks ~ ml_marks (r = 0.77)
+                   mean    std   min  median    max  skewness
+attendance_pct    81.16   9.03  59.9   81.85  100.0     -0.02
+study_hours_week   9.65   6.81   2.9    8.30   70.0      5.05
+python_marks      67.00  12.97  34.0   67.00  100.0      0.02
+statistics_marks  60.84  14.86  31.0   60.00  100.0      0.32
+ml_marks          60.25  13.65  29.0   60.00  100.0      0.20
+   r(statistics_marks, ml_marks) = 0.77 (strong)
+   r(python_marks, statistics_marks) = 0.73 (strong)
+   r(python_marks, ml_marks) = 0.71 (strong)
+
+5) InsightGenerator.generate_insights(profile=<2>, cleaning=<3>, statistics=<4>)
+   students_messy: 154 rows x 10 columns, quality 80/100. Data quality was fair: 80/100 before cleaning (0.84% of cells missing, 4 duplicate rows). Impossible values: 'attendance_pct': 1 impossible value (112) outside [0, 100] set to missing.
+   * Data quality was fair: 80/100 before cleaning (0.84% of cells missing, 4 duplicate rows).
+   * Impossible values: 'attendance_pct': 1 impossible value (112) outside [0, 100] set to missing.
+   * Impossible values: 'python_marks': 1 impossible value (120) outside [0, 100] set to missing.
+   * Impossible values: 'statistics_marks': 1 impossible value (-5) outside [0, 100] set to missing.
+   * Strong positive correlation between 'statistics_marks' and 'ml_marks' (r = 0.77).
+
+6) ReportBuilder.build_report(<2>, <3>, <4>, <5>, output_dir)
+   report.md + report.html with 5 charts in outputs/step_by_step/students_messy
+   open: outputs/step_by_step/students_messy/report.html
+
+Kernel calls recorded by the Semantic Kernel filter: 6
+   DataLoader.load_dataset                  ok     0.0027 s
+   DataProfiler.profile_dataset             ok     0.0073 s
+   DataCleaner.clean_dataset                ok     0.0141 s
+   StatisticsAnalyzer.compute_statistics    ok     0.0227 s
+   InsightGenerator.generate_insights       ok     0.0001 s
+   ReportBuilder.build_report               ok     0.6573 s

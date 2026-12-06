@@ -1,0 +1,48 @@
+{
+  "dataset": "numbers_as_text",
+  "rows": 8,
+  "columns": 2,
+  "memory_kb": 0.9,
+  "duplicate_rows": 0,
+  "missing_cells": 1,
+  "missing_percent": 6.25,
+  "column_types": {
+    "categorical": 1,
+    "numeric_as_text": 1
+  },
+  "columns_detail": {
+    "month": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 8,
+      "examples": [
+        "Jan",
+        "Feb",
+        "Mar"
+      ],
+      "type": "categorical"
+    },
+    "sales": {
+      "dtype": "str",
+      "missing": 1,
+      "missing_percent": 12.5,
+      "unique": 7,
+      "examples": [
+        "120",
+        "135",
+        "unknown"
+      ],
+      "type": "numeric_as_text",
+      "non_numeric_values": [
+        "unknown"
+      ],
+      "non_numeric_count": 1
+    }
+  },
+  "problems": [
+    "'sales' holds numbers stored as text; non-numeric values: 'unknown'"
+  ],
+  "quality_score": 82,
+  "summary": "8 rows x 2 columns (1 categorical, 1 numeric_as_text); 1 missing cells, 0 duplicates, 1 problems; quality 82/100"
+}

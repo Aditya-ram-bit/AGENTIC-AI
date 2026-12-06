@@ -1,0 +1,33 @@
+
+==============================================================================
+  Chain 'full_eda' on 'data/test_inputs/numbers_as_text.csv'  (AI: off (start with --ai to use a local LLM))
+==============================================================================
+[1/6] DataLoader.load_dataset  <- source=source
+      -> raw_data: DataFrame 8 rows x 2 columns [month, sales]  (0.003 s)
+[2/6] DataProfiler.profile_dataset  <- data=raw_data
+      -> profile: 8 rows x 2 columns (1 categorical, 1 numeric_as_text); 1 missing cells, 0 duplicates, 1 problems; quality 82/100  (0.004 s)
+[3/6] DataCleaner.clean_dataset  <- data=raw_data, profile=profile, missing_strategy=missing_strategy, outlier_action=outlier_action, valid_ranges=valid_ranges
+      -> cleaned: 8 -> 8 rows, 2 -> 2 columns, missing 1 -> 0; 3 cleaning actions  (0.008 s)
+[4/6] StatisticsAnalyzer.compute_statistics  <- data=cleaned.data, column_types=cleaned.column_types
+      -> statistics: 1 numeric and 1 categorical columns analysed; 0 strong correlations; 0 large group differences  (0.002 s)
+[5/6] InsightGenerator.generate_insights  <- profile=profile, cleaning=cleaned, statistics=statistics
+      -> insights: 6 insights (2 high importance), 1 recommendation  (0.000 s)
+[6/6] ReportBuilder.build_report  <- profile=profile, cleaning=cleaned, statistics=statistics, insights=insights, output_dir=output_dir, chain_name=chain_name, ai_summary=ai_summary
+      -> report: report.md + report.html with 3 charts in outputs/my_runs/numbers_as_text/full_eda  (0.220 s)
+------------------------------------------------------------------------------
+Chain 'full_eda' COMPLETED in 0.24 s
+
+HEADLINE: numbers_as_text: 8 rows x 2 columns, quality 82/100. Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows). 'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.
+
+Top insights:
+  * Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows).
+  * 'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.
+  * Problem found: 'sales' holds numbers stored as text; non-numeric values: 'unknown'.
+  * 2 cleaning actions applied; the dataset now has 8 rows, 2 columns and 0 missing values.
+  * 'month' has 8 levels; the most common is 'Jan' (12.5%).
+  * No significant difference between groups for any numeric column.
+Recommendations:
+  * Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything.
+
+Final report: outputs/my_runs/numbers_as_text/full_eda/report.html
+Intermediate results: outputs/my_runs/numbers_as_text/full_eda

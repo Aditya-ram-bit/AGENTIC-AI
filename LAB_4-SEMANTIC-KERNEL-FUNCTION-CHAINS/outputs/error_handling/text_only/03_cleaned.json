@@ -1,0 +1,20 @@
+{
+  "log": [],
+  "column_types": {
+    "comment": "text"
+  },
+  "outliers": {},
+  "options": {
+    "missing_strategy": "auto",
+    "outlier_action": "flag",
+    "drop_threshold": 0.5,
+    "valid_ranges": {}
+  },
+  "rows_before": 4,
+  "rows_after": 4,
+  "columns_before": 1,
+  "columns_after": 1,
+  "missing_before": 0,
+  "missing_after": 0,
+  "summary": "4 -> 4 rows, 1 -> 1 columns, missing 0 -> 0; 0 cleaning actions"
+}

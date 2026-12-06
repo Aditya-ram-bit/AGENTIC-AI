@@ -1,0 +1,208 @@
+{
+  "numeric": {
+    "year": {
+      "count": 9742,
+      "mean": 1994.619483,
+      "std": 18.523539,
+      "min": 1902.0,
+      "q1": 1988.0,
+      "median": 1999.0,
+      "q3": 2008.0,
+      "max": 2018.0,
+      "skewness": -1.431,
+      "kurtosis": 1.999,
+      "shape": "left-skewed"
+    },
+    "n_genres": {
+      "count": 9742,
+      "mean": 2.263396,
+      "std": 1.12872,
+      "min": 0.0,
+      "q1": 1.0,
+      "median": 2.0,
+      "q3": 3.0,
+      "max": 10.0,
+      "skewness": 0.767,
+      "kurtosis": 0.539,
+      "shape": "roughly symmetric"
+    },
+    "num_ratings": {
+      "count": 9742,
+      "mean": 10.350647,
+      "std": 22.384729,
+      "min": 0.0,
+      "q1": 1.0,
+      "median": 3.0,
+      "q3": 9.0,
+      "max": 329.0,
+      "skewness": 5.245,
+      "kurtosis": 39.033,
+      "shape": "right-skewed"
+    },
+    "mean_rating": {
+      "count": 9742,
+      "mean": 3.262731,
+      "std": 0.869097,
+      "min": 0.5,
+      "q1": 2.8,
+      "median": 3.417,
+      "q3": 3.909,
+      "max": 5.0,
+      "skewness": -0.628,
+      "kurtosis": 0.544,
+      "shape": "roughly symmetric"
+    }
+  },
+  "categorical": {
+    "main_genre": {
+      "levels": 18,
+      "top": "Comedy",
+      "top_share_percent": 28.9,
+      "frequencies": {
+        "Comedy": 2813,
+        "Drama": 2226,
+        "Action": 1828,
+        "Adventure": 653,
+        "Crime": 537,
+        "Horror": 468,
+        "Documentary": 386,
+        "Animation": 298
+      }
+    }
+  },
+  "correlations": {
+    "matrix": {
+      "year": {
+        "year": 1.0,
+        "n_genres": 0.044,
+        "num_ratings": -0.004,
+        "mean_rating": -0.111
+      },
+      "n_genres": {
+        "year": 0.044,
+        "n_genres": 1.0,
+        "num_ratings": 0.188,
+        "mean_rating": 0.0
+      },
+      "num_ratings": {
+        "year": -0.004,
+        "n_genres": 0.188,
+        "num_ratings": 1.0,
+        "mean_rating": 0.127
+      },
+      "mean_rating": {
+        "year": -0.111,
+        "n_genres": 0.0,
+        "num_ratings": 0.127,
+        "mean_rating": 1.0
+      }
+    },
+    "pairs": [
+      {
+        "a": "n_genres",
+        "b": "num_ratings",
+        "r": 0.188,
+        "strength": "weak",
+        "direction": "positive"
+      },
+      {
+        "a": "num_ratings",
+        "b": "mean_rating",
+        "r": 0.127,
+        "strength": "weak",
+        "direction": "positive"
+      },
+      {
+        "a": "year",
+        "b": "mean_rating",
+        "r": -0.111,
+        "strength": "weak",
+        "direction": "negative"
+      },
+      {
+        "a": "year",
+        "b": "n_genres",
+        "r": 0.044,
+        "strength": "weak",
+        "direction": "positive"
+      },
+      {
+        "a": "year",
+        "b": "num_ratings",
+        "r": -0.004,
+        "strength": "weak",
+        "direction": "negative"
+      },
+      {
+        "a": "n_genres",
+        "b": "mean_rating",
+        "r": 0.0,
+        "strength": "weak",
+        "direction": "positive"
+      }
+    ]
+  },
+  "group_differences": [
+    {
+      "group_by": "main_genre",
+      "value": "n_genres",
+      "p_value": 0.0,
+      "eta_squared": 0.362,
+      "significant": true,
+      "group_means": {
+        "Adventure": 3.276,
+        "Action": 3.251,
+        "Animation": 2.849,
+        "Crime": 2.777,
+        "Fantasy": 2.738,
+        "Children": 2.569
+      }
+    },
+    {
+      "group_by": "main_genre",
+      "value": "mean_rating",
+      "p_value": 0.0,
+      "eta_squared": 0.062,
+      "significant": true,
+      "group_means": {
+        "Film-Noir": 3.856,
+        "Documentary": 3.788,
+        "Animation": 3.574,
+        "War": 3.525,
+        "Western": 3.472,
+        "Drama": 3.461
+      }
+    },
+    {
+      "group_by": "main_genre",
+      "value": "year",
+      "p_value": 0.0,
+      "eta_squared": 0.036,
+      "significant": true,
+      "group_means": {
+        "Documentary": 2002.231,
+        "Action": 1998.29,
+        "Thriller": 1997.488,
+        "Animation": 1995.711,
+        "Romance": 1995.684,
+        "Comedy": 1995.076
+      }
+    },
+    {
+      "group_by": "main_genre",
+      "value": "num_ratings",
+      "p_value": 0.0,
+      "eta_squared": 0.034,
+      "significant": true,
+      "group_means": {
+        "Mystery": 20.333,
+        "Action": 16.759,
+        "Adventure": 15.841,
+        "Crime": 12.309,
+        "Children": 10.645,
+        "Film-Noir": 9.333
+      }
+    }
+  ],
+  "summary": "4 numeric and 1 categorical columns analysed; 0 strong correlations; 1 large group differences"
+}

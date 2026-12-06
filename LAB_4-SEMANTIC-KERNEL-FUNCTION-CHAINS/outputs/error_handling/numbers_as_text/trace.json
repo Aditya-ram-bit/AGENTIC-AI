@@ -1,0 +1,130 @@
+{
+  "chain": "full_eda",
+  "source": "data/test_inputs/numbers_as_text.csv",
+  "status": "completed",
+  "error": null,
+  "seconds": 0.197,
+  "output_dir": "outputs/error_handling/numbers_as_text",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "completed",
+      "seconds": 0.001,
+      "result": "DataFrame 8 rows x 2 columns [month, sales]",
+      "error": null,
+      "saved_as": [
+        "01_raw_data_preview.csv"
+      ]
+    },
+    {
+      "number": 2,
+      "function": "DataProfiler.profile_dataset",
+      "inputs": {
+        "data": "raw_data"
+      },
+      "output": "profile",
+      "status": "completed",
+      "seconds": 0.003,
+      "result": "8 rows x 2 columns (1 categorical, 1 numeric_as_text); 1 missing cells, 0 duplicates, 1 problems; quality 82/100",
+      "error": null,
+      "saved_as": [
+        "02_profile.json"
+      ]
+    },
+    {
+      "number": 3,
+      "function": "DataCleaner.clean_dataset",
+      "inputs": {
+        "data": "raw_data",
+        "profile": "profile",
+        "missing_strategy": "missing_strategy",
+        "outlier_action": "outlier_action",
+        "valid_ranges": "valid_ranges"
+      },
+      "output": "cleaned",
+      "status": "completed",
+      "seconds": 0.006,
+      "result": "8 -> 8 rows, 2 -> 2 columns, missing 1 -> 0; 3 cleaning actions",
+      "error": null,
+      "saved_as": [
+        "03_cleaned.csv",
+        "03_cleaned.json"
+      ]
+    },
+    {
+      "number": 4,
+      "function": "StatisticsAnalyzer.compute_statistics",
+      "inputs": {
+        "data": "cleaned.data",
+        "column_types": "cleaned.column_types"
+      },
+      "output": "statistics",
+      "status": "completed",
+      "seconds": 0.002,
+      "result": "1 numeric and 1 categorical columns analysed; 0 strong correlations; 0 large group differences",
+      "error": null,
+      "saved_as": [
+        "04_statistics.json"
+      ]
+    },
+    {
+      "number": 5,
+      "function": "InsightGenerator.generate_insights",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics"
+      },
+      "output": "insights",
+      "status": "completed",
+      "seconds": 0.0,
+      "result": "7 insights (2 high importance), 2 recommendations",
+      "error": null,
+      "saved_as": [
+        "05_insights.json"
+      ]
+    },
+    {
+      "number": 6,
+      "function": "ReportBuilder.build_report",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics",
+        "insights": "insights",
+        "output_dir": "output_dir",
+        "chain_name": "chain_name",
+        "ai_summary": "?ai_summary"
+      },
+      "output": "report",
+      "status": "completed",
+      "seconds": 0.182,
+      "result": "report.md + report.html with 3 charts in outputs/error_handling/numbers_as_text",
+      "error": null,
+      "saved_as": [
+        "06_report.json"
+      ]
+    }
+  ],
+  "headline": "numbers_as_text: 8 rows x 2 columns, quality 82/100. Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows). 'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.",
+  "insights": [
+    "Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows).",
+    "'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.",
+    "Problem found: 'sales' holds numbers stored as text; non-numeric values: 'unknown'.",
+    "2 cleaning actions applied; the dataset now has 8 rows, 2 columns and 0 missing values.",
+    "'sales' is right-skewed (skewness 2.83): the mean 1370.50 is pulled away from the median 140.",
+    "'month' has 8 levels; the most common is 'Jan' (12.5%).",
+    "No significant difference between groups for any numeric column."
+  ],
+  "recommendations": [
+    "Use the median for 'sales' or a log transform before modelling.",
+    "Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything."
+  ],
+  "ai_summary": null,
+  "report": "outputs/error_handling/numbers_as_text/report.html"
+}

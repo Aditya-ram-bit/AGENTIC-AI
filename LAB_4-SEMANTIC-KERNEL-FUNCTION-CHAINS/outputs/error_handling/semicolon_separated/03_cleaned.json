@@ -1,0 +1,38 @@
+{
+  "log": [
+    {
+      "step": "outliers",
+      "action": "flagged 1 row with outliers in 1 column (kept)",
+      "count": 1
+    }
+  ],
+  "column_types": {
+    "city": "categorical",
+    "temperature": "numeric",
+    "humidity": "numeric"
+  },
+  "outliers": {
+    "temperature": {
+      "count": 1,
+      "percent": 20.0,
+      "lower_fence": 25.25,
+      "upper_fence": 35.25,
+      "examples": [
+        24.8
+      ]
+    }
+  },
+  "options": {
+    "missing_strategy": "auto",
+    "outlier_action": "flag",
+    "drop_threshold": 0.5,
+    "valid_ranges": {}
+  },
+  "rows_before": 5,
+  "rows_after": 5,
+  "columns_before": 3,
+  "columns_after": 3,
+  "missing_before": 0,
+  "missing_after": 0,
+  "summary": "5 -> 5 rows, 3 -> 3 columns, missing 0 -> 0; 1 cleaning actions"
+}

@@ -1,0 +1,46 @@
+{
+  "headline": "numbers_as_text: 8 rows x 2 columns, quality 82/100. Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows). 'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.",
+  "insights": [
+    {
+      "category": "data quality",
+      "text": "Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows).",
+      "importance": 3
+    },
+    {
+      "category": "outliers",
+      "text": "'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.",
+      "importance": 3
+    },
+    {
+      "category": "data quality",
+      "text": "Problem found: 'sales' holds numbers stored as text; non-numeric values: 'unknown'.",
+      "importance": 2
+    },
+    {
+      "category": "cleaning",
+      "text": "2 cleaning actions applied; the dataset now has 8 rows, 2 columns and 0 missing values.",
+      "importance": 2
+    },
+    {
+      "category": "distribution",
+      "text": "'sales' is right-skewed (skewness 2.83): the mean 1370.50 is pulled away from the median 140.",
+      "importance": 2
+    },
+    {
+      "category": "categories",
+      "text": "'month' has 8 levels; the most common is 'Jan' (12.5%).",
+      "importance": 1
+    },
+    {
+      "category": "group differences",
+      "text": "No significant difference between groups for any numeric column.",
+      "importance": 1
+    }
+  ],
+  "recommendations": [
+    "Use the median for 'sales' or a log transform before modelling.",
+    "Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything."
+  ],
+  "text": "- Data quality was fair: 82/100 before cleaning (6.25% of cells missing, 0 duplicate rows).\n- 'sales' has 1 outlier (12.5%) outside [117.38, 166.38], e.g. 9999.\n- Problem found: 'sales' holds numbers stored as text; non-numeric values: 'unknown'.\n- 2 cleaning actions applied; the dataset now has 8 rows, 2 columns and 0 missing values.\n- 'sales' is right-skewed (skewness 2.83): the mean 1370.50 is pulled away from the median 140.\n- 'month' has 8 levels; the most common is 'Jan' (12.5%).\n- No significant difference between groups for any numeric column.\n\nRecommendations:\n- Use the median for 'sales' or a log transform before modelling.\n- Many IQR 'outliers' come from skewed distributions, not errors: check them before removing anything.",
+  "summary": "7 insights (2 high importance), 2 recommendations"
+}

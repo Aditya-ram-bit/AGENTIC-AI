@@ -1,0 +1,12 @@
+{
+  "markdown_path": "outputs/penguins/full_eda/report.md",
+  "html_path": "outputs/penguins/full_eda/report.html",
+  "charts": [
+    "outputs/penguins/full_eda/charts/01_missing_values.png",
+    "outputs/penguins/full_eda/charts/02_distributions.png",
+    "outputs/penguins/full_eda/charts/03_correlations.png",
+    "outputs/penguins/full_eda/charts/04_categories.png",
+    "outputs/penguins/full_eda/charts/05_group_difference.png"
+  ],
+  "summary": "report.md + report.html with 5 charts in outputs/penguins/full_eda"
+}

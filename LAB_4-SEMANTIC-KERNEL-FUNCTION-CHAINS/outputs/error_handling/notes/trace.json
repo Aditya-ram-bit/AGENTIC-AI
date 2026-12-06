@@ -1,0 +1,28 @@
+{
+  "chain": "full_eda",
+  "source": "data/test_inputs/notes.txt",
+  "status": "failed",
+  "error": "Step 1 (DataLoader.load_dataset): 'notes.txt' is not a supported file type (.txt). Use .csv, .tsv or .json.",
+  "seconds": 0.0,
+  "output_dir": "outputs/error_handling/notes",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "failed",
+      "seconds": 0.0,
+      "result": "",
+      "error": "'notes.txt' is not a supported file type (.txt). Use .csv, .tsv or .json.",
+      "saved_as": []
+    }
+  ],
+  "headline": null,
+  "insights": [],
+  "recommendations": [],
+  "ai_summary": null,
+  "report": null
+}

@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: 
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 64 items
+
+tests/test_api.py .........                                              [ 14%]
+tests/test_plugins.py ................................                   [ 64%]
+tests/test_wrapper.py .......................                            [100%]
+
+============================= 64 passed in 10.07s ==============================

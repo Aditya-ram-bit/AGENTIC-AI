@@ -1,0 +1,54 @@
+{
+  "dataset": "semicolon_separated",
+  "rows": 5,
+  "columns": 3,
+  "memory_kb": 0.5,
+  "duplicate_rows": 0,
+  "missing_cells": 0,
+  "missing_percent": 0.0,
+  "column_types": {
+    "categorical": 1,
+    "numeric": 2
+  },
+  "columns_detail": {
+    "city": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 5,
+      "examples": [
+        "Delhi",
+        "Mumbai",
+        "Chennai"
+      ],
+      "type": "categorical"
+    },
+    "temperature": {
+      "dtype": "float64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 5,
+      "examples": [
+        31.5,
+        29.0,
+        33.1
+      ],
+      "type": "numeric"
+    },
+    "humidity": {
+      "dtype": "int64",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 5,
+      "examples": [
+        40,
+        78,
+        70
+      ],
+      "type": "numeric"
+    }
+  },
+  "problems": [],
+  "quality_score": 100,
+  "summary": "5 rows x 3 columns (2 numeric, 1 categorical); 0 missing cells, 0 duplicates, 0 problems; quality 100/100"
+}

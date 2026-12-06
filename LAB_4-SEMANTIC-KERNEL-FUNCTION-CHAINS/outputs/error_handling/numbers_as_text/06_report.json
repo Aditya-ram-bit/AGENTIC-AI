@@ -1,0 +1,10 @@
+{
+  "markdown_path": "outputs/error_handling/numbers_as_text/report.md",
+  "html_path": "outputs/error_handling/numbers_as_text/report.html",
+  "charts": [
+    "outputs/error_handling/numbers_as_text/charts/01_missing_values.png",
+    "outputs/error_handling/numbers_as_text/charts/02_distributions.png",
+    "outputs/error_handling/numbers_as_text/charts/04_categories.png"
+  ],
+  "summary": "report.md + report.html with 3 charts in outputs/error_handling/numbers_as_text"
+}

@@ -1,0 +1,12 @@
+{
+  "markdown_path": "outputs/students_messy/full_eda/report.md",
+  "html_path": "outputs/students_messy/full_eda/report.html",
+  "charts": [
+    "outputs/students_messy/full_eda/charts/01_missing_values.png",
+    "outputs/students_messy/full_eda/charts/02_distributions.png",
+    "outputs/students_messy/full_eda/charts/03_correlations.png",
+    "outputs/students_messy/full_eda/charts/04_categories.png",
+    "outputs/students_messy/full_eda/charts/05_group_difference.png"
+  ],
+  "summary": "report.md + report.html with 5 charts in outputs/students_messy/full_eda"
+}

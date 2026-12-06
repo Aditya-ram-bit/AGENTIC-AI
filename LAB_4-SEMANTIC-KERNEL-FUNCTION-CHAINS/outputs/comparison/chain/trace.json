@@ -1,0 +1,136 @@
+{
+  "chain": "full_eda",
+  "source": "penguins",
+  "status": "completed",
+  "error": null,
+  "seconds": 0.629,
+  "output_dir": "outputs/comparison/chain",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "completed",
+      "seconds": 0.002,
+      "result": "DataFrame 344 rows x 7 columns [species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, ...]",
+      "error": null,
+      "saved_as": [
+        "01_raw_data_preview.csv"
+      ]
+    },
+    {
+      "number": 2,
+      "function": "DataProfiler.profile_dataset",
+      "inputs": {
+        "data": "raw_data"
+      },
+      "output": "profile",
+      "status": "completed",
+      "seconds": 0.007,
+      "result": "344 rows x 7 columns (4 numeric, 3 categorical); 19 missing cells, 0 duplicates, 0 problems; quality 98/100",
+      "error": null,
+      "saved_as": [
+        "02_profile.json"
+      ]
+    },
+    {
+      "number": 3,
+      "function": "DataCleaner.clean_dataset",
+      "inputs": {
+        "data": "raw_data",
+        "profile": "profile",
+        "missing_strategy": "missing_strategy",
+        "outlier_action": "outlier_action",
+        "valid_ranges": "valid_ranges"
+      },
+      "output": "cleaned",
+      "status": "completed",
+      "seconds": 0.011,
+      "result": "344 -> 344 rows, 7 -> 7 columns, missing 19 -> 0; 5 cleaning actions",
+      "error": null,
+      "saved_as": [
+        "03_cleaned.csv",
+        "03_cleaned.json"
+      ]
+    },
+    {
+      "number": 4,
+      "function": "StatisticsAnalyzer.compute_statistics",
+      "inputs": {
+        "data": "cleaned.data",
+        "column_types": "cleaned.column_types"
+      },
+      "output": "statistics",
+      "status": "completed",
+      "seconds": 0.019,
+      "result": "4 numeric and 3 categorical columns analysed; 2 strong correlations; 9 large group differences; strongest: flipper_length_mm ~ body_mass_g (r = 0.87)",
+      "error": null,
+      "saved_as": [
+        "04_statistics.json"
+      ]
+    },
+    {
+      "number": 5,
+      "function": "InsightGenerator.generate_insights",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics"
+      },
+      "output": "insights",
+      "status": "completed",
+      "seconds": 0.0,
+      "result": "14 insights (6 high importance), 1 recommendation",
+      "error": null,
+      "saved_as": [
+        "05_insights.json"
+      ]
+    },
+    {
+      "number": 6,
+      "function": "ReportBuilder.build_report",
+      "inputs": {
+        "profile": "profile",
+        "cleaning": "cleaned",
+        "statistics": "statistics",
+        "insights": "insights",
+        "output_dir": "output_dir",
+        "chain_name": "chain_name",
+        "ai_summary": "?ai_summary"
+      },
+      "output": "report",
+      "status": "completed",
+      "seconds": 0.585,
+      "result": "report.md + report.html with 5 charts in outputs/comparison/chain",
+      "error": null,
+      "saved_as": [
+        "06_report.json"
+      ]
+    }
+  ],
+  "headline": "penguins: 344 rows x 7 columns, quality 98/100. Very strong positive correlation between 'flipper_length_mm' and 'body_mass_g' (r = 0.87). Strong positive correlation between 'bill_length_mm' and 'flipper_length_mm' (r = 0.66).",
+  "insights": [
+    "Very strong positive correlation between 'flipper_length_mm' and 'body_mass_g' (r = 0.87).",
+    "Strong positive correlation between 'bill_length_mm' and 'flipper_length_mm' (r = 0.66).",
+    "'flipper_length_mm' differs by 'species' (large effect, eta² = 0.772, p < 0.001); means: Gentoo 217.02, Chinstrap 195.82, Adelie 190.",
+    "'bill_length_mm' differs by 'species' (large effect, eta² = 0.704, p < 0.001); means: Chinstrap 48.83, Gentoo 47.48, Adelie 38.83.",
+    "'bill_depth_mm' differs by 'species' (large effect, eta² = 0.675, p < 0.001); means: Chinstrap 18.42, Adelie 18.34, Gentoo 15.00.",
+    "'body_mass_g' differs by 'species' (large effect, eta² = 0.664, p < 0.001); means: Gentoo 5067.74, Chinstrap 3733.09, Adelie 3702.96.",
+    "5 cleaning actions applied; the dataset now has 344 rows, 7 columns and 0 missing values.",
+    "Moderate positive correlation between 'bill_length_mm' and 'body_mass_g' (r = 0.59).",
+    "Moderate negative correlation between 'bill_depth_mm' and 'flipper_length_mm' (r = -0.58).",
+    "Moderate negative correlation between 'bill_depth_mm' and 'body_mass_g' (r = -0.47).",
+    "Data quality was good: 98/100 before cleaning (0.79% of cells missing, 0 duplicate rows).",
+    "'species' has 3 levels; the most common is 'Adelie' (44.2%).",
+    "'island' has 3 levels; the most common is 'Biscoe' (48.8%).",
+    "'sex' has 2 levels; the most common is 'MALE' (52.0%)."
+  ],
+  "recommendations": [
+    "'flipper_length_mm' and 'body_mass_g' are closely related (r = 0.87): one could predict the other with regression, but avoid using both as features in the same linear model."
+  ],
+  "ai_summary": null,
+  "report": "outputs/comparison/chain/report.html"
+}

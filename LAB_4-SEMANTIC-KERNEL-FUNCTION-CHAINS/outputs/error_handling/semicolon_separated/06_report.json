@@ -1,0 +1,10 @@
+{
+  "markdown_path": "outputs/error_handling/semicolon_separated/report.md",
+  "html_path": "outputs/error_handling/semicolon_separated/report.html",
+  "charts": [
+    "outputs/error_handling/semicolon_separated/charts/02_distributions.png",
+    "outputs/error_handling/semicolon_separated/charts/03_correlations.png",
+    "outputs/error_handling/semicolon_separated/charts/04_categories.png"
+  ],
+  "summary": "report.md + report.html with 3 charts in outputs/error_handling/semicolon_separated"
+}

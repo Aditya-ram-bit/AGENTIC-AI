@@ -1,0 +1,29 @@
+{
+  "dataset": "text_only",
+  "rows": 4,
+  "columns": 1,
+  "memory_kb": 0.5,
+  "duplicate_rows": 0,
+  "missing_cells": 0,
+  "missing_percent": 0.0,
+  "column_types": {
+    "text": 1
+  },
+  "columns_detail": {
+    "comment": {
+      "dtype": "str",
+      "missing": 0,
+      "missing_percent": 0.0,
+      "unique": 4,
+      "examples": [
+        "The lecture was clear and the examples helped a lot",
+        "Too fast in the second half, please slow down",
+        "More practice questions before the exam would help"
+      ],
+      "type": "text"
+    }
+  },
+  "problems": [],
+  "quality_score": 100,
+  "summary": "4 rows x 1 columns (1 text); 0 missing cells, 0 duplicates, 0 problems; quality 100/100"
+}

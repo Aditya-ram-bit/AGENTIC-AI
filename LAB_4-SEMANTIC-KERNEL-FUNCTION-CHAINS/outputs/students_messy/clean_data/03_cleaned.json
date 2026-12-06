@@ -1,0 +1,142 @@
+{
+  "log": [
+    {
+      "step": "duplicates",
+      "action": "removed 4 duplicate rows",
+      "count": 4
+    },
+    {
+      "step": "useless columns",
+      "action": "dropped 'batch' (constant)",
+      "count": 1
+    },
+    {
+      "step": "types",
+      "action": "'ml_marks': text converted to numbers; 5 non-numeric values became missing",
+      "count": 5
+    },
+    {
+      "step": "labels",
+      "action": "'department': unified 6 labels to CS, Data Science, Mathematics",
+      "count": 6
+    },
+    {
+      "step": "labels",
+      "action": "'assignment_submitted': unified 5 labels to No, Yes",
+      "count": 5
+    },
+    {
+      "step": "valid ranges",
+      "action": "'attendance_pct': 1 impossible value (112) outside [0, 100] set to missing",
+      "count": 1
+    },
+    {
+      "step": "valid ranges",
+      "action": "'python_marks': 1 impossible value (120) outside [0, 100] set to missing",
+      "count": 1
+    },
+    {
+      "step": "valid ranges",
+      "action": "'statistics_marks': 1 impossible value (-5) outside [0, 100] set to missing",
+      "count": 1
+    },
+    {
+      "step": "outliers",
+      "action": "flagged 4 rows with outliers in 2 columns (kept)",
+      "count": 4
+    },
+    {
+      "step": "missing values",
+      "action": "'attendance_pct': filled 6 missing values with the median (81.85)",
+      "count": 6
+    },
+    {
+      "step": "missing values",
+      "action": "'study_hours_week': filled 3 missing values with the median (8.30)",
+      "count": 3
+    },
+    {
+      "step": "missing values",
+      "action": "'python_marks': filled 5 missing values with the median (67)",
+      "count": 5
+    },
+    {
+      "step": "missing values",
+      "action": "'statistics_marks': filled 1 missing value with the median (60)",
+      "count": 1
+    },
+    {
+      "step": "missing values",
+      "action": "'ml_marks': filled 5 missing values with the median (60)",
+      "count": 5
+    }
+  ],
+  "column_types": {
+    "student_id": "identifier",
+    "department": "categorical",
+    "semester": "categorical",
+    "attendance_pct": "numeric",
+    "study_hours_week": "numeric",
+    "python_marks": "numeric",
+    "statistics_marks": "numeric",
+    "ml_marks": "numeric",
+    "assignment_submitted": "boolean"
+  },
+  "outliers": {
+    "study_hours_week": {
+      "count": 4,
+      "percent": 2.7,
+      "lower_fence": -2.425,
+      "upper_fence": 19.775,
+      "examples": [
+        20.5,
+        27.5,
+        27.7,
+        70.0
+      ]
+    },
+    "ml_marks": {
+      "count": 1,
+      "percent": 0.7,
+      "lower_fence": 22.5,
+      "upper_fence": 98.5,
+      "examples": [
+        100.0
+      ]
+    }
+  },
+  "options": {
+    "missing_strategy": "auto",
+    "outlier_action": "flag",
+    "drop_threshold": 0.5,
+    "valid_ranges": {
+      "attendance_pct": [
+        0,
+        100
+      ],
+      "python_marks": [
+        0,
+        100
+      ],
+      "statistics_marks": [
+        0,
+        100
+      ],
+      "ml_marks": [
+        0,
+        100
+      ],
+      "study_hours_week": [
+        0,
+        80
+      ]
+    }
+  },
+  "rows_before": 154,
+  "rows_after": 150,
+  "columns_before": 10,
+  "columns_after": 9,
+  "missing_before": 13,
+  "missing_after": 0,
+  "summary": "154 -> 150 rows, 10 -> 9 columns, missing 13 -> 0; 14 cleaning actions"
+}

@@ -1,0 +1,28 @@
+{
+  "chain": "full_eda",
+  "source": "data/test_inputs/empty.csv",
+  "status": "failed",
+  "error": "Step 1 (DataLoader.load_dataset): 'empty.csv' is empty (0 bytes).",
+  "seconds": 0.0,
+  "output_dir": "outputs/error_handling/empty",
+  "steps": [
+    {
+      "number": 1,
+      "function": "DataLoader.load_dataset",
+      "inputs": {
+        "source": "source"
+      },
+      "output": "raw_data",
+      "status": "failed",
+      "seconds": 0.0,
+      "result": "",
+      "error": "'empty.csv' is empty (0 bytes).",
+      "saved_as": []
+    }
+  ],
+  "headline": null,
+  "insights": [],
+  "recommendations": [],
+  "ai_summary": null,
+  "report": null
+}

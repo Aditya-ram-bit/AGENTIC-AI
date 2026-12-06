@@ -1,0 +1,52 @@
+{
+  "log": [
+    {
+      "step": "missing values",
+      "action": "'bill_length_mm': filled 2 missing values with the median (44.45)",
+      "count": 2
+    },
+    {
+      "step": "missing values",
+      "action": "'bill_depth_mm': filled 2 missing values with the median (17.30)",
+      "count": 2
+    },
+    {
+      "step": "missing values",
+      "action": "'flipper_length_mm': filled 2 missing values with the median (197)",
+      "count": 2
+    },
+    {
+      "step": "missing values",
+      "action": "'body_mass_g': filled 2 missing values with the median (4050)",
+      "count": 2
+    },
+    {
+      "step": "missing values",
+      "action": "'sex': filled 11 missing values with the most frequent value ('MALE')",
+      "count": 11
+    }
+  ],
+  "column_types": {
+    "species": "categorical",
+    "island": "categorical",
+    "bill_length_mm": "numeric",
+    "bill_depth_mm": "numeric",
+    "flipper_length_mm": "numeric",
+    "body_mass_g": "numeric",
+    "sex": "categorical"
+  },
+  "outliers": {},
+  "options": {
+    "missing_strategy": "auto",
+    "outlier_action": "flag",
+    "drop_threshold": 0.5,
+    "valid_ranges": {}
+  },
+  "rows_before": 344,
+  "rows_after": 344,
+  "columns_before": 7,
+  "columns_after": 7,
+  "missing_before": 19,
+  "missing_after": 0,
+  "summary": "344 -> 344 rows, 7 -> 7 columns, missing 19 -> 0; 5 cleaning actions"
+}
