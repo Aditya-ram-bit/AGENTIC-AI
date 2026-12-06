@@ -1,0 +1,21 @@
+# ---- Secrets: never commit these (this lab needs no API key) ----
+.env
+.env.*
+*.key
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- Runs started from the API or with your own files (sample outputs are committed) ----
+outputs/api_runs/
+outputs/my_runs/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

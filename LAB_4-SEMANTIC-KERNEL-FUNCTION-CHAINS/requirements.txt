@@ -1,0 +1,16 @@
+# Lab 4 - Semantic Kernel service wrapper with function chains (Automated EDA)
+# Install:  pip install -r requirements.txt
+semantic-kernel>=1.40,<2
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+
+# API (optional extension: connects to the Lab 3 FastAPI app)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+# Testing
+pytest>=8.0
+httpx>=0.27
