@@ -14,6 +14,7 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 | 1 | Building a Custom GPT Assistant with a Persona and Instructions | [`LAB_1-CUSTOM-GPT-ASSISTANT`](LAB_1-CUSTOM-GPT-ASSISTANT/README.md) | persona, instructions v1 → v2, guardrails, knowledge file, automated evaluation (170 → 175/175) |
 | 2 | OpenAI API Integration with Python for Chat Completions | [`LAB_2-OPENAI-API-CHAT`](LAB_2-OPENAI-API-CHAT/README.md) | Chat Completions API, Colab Secrets, single/multi-turn, memory, exception handling (live tests 10/10) |
 | 3 | Creating a FastAPI Service with Custom Actions and an OpenAPI Specification | [`LAB_3-FASTAPI-DATASCIENCE`](LAB_3-FASTAPI-DATASCIENCE/README.md) | Movie recommendation API: FastAPI, Swagger UI/ReDoc, OpenAPI 3.1, pandas, **ML** (TF-IDF + collaborative filtering), 36 tests, evaluation (hit rate @ 10) |
+| 4 | Building a Semantic Kernel Service Wrapper with Function Chains | [`LAB_4-SEMANTIC-KERNEL-FUNCTION-CHAINS`](LAB_4-SEMANTIC-KERNEL-FUNCTION-CHAINS/README.md) | Automated EDA: 6 Semantic Kernel plugins, service wrapper, 4 function chains (load → profile → clean → statistics → insights → report), SK filter, 64 tests, **connected to Lab 3** (EDA endpoints in the Lab 3 API), optional local LLM |
 
 ## Learner-centric activities (LCA)
 
@@ -22,7 +23,8 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 | 2 | Build Your Own Intelligent AI Agent Using a Free API | [`LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING`](LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/README.md) | Groq (free), function calling with JSON schemas, native functions, Semantic Kernel, agent testing |
 
 Labs 1–2 and LCA Activity 2 share one theme, helping college students with their studies (🎓 StudyBuddy →
-Student Performance Agent). Lab 3 is a movie recommendation system, chosen from the lab's list of applications.
+Student Performance Agent). Lab 3 is a movie recommendation system, chosen from the lab's list of applications;
+Lab 4 (automated EDA) builds on it: it analyses the Lab 3 movie data and adds its endpoints to the Lab 3 API.
 
 ## Repository structure
 
@@ -33,6 +35,7 @@ AGENTIC-AI/
 ├── LAB_1-CUSTOM-GPT-ASSISTANT/         ← Lab 1 (copied with its full commit history)
 ├── LAB_2-OPENAI-API-CHAT/              ← Lab 2 (copied with its full commit history)
 ├── LAB_3-FASTAPI-DATASCIENCE/          ← Lab 3 (FastAPI movie recommendation API)
+├── LAB_4-SEMANTIC-KERNEL-FUNCTION-CHAINS/  ← Lab 4 (Semantic Kernel automated EDA, connected to Lab 3)
 └── LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/   ← LCA Activity 2
 ```
 
@@ -52,6 +55,7 @@ have a **Google Colab notebook**. API keys are read from Colab Secrets, environm
 | Lab 1, Lab 2 | Google Gemini free tier (OpenAI key also works) | `GEMINI_API_KEY` |
 | LCA Activity 2 | Groq free tier (Gemini/OpenAI also work) | `GROQ_API_KEY` |
 | Lab 3 | none: runs locally with free open-source libraries | – |
+| Lab 4 | none (optional AI step: a free local model with Ollama) | – |
 
 ## Security
 
