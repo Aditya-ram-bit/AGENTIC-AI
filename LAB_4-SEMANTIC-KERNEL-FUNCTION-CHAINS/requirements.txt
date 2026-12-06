@@ -5,6 +5,7 @@ pandas>=2.2
 numpy>=1.26
 scipy>=1.11
 matplotlib>=3.8
+scikit-learn>=1.4        # used by the Lab 3 recommender when the two labs are connected
 
 # API (optional extension: connects to the Lab 3 FastAPI app)
 fastapi>=0.115
