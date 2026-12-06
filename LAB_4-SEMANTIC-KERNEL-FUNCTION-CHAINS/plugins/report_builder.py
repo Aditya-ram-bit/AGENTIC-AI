@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from semantic_kernel.functions import kernel_function  # noqa: E402
 
-from .common import EDAInputError, fmt, require_dict  # noqa: E402
+from .common import EDAInputError, fmt, require_dict, short_path  # noqa: E402
 
 COLOURS = ["#2a6f97", "#e07a5f", "#3d9970", "#9b5de5", "#f2a541", "#577590"]
 
@@ -59,7 +59,7 @@ class ReportPlugin:
             "markdown_path": str(out / "report.md"),
             "html_path": str(out / "report.html"),
             "charts": [str(charts_dir / c[0]) for c in charts],
-            "summary": f"report.md + report.html with {len(charts)} charts in {out}",
+            "summary": f"report.md + report.html with {len(charts)} charts in {short_path(out)}",
         }
 
     # ------------------------------------------------------------------ charts

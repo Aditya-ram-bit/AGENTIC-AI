@@ -73,3 +73,23 @@ def fmt(x, digits: int = 2) -> str:
 def plural(n: int, word: str, words: str | None = None) -> str:
     """plural(1, 'value') -> '1 value'; plural(3, 'value') -> '3 values'."""
     return f"{n:,} {word if n == 1 else (words or word + 's')}"
+
+
+def short_path(path) -> str:
+    """Path relative to the Lab 4 folder when it is inside it ('outputs/penguins/full_eda'), else unchanged."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(LAB_DIR).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def relativize(obj):
+    """Replace absolute paths inside the Lab 4 folder by relative ones (so saved files look the same everywhere)."""
+    if isinstance(obj, dict):
+        return {k: relativize(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [relativize(v) for v in obj]
+    if isinstance(obj, (str, Path)) and str(obj).startswith(str(LAB_DIR)):
+        return short_path(obj)
+    return obj

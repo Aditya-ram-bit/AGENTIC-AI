@@ -29,7 +29,7 @@ class DataCleanerPlugin:
         missing_strategy: Annotated[str, "auto, median, mean, mode or drop"] = "auto",
         outlier_action: Annotated[str, "flag (only report), cap (clip to the IQR fences) or remove (drop rows)"] = "flag",
         drop_threshold: Annotated[float, "drop a column if more than this share of it is missing (0-1)"] = 0.5,
-        valid_ranges: Annotated[dict | None, "optional rules {column: [min, max]}"] = None,
+        valid_ranges: Annotated[dict | None, "optional rules {column: [min, max]}; {} = no rules"] = None,
     ) -> Annotated[dict, "cleaned DataFrame ('data'), cleaning log and column types"]:
         df = require_dataframe(data).copy()
         profile = require_dict(profile, "profile", keys=("columns_detail",))
