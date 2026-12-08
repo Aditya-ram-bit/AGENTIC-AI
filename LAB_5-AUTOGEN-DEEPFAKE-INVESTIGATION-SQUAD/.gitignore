@@ -1,0 +1,23 @@
+# ---- Secrets: NEVER commit these ----
+.env
+.env.*
+!.env.example
+*.key
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- Your own images and runs (the sample cases and test logs are committed) ----
+data/cases/custom_*/
+outputs/logs/2*_*.md
+outputs/logs/2*_*.json
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

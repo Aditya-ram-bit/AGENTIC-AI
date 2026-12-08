@@ -1,0 +1,9 @@
+# Lab 5 - AutoGen multi-agent group chat: Media Forensics & Deepfake Investigation Squad
+# Install:  pip install -r requirements.txt
+autogen-agentchat>=0.7,<0.8
+autogen-ext[openai]>=0.7,<0.8
+pillow>=10.0
+numpy>=1.26
+
+# Testing
+pytest>=8.0
