@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+  </defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="40" y="44" font-size="24" font-weight="700" fill="#0f172a">Lab 5 · Media Forensics &amp; Deepfake Investigation Squad</text>
+  <text x="40" y="70" font-size="15" fill="#475569">5 AutoGen agents in one SelectorGroupChat · real Python forensic tools · free LLM (Groq / Gemini / Ollama)</text>
+
+  <!-- user -->
+  <rect x="40" y="110" width="200" height="70" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="140" y="140" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">User request</text>
+  <text x="140" y="162" text-anchor="middle" font-size="12.5" fill="#475569">"Investigate case_002"</text>
+  <rect x="40" y="200" width="200" height="56" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+  <text x="140" y="224" text-anchor="middle" font-size="13" font-weight="600" fill="#7c2d12">Input validation</text>
+  <text x="140" y="243" text-anchor="middle" font-size="12" fill="#7c2d12">empty / unknown case: rejected</text>
+  <line x1="140" y1="180" x2="140" y2="198" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- group chat container -->
+  <rect x="280" y="96" width="640" height="560" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+  <text x="300" y="122" font-size="14" font-weight="700" fill="#334155">AutoGen SelectorGroupChat</text>
+  <text x="300" y="141" font-size="12" fill="#475569">next speaker chosen by select_next_speaker() (Python rules, no extra LLM call)</text>
+
+  <!-- agents -->
+  <g font-size="12.5" fill="#0f172a">
+    <rect x="320" y="160" width="250" height="78" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+    <text x="445" y="186" text-anchor="middle" font-size="15" font-weight="700">1 Case Coordinator</text>
+    <text x="445" y="206" text-anchor="middle">checks the request, loads the case,</text>
+    <text x="445" y="223" text-anchor="middle">briefs the team (or asks for info)</text>
+
+    <rect x="320" y="270" width="250" height="78" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+    <text x="445" y="296" text-anchor="middle" font-size="15" font-weight="700">2 Forensic Analyst</text>
+    <text x="445" y="316" text-anchor="middle">examines the file itself:</text>
+    <text x="445" y="333" text-anchor="middle">metadata, ELA, audio report</text>
+
+    <rect x="320" y="380" width="250" height="78" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+    <text x="445" y="406" text-anchor="middle" font-size="15" font-weight="700">3 Provenance Investigator</text>
+    <text x="445" y="426" text-anchor="middle">where did it come from? earlier</text>
+    <text x="445" y="443" text-anchor="middle">copies, dates, posting account</text>
+
+    <rect x="320" y="490" width="250" height="78" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <text x="445" y="516" text-anchor="middle" font-size="15" font-weight="700">4 Verification Reviewer</text>
+    <text x="445" y="536" text-anchor="middle">skeptic: compares with the</text>
+    <text x="445" y="553" text-anchor="middle">evidence score, APPROVED or REVISE</text>
+
+    <rect x="640" y="490" width="250" height="78" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="765" y="516" text-anchor="middle" font-size="15" font-weight="700">5 Lead Investigator</text>
+    <text x="765" y="536" text-anchor="middle">writes the consolidated report</text>
+    <text x="765" y="553" text-anchor="middle">verdict + evidence, "CASE CLOSED"</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.5" fill="none">
+    <line x1="240" y1="145" x2="318" y2="190" marker-end="url(#a)"/>
+    <line x1="445" y1="238" x2="445" y2="268" marker-end="url(#a)"/>
+    <line x1="445" y1="348" x2="445" y2="378" marker-end="url(#a)"/>
+    <line x1="445" y1="458" x2="445" y2="488" marker-end="url(#a)"/>
+    <line x1="570" y1="529" x2="638" y2="529" marker-end="url(#a)"/>
+  </g>
+  <text x="604" y="520" text-anchor="middle" font-size="11.5" fill="#15803d">APPROVED</text>
+  <g stroke="#c2410c" stroke-width="1.5" fill="none" stroke-dasharray="5 4">
+    <path d="M320 529 H296 V309 H318" marker-end="url(#r)"/>
+    <path d="M320 535 H304 V419 H318" marker-end="url(#r)"/>
+  </g>
+  <text x="292" y="600" font-size="11.5" fill="#c2410c">REVISE: back to the named</text>
+  <text x="292" y="616" font-size="11.5" fill="#c2410c">analyst (max 2 times)</text>
+
+  <!-- tools -->
+  <rect x="640" y="160" width="250" height="300" rx="12" fill="#ffffff" stroke="#64748b"/>
+  <text x="765" y="186" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Forensic tools (Python)</text>
+  <g font-size="12.5" fill="#0f172a">
+    <text x="660" y="214">get_case_file · list_cases</text>
+    <text x="660" y="246">extract_metadata (EXIF, AI tags)</text>
+    <text x="660" y="278">error_level_analysis (pixels)</text>
+    <text x="660" y="310">analyze_audio_video</text>
+    <text x="660" y="342">reverse_image_search (dHash)</text>
+    <text x="660" y="374">compute_evidence_score</text>
+  </g>
+  <text x="660" y="410" font-size="11.5" fill="#475569">LLMs never guess facts: they call</text>
+  <text x="660" y="427" font-size="11.5" fill="#475569">these and reason about the results;</text>
+  <text x="660" y="444" font-size="11.5" fill="#475569">errors come back as {"error": ...}</text>
+  <g stroke="#94a3b8" stroke-width="1.2" fill="none" stroke-dasharray="3 3">
+    <line x1="570" y1="199" x2="638" y2="210"/>
+    <line x1="570" y1="309" x2="638" y2="262"/>
+    <line x1="570" y1="419" x2="638" y2="338"/>
+    <line x1="570" y1="509" x2="638" y2="370"/>
+  </g>
+
+  <!-- termination + output -->
+  <rect x="960" y="160" width="210" height="150" rx="12" fill="#fff1f2" stroke="#be123c"/>
+  <text x="1065" y="186" text-anchor="middle" font-size="14" font-weight="700" fill="#881337">Termination (any)</text>
+  <g font-size="12" fill="#881337">
+    <text x="975" y="212">"CASE CLOSED" from the lead</text>
+    <text x="975" y="230">   or the coordinator</text>
+    <text x="975" y="254">MaxMessageTermination(16)</text>
+    <text x="975" y="278">TimeoutTermination(300 s)</text>
+    <text x="975" y="298" fill="#9f1239">stopped early: auto-summary</text>
+  </g>
+  <rect x="960" y="490" width="210" height="78" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="1065" y="516" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">Final case report</text>
+  <text x="1065" y="536" text-anchor="middle" font-size="12" fill="#14532d">+ full conversation log</text>
+  <text x="1065" y="553" text-anchor="middle" font-size="12" fill="#14532d">outputs/logs/*.md, *.json</text>
+  <line x1="890" y1="529" x2="958" y2="529" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- LLM -->
+  <rect x="320" y="690" width="570" height="50" rx="12" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="605" y="712" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">LLM service (shared by all agents): Groq free tier · Gemini · local Ollama</text>
+  <text x="605" y="731" text-anchor="middle" font-size="12" fill="#5b21b6">OpenAIChatCompletionClient · key from .env / Colab Secrets · paced calls · retries</text>
+  <line x1="605" y1="656" x2="605" y2="688" stroke="#6d28d9" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+</svg>
