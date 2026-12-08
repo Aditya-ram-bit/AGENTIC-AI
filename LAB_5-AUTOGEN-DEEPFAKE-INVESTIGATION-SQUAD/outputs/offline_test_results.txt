@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: 
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 30 items
+
+tests/test_squad.py::test_full_investigation_all_five_agents_collaborate PASSED [  3%]
+tests/test_squad.py::test_review_loop_sends_work_back_and_refines PASSED [  6%]
+tests/test_squad.py::test_selector_rules PASSED                          [ 10%]
+tests/test_squad.py::test_incomplete_request_is_closed_by_the_coordinator PASSED [ 13%]
+tests/test_squad.py::test_invalid_requests_are_rejected_before_any_api_call[-empty] PASSED [ 16%]
+tests/test_squad.py::test_invalid_requests_are_rejected_before_any_api_call[   -empty] PASSED [ 20%]
+tests/test_squad.py::test_invalid_requests_are_rejected_before_any_api_call[request_text2-limit] PASSED [ 23%]
+tests/test_squad.py::test_invalid_requests_are_rejected_before_any_api_call[check case_099-does not exist] PASSED [ 26%]
+tests/test_squad.py::test_message_limit_stops_the_chat_and_still_gives_a_final_response PASSED [ 30%]
+tests/test_squad.py::test_tool_error_reaches_the_agent_without_crashing PASSED [ 33%]
+tests/test_squad.py::test_api_errors_are_explained PASSED                [ 36%]
+tests/test_squad.py::test_think_tags_are_removed PASSED                  [ 40%]
+tests/test_squad.py::test_provider_detection_and_missing_key PASSED      [ 43%]
+tests/test_squad.py::test_personas_have_distinct_roles_and_tools PASSED  [ 46%]
+tests/test_squad.py::test_log_file_is_written PASSED                     [ 50%]
+tests/test_tools.py::test_evidence_score_gives_the_right_verdict[case_001-AUTHENTIC MEDIA, MISLEADING CONTEXT] PASSED [ 53%]
+tests/test_tools.py::test_evidence_score_gives_the_right_verdict[case_002-MANIPULATED / EDITED] PASSED [ 56%]
+tests/test_tools.py::test_evidence_score_gives_the_right_verdict[case_003-AI-GENERATED] PASSED [ 60%]
+tests/test_tools.py::test_evidence_score_gives_the_right_verdict[case_004-SYNTHETIC VOICE (DEEPFAKE AUDIO)] PASSED [ 63%]
+tests/test_tools.py::test_metadata_finds_camera_date_and_ai_signature PASSED [ 66%]
+tests/test_tools.py::test_ela_finds_the_pasted_shark_but_not_in_the_original PASSED [ 70%]
+tests/test_tools.py::test_ela_skips_png PASSED                           [ 73%]
+tests/test_tools.py::test_reverse_search_finds_older_copies PASSED       [ 76%]
+tests/test_tools.py::test_audio_report PASSED                            [ 80%]
+tests/test_tools.py::test_tools_return_errors_instead_of_crashing[case_999] PASSED [ 83%]
+tests/test_tools.py::test_tools_return_errors_instead_of_crashing[] PASSED [ 86%]
+tests/test_tools.py::test_tools_return_errors_instead_of_crashing[../../etc] PASSED [ 90%]
+tests/test_tools.py::test_tools_return_errors_instead_of_crashing[drop table cases] PASSED [ 93%]
+tests/test_tools.py::test_tool_signatures_are_visible_to_autogen PASSED  [ 96%]
+tests/test_tools.py::test_custom_case_from_own_image PASSED              [100%]
+
+============================== 30 passed in 2.97s ==============================
