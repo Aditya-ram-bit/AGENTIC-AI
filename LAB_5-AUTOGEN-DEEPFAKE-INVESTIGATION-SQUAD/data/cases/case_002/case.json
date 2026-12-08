@@ -1,0 +1,20 @@
+{
+  "case_id": "case_002",
+  "title": "Shark swimming on a flooded highway",
+  "claim": "A shark was filmed swimming on the coastal highway after last night's cyclone.",
+  "claimed_date": "2026-12-01",
+  "claimed_place": "Coastal Highway 7 (fictional)",
+  "submitted_by": "A local TV newsroom asking whether to air it",
+  "posted_by": {
+    "account": "@storm_chaser_x",
+    "account_age_days": 1900,
+    "followers": 156000,
+    "note": "large account; has posted dramatic weather photos before"
+  },
+  "media": [
+    {
+      "file": "shark_highway.jpg",
+      "type": "image"
+    }
+  ]
+}

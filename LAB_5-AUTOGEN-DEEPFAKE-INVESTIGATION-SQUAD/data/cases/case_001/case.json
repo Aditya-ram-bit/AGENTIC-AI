@@ -1,0 +1,20 @@
+{
+  "case_id": "case_001",
+  "title": "\"Harbourcity floods today\" street photo",
+  "claim": "Photo shows the Harbourcity market street flooded TODAY after this morning's rain.",
+  "claimed_date": "2026-12-08",
+  "claimed_place": "Harbourcity (fictional city)",
+  "submitted_by": "A reader who received it in a neighbourhood WhatsApp group",
+  "posted_by": {
+    "account": "@harbour_updates_live",
+    "account_age_days": 41,
+    "followers": 8200,
+    "note": "posts many unattributed 'breaking' photos"
+  },
+  "media": [
+    {
+      "file": "flood_street.jpg",
+      "type": "image"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "case_003",
+  "title": "\"Building collapse this morning\" photo",
+  "claim": "Photo of an apartment building that collapsed this morning in the city centre.",
+  "claimed_date": "2026-12-05",
+  "claimed_place": "Riverton city centre (fictional)",
+  "submitted_by": "A fact-checking desk; the image is trending with 40,000 shares",
+  "posted_by": {
+    "account": "@riverton_alerts",
+    "account_age_days": 12,
+    "followers": 960,
+    "note": "new account, no other photos, no location details"
+  },
+  "media": [
+    {
+      "file": "building_collapse.png",
+      "type": "image"
+    }
+  ]
+}

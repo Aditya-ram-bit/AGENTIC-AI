@@ -1,0 +1,30 @@
+{
+  "case_id": "case_004",
+  "title": "CEO voice note asking for an urgent transfer",
+  "claim": "Voice note from Nimbus Logistics' CEO asking the finance team to pay a new vendor today.",
+  "claimed_date": "2026-12-07",
+  "claimed_place": "Nimbus Logistics (fictional company)",
+  "submitted_by": "The finance manager of Nimbus Logistics, before making the payment",
+  "posted_by": {
+    "account": "WhatsApp message from an unknown number (+44 ...)",
+    "note": "the number is not in the company directory"
+  },
+  "media": [
+    {
+      "file": "voice_note.ogg",
+      "type": "audio",
+      "available": false,
+      "transcript": "Hi, it's Arjun. I'm in a meeting with the auditors, so I can't talk. Please transfer 48 lakh rupees to the new vendor account I'm sending now. It's urgent and confidential; don't discuss it with anyone until I'm back."
+    }
+  ],
+  "context": "Company calendar: the CEO was on a flight to Singapore at the time the voice note was sent.",
+  "detector_report": {
+    "source": "external audio deepfake detector (SIMULATED values supplied with this lab case)",
+    "synthetic_speech_probability": 0.91,
+    "observations": [
+      "no breathing sounds between sentences",
+      "unnaturally flat pitch (prosody)",
+      "spectral artefacts between 4 and 8 kHz typical of voice-cloning vocoders"
+    ]
+  }
+}
