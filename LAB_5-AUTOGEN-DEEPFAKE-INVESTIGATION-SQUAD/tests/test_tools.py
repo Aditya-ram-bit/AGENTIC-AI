@@ -68,6 +68,7 @@ def test_tool_signatures_are_visible_to_autogen():
 
 def test_custom_case_from_own_image(tmp_path, monkeypatch):
     monkeypatch.setattr(T, "CASES_DIR", tmp_path)
+    monkeypatch.setattr(T, "ELA_DIR", tmp_path / "ela")
     case_id = T.create_custom_case(str(T.LAB_DIR / "data/cases/case_001/flood_street.jpg"), "My flood photo",
                                    "2026-12-08")
     assert case_id == "custom_flood_street"

@@ -204,7 +204,7 @@ def _ela(path: Path, case_id: str) -> dict:
     heat = np.clip(diff * (255.0 / max(1.0, np.percentile(diff, 99.5))), 0, 255).astype(np.uint8)
     out = ELA_DIR / f"{case_id}_{path.stem}_ela.png"
     Image.fromarray(heat).convert("RGB").save(out)
-    result["ela_map"] = out.relative_to(LAB_DIR).as_posix()
+    result["ela_map"] = out.relative_to(LAB_DIR).as_posix() if out.is_relative_to(LAB_DIR) else str(out)
     return result
 
 
@@ -304,7 +304,7 @@ def compute_evidence_score(case_id: str) -> str:
             points = {"AI_GENERATOR_SIGNATURE": 45, "EDITING_SOFTWARE": 20, "OLD_CAPTURE_DATE": 20,
                       "NO_CAMERA_METADATA": 10, "MODIFIED_AFTER_CAPTURE": 5}.get(key, 0)
             if points:
-                add(key, points, flag)
+                add(key, points, flag.split(": ", 1)[-1])
     for media, path in _images(case):
         if path.exists() and path.suffix.lower() in (".jpg", ".jpeg"):
             ela = _ela(path, case["case_id"])
