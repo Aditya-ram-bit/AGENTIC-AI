@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+  </defs>
+  <rect width="1200" height="700" fill="#fff"/>
+  <text x="30" y="40" font-size="23" font-weight="700" fill="#0f172a">Lab 6 · CrewAI Placement Preparation Crew</text>
+  <text x="30" y="64" font-size="14.5" fill="#475569">Same 3 tasks, two processes · inputs {job_post} and {profile} from crew.kickoff(inputs=...) · free Groq API through LiteLLM</text>
+
+  <!-- inputs -->
+  <rect x="30" y="100" width="150" height="86" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="105" y="128" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Inputs</text>
+  <text x="105" y="150" text-anchor="middle" font-size="12" fill="#334155">job_post.txt</text>
+  <text x="105" y="168" text-anchor="middle" font-size="12" fill="#334155">riya_profile.txt</text>
+
+  <!-- sequential lane -->
+  <rect x="210" y="86" width="760" height="260" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+  <text x="228" y="110" font-size="14" font-weight="700" fill="#334155">Process.sequential (Task 3): tasks run in order, each agent does its own task</text>
+  <g font-size="12" fill="#0f172a">
+    <rect x="230" y="130" width="210" height="96" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+    <text x="335" y="155" text-anchor="middle" font-size="14.5" font-weight="700">Job Market Analyst</text>
+    <text x="335" y="176" text-anchor="middle">Task 1: extract the</text>
+    <text x="335" y="193" text-anchor="middle">5 most important skills</text>
+    <text x="335" y="212" text-anchor="middle" fill="#475569">reads {job_post}</text>
+
+    <rect x="490" y="130" width="210" height="96" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+    <text x="595" y="155" text-anchor="middle" font-size="14.5" font-weight="700">Skill Gap Advisor</text>
+    <text x="595" y="176" text-anchor="middle">Task 2: compare with</text>
+    <text x="595" y="193" text-anchor="middle">Riya, gaps by priority</text>
+    <text x="595" y="212" text-anchor="middle" fill="#475569">reads {profile}</text>
+
+    <rect x="750" y="130" width="200" height="96" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+    <text x="850" y="155" text-anchor="middle" font-size="14.5" font-weight="700">Study Plan Coach</text>
+    <text x="850" y="176" text-anchor="middle">Task 3: day-wise</text>
+    <text x="850" y="193" text-anchor="middle">14-day study plan</text>
+    <text x="850" y="212" text-anchor="middle" fill="#475569">output_file</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.6" fill="none">
+    <line x1="180" y1="143" x2="228" y2="170" marker-end="url(#a)"/>
+    <line x1="440" y1="178" x2="488" y2="178" marker-end="url(#a)"/>
+    <line x1="700" y1="178" x2="748" y2="178" marker-end="url(#a)"/>
+  </g>
+  <text x="464" y="250" text-anchor="middle" font-size="11.5" fill="#0369a1">context=[task 1]</text>
+  <text x="724" y="250" text-anchor="middle" font-size="11.5" fill="#0369a1">context=[task 2]</text>
+  <text x="228" y="290" font-size="12.5" fill="#334155">allow_delegation=False · verbose=True · each agent has its own LLM object</text>
+  <text x="228" y="312" font-size="12.5" fill="#334155">3 LLM calls in total (one per agent)</text>
+  <rect x="1000" y="150" width="170" height="56" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="1085" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">riya_plan.md</text>
+  <text x="1085" y="193" text-anchor="middle" font-size="11.5" fill="#14532d">outputs/</text>
+  <line x1="950" y1="178" x2="998" y2="178" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <!-- hierarchical lane -->
+  <rect x="210" y="366" width="760" height="230" rx="14" fill="#fffbeb" stroke="#d97706" stroke-dasharray="6 5"/>
+  <text x="228" y="390" font-size="14" font-weight="700" fill="#92400e">Process.hierarchical (Task 4): the manager receives every task and delegates it</text>
+  <rect x="440" y="404" width="300" height="70" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+  <text x="590" y="430" text-anchor="middle" font-size="15" font-weight="700" fill="#78350f">Placement Officer (manager_agent)</text>
+  <text x="590" y="452" text-anchor="middle" font-size="12" fill="#78350f">chooses the coworker, reviews the answer</text>
+  <g font-size="13" font-weight="600" fill="#0f172a">
+    <rect x="240" y="520" width="190" height="50" rx="10" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="335" y="550" text-anchor="middle">Job Market Analyst</text>
+    <rect x="495" y="520" width="190" height="50" rx="10" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="590" y="550" text-anchor="middle">Skill Gap Advisor</text>
+    <rect x="750" y="520" width="190" height="50" rx="10" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="845" y="550" text-anchor="middle">Study Plan Coach</text>
+  </g>
+  <g stroke="#b45309" stroke-width="1.6" fill="none">
+    <line x1="520" y1="474" x2="370" y2="518" marker-end="url(#d)"/>
+    <line x1="590" y1="474" x2="590" y2="518" marker-end="url(#d)"/>
+    <line x1="660" y1="474" x2="810" y2="518" marker-end="url(#d)"/>
+  </g>
+  <text x="590" y="589" text-anchor="middle" font-size="11.5" fill="#b45309">each orange arrow = the manager's tool delegate_work_to_coworker (seen by step_callback)</text>
+  <text x="754" y="414" font-size="12" fill="#92400e">tasks have no fixed agent:</text>
+  <text x="754" y="430" font-size="12" fill="#92400e">the manager decides who</text>
+  <rect x="1000" y="440" width="170" height="70" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="1085" y="466" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">riya_plan_</text>
+  <text x="1085" y="484" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">hierarchical.md</text>
+  <line x1="740" y1="462" x2="998" y2="474" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="105" y1="186" x2="105" y2="438" stroke="#475569" stroke-width="1.6"/>
+  <line x1="105" y1="438" x2="438" y2="438" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <!-- observability + llm -->
+  <rect x="1000" y="240" width="170" height="176" rx="12" fill="#fff1f2" stroke="#be123c"/>
+  <text x="1085" y="264" text-anchor="middle" font-size="13.5" font-weight="700" fill="#881337">Observability (Task 5)</text>
+  <g font-size="11.5" fill="#881337">
+    <text x="1012" y="288">step_callback: delegations</text>
+    <text x="1012" y="308">task_callback: who finished</text>
+    <text x="1012" y="328">output_log_file:</text>
+    <text x="1012" y="344">   outputs/crew_log.txt</text>
+    <text x="1012" y="364">crew.usage_metrics +</text>
+    <text x="1012" y="380">   tokens per agent</text>
+    <text x="1012" y="400">run_*.json, comparison</text>
+  </g>
+  <rect x="210" y="616" width="760" height="60" rx="12" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="590" y="641" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">LLM: Groq free API (llama-3.3-70b-versatile) via LiteLLM · or Gemini · or local Ollama llama3.2</text>
+  <text x="590" y="662" text-anchor="middle" font-size="12" fill="#5b21b6">key in .env (never on GitHub) · max_rpm=20 · automatic retries on rate limits · temperature 0.3</text>
+</svg>

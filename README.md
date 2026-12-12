@@ -16,6 +16,7 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 | 3 | Creating a FastAPI Service with Custom Actions and an OpenAPI Specification | [`LAB_3-FASTAPI-DATASCIENCE`](LAB_3-FASTAPI-DATASCIENCE/README.md) | Movie recommendation API: FastAPI, Swagger UI/ReDoc, OpenAPI 3.1, pandas, **ML** (TF-IDF + collaborative filtering), 36 tests, evaluation (hit rate @ 10) |
 | 4 | Building a Semantic Kernel Service Wrapper with Function Chains | [`LAB_4-SEMANTIC-KERNEL-FUNCTION-CHAINS`](LAB_4-SEMANTIC-KERNEL-FUNCTION-CHAINS/README.md) | Automated EDA: 6 Semantic Kernel plugins, service wrapper, 4 function chains (load → profile → clean → statistics → insights → report), SK filter, 64 tests, **connected to Lab 3** (EDA endpoints in the Lab 3 API), optional local LLM |
 | 5 | Building an AutoGen Multi-Agent System with Group Chat Collaboration | [`LAB_5-AUTOGEN-DEEPFAKE-INVESTIGATION-SQUAD`](LAB_5-AUTOGEN-DEEPFAKE-INVESTIGATION-SQUAD/README.md) | Media Forensics & Deepfake Investigation Squad: 5 AutoGen agents in a SelectorGroupChat, real forensic tools (EXIF, ELA, perceptual hash), reviewer feedback loop, termination conditions, free Groq/Gemini/Ollama |
+| 6 | Implementing CrewAI Role-Based Agents with Task Coordination | [`Lab6`](Lab6/README.md) | Placement Preparation Crew: 3 role-based CrewAI agents + a Placement Officer manager, context chaining, sequential vs hierarchical process, step/task callbacks, log file, usage metrics, report PDF builder, free Groq API |
 
 ## Learner-centric activities (LCA)
 
@@ -38,6 +39,7 @@ AGENTIC-AI/
 ├── LAB_3-FASTAPI-DATASCIENCE/          ← Lab 3 (FastAPI movie recommendation API)
 ├── LAB_4-SEMANTIC-KERNEL-FUNCTION-CHAINS/  ← Lab 4 (Semantic Kernel automated EDA, connected to Lab 3)
 ├── LAB_5-AUTOGEN-DEEPFAKE-INVESTIGATION-SQUAD/  ← Lab 5 (AutoGen multi-agent group chat)
+├── Lab6/                               ← Lab 6 (CrewAI placement preparation crew)
 └── LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/   ← LCA Activity 2
 ```
 
@@ -59,6 +61,7 @@ have a **Google Colab notebook**. API keys are read from Colab Secrets, environm
 | Lab 3 | none: runs locally with free open-source libraries | – |
 | Lab 4 | none (optional AI step: a free local model with Ollama) | – |
 | Lab 5 | Groq free tier (or Gemini free tier, or local Ollama) | `GROQ_API_KEY` |
+| Lab 6 | Groq free tier instead of local Ollama (Ollama and Gemini still work) | `GROQ_API_KEY` |
 
 ## Security
 
