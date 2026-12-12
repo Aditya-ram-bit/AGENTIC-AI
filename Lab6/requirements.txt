@@ -1,0 +1,4 @@
+# Lab 6 - CrewAI Placement Preparation Crew (tested with Python 3.12 and CrewAI 1.15.52)
+crewai[litellm]>=1.15.52,<1.16   # CrewAI + LiteLLM (LiteLLM is how CrewAI talks to Groq)
+reportlab>=4.0                   # builds Lab6_Report.pdf (make_report.py)
+pytest>=8.0                      # offline tests (tests/)

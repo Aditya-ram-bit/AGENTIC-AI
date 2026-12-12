@@ -1,0 +1,36 @@
+Job title: Data Analyst - Graduate Programme 2027
+Company: BrightCart Retail Analytics (fictional company, used for this lab)
+Location: Gurugram, India (hybrid, 3 days in office)
+Experience: Freshers / 0-1 year
+
+About the role
+BrightCart runs 140 grocery and fashion stores and an online shop. Our analytics team turns
+sales, customer and inventory data into decisions for store managers and the marketing team.
+As a Graduate Data Analyst you will answer business questions with data and present your
+findings to non-technical colleagues.
+
+What you will do
+- Write SQL queries on our sales database (joins across orders, customers and products,
+  CTEs, window functions for running totals and rankings).
+- Build and maintain Power BI (or Tableau) dashboards for weekly sales and stock reports.
+- Clean and explore raw data in Python (pandas) before analysis.
+- Analyse marketing campaigns and A/B tests and explain whether the results are significant.
+- Use Excel for quick analysis: pivot tables, XLOOKUP, conditional formatting, simple charts.
+- Present insights clearly to store managers in short slide decks and written summaries.
+
+Must have
+- Strong SQL: joins, GROUP BY / HAVING, subqueries, CTEs, window functions.
+- A BI tool: Power BI or Tableau (DAX basics is a plus).
+- Python for data analysis: pandas, basic visualisation (matplotlib or seaborn).
+- Statistics: descriptive statistics, hypothesis testing, A/B testing basics.
+- Excel: pivot tables, lookup functions, data cleaning.
+- Clear communication and data storytelling.
+
+Nice to have
+- Understanding of retail KPIs (sales per store, basket size, conversion rate, stock turnover).
+- Git / GitHub for version control.
+- A portfolio project with a public dashboard or analysis notebook.
+
+Selection process
+Online SQL + Excel test, a case-study round (analyse a dataset and present in 15 minutes),
+then an HR interview.

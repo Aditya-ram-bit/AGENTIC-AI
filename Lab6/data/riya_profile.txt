@@ -1,0 +1,19 @@
+Name: Riya (final-year B.Sc. student)
+Target: Data Analyst role in campus placements
+Time to prepare: 2 weeks, about 3 hours on weekdays and 5 hours on Saturday and Sunday
+Tools available: her own laptop, free software and free online resources only
+
+What Riya already knows
+- Python basics: variables, loops, functions, lists and dictionaries. Has opened a CSV with
+  pandas once in class but has not cleaned or analysed a real dataset.
+- SQL basics: SELECT, WHERE, ORDER BY, GROUP BY with COUNT/SUM/AVG on one table.
+  Has never written a JOIN, a subquery, a CTE or a window function.
+- Excel: comfortable with formulas (SUM, AVERAGE, IF), sorting, filtering and basic charts.
+  Has not used pivot tables or XLOOKUP.
+
+What Riya has not done yet
+- Never used Power BI or Tableau.
+- Statistics only from a first-year course (mean, median, standard deviation); has not done
+  hypothesis testing or A/B testing.
+- No portfolio project and no GitHub profile.
+- Gets nervous when presenting; has never explained an analysis to a business audience.
