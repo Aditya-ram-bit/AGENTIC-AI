@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- 
+rootdir: 
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.14.10, anyio-4.16.0
+collecting ... collected 21 items
+tests/test_lab6.py::test_three_agents_have_role_goal_backstory_and_settings PASSED [  4%]
+tests/test_lab6.py::test_manager_can_delegate PASSED                     [  9%]
+tests/test_lab6.py::test_tasks_chain_with_context_and_save_the_plan PASSED [ 14%]
+tests/test_lab6.py::test_hierarchical_tasks_leave_the_choice_to_the_manager PASSED [ 19%]
+tests/test_lab6.py::test_design_table_has_agents_manager_and_context PASSED [ 23%]
+tests/test_lab6.py::test_groq_model_is_chosen_from_the_key_s_list PASSED [ 28%]
+tests/test_lab6.py::test_sequential_run PASSED                           [ 33%]
+tests/test_lab6.py::test_hierarchical_run_manager_delegates_every_task PASSED [ 38%]
+tests/test_lab6.py::test_main_runs_both_and_prints_the_comparison PASSED [ 42%]
+tests/test_lab6.py::test_design_command_needs_no_key PASSED              [ 47%]
+tests/test_lab6.py::test_missing_key_gives_a_clear_message PASSED        [ 52%]
+tests/test_lab6.py::test_placeholder_key_is_ignored PASSED               [ 57%]
+tests/test_lab6.py::test_invalid_key_is_reported_when_listing_models PASSED [ 61%]
+tests/test_lab6.py::test_invalid_key_during_a_run_is_saved_as_failed PASSED [ 66%]
+tests/test_lab6.py::test_friendly_error_messages PASSED                  [ 71%]
+tests/test_lab6.py::test_ollama_and_gemini_settings PASSED               [ 76%]
+tests/test_lab6.py::test_plan_without_fences_is_kept PASSED              [ 80%]
+tests/test_report.py::test_plan_checks PASSED                            [ 85%]
+tests/test_report.py::test_report_comparison_and_zip PASSED              [ 90%]
+tests/test_report.py::test_your_own_comparison_is_kept PASSED            [ 95%]
+tests/test_report.py::test_no_runs_yet PASSED                            [100%]
+============================= 21 passed in 22.87s ==============================
