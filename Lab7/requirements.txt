@@ -1,0 +1,4 @@
+# Lab 7 - behavior tree for a campus delivery robot (tested with Python 3.12, py_trees 2.6.0)
+py_trees>=2.3,<3    # the behavior tree library
+pydot>=3.0          # optional: tree images with render_dot_tree (also needs Graphviz installed)
+pytest>=8.0         # tests (tests/)
