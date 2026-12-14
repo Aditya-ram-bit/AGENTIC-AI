@@ -24,6 +24,7 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 | # | Activity | Folder | Key topics |
 |---|----------|--------|------------|
 | 2 | Build Your Own Intelligent AI Agent Using a Free API | [`LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING`](LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/README.md) | Groq (free), function calling with JSON schemas, native functions, Semantic Kernel, agent testing |
+| 4 | Design a Safe Robot Brain (Unit 4, no code) | [`LCA_ACTIVITY_4-SAFE-ROBOT-BRAIN`](LCA_ACTIVITY_4-SAFE-ROBOT-BRAIN/README.md) | Canteen Order Robot: back-chaining, behaviour tree (3 selectors, 3 sequences, 7 conditions, 10 actions), execution traces, guardrails, control barrier h(x), assistant tools · PDF submission |
 
 Labs 1–2 and LCA Activity 2 share one theme, helping college students with their studies (🎓 StudyBuddy →
 Student Performance Agent). Lab 3 is a movie recommendation system, chosen from the lab's list of applications;
@@ -42,7 +43,8 @@ AGENTIC-AI/
 ├── LAB_5-AUTOGEN-DEEPFAKE-INVESTIGATION-SQUAD/  ← Lab 5 (AutoGen multi-agent group chat)
 ├── Lab6/                               ← Lab 6 (CrewAI placement preparation crew)
 ├── Lab7/                               ← Lab 7 (py_trees behavior tree: campus delivery robot)
-└── LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/   ← LCA Activity 2
+├── LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/   ← LCA Activity 2
+└── LCA_ACTIVITY_4-SAFE-ROBOT-BRAIN/            ← LCA Activity 4 (behaviour tree design, PDF)
 ```
 
 Labs 1 and 2 were first submitted in their own repositories, which are still available:
