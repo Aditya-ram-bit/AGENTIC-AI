@@ -1,0 +1,403 @@
+====================================================================================================
+ Scenario e) Extra: battery runs low during the delivery  |  start battery 35%  |  blocked routes none  |  events none
+ Expected: recharge interrupts the delivery, then it resumes with the parcel
+ Run by root on vm | 2026-12-15 01:41:57 | 0.5 s per tick
+====================================================================================================
+tick  1 | root RUNNING | battery  34% | Office           | parcel waiting       | route A | obstacle no  | doing: PickParcel  (driving to the office, now at Office)
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 35%
+        --> GoToDock [-]
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [*] -- driving to the office, now at Office
+        -^- Try up to 3 routes [-]
+            {-} Drive to room 204 [-]
+                [o] Clear path or re-route [-]
+                    --> PathClear [-]
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [-]
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  2 | root RUNNING | battery  29% | Route A (1/4)    | parcel carried       | route A | obstacle no  | doing: MoveToDestination  (moving, now at Route A (1/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 34%
+        --> GoToDock [-]
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- picked up the parcel at the office
+        -^- Try up to 3 routes [*] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [*]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [*] -- moving, now at Route A (1/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  3 | root RUNNING | battery  24% | Route A (2/4)    | parcel carried       | route A | obstacle no  | doing: MoveToDestination  (moving, now at Route A (2/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 29%
+        --> GoToDock [-]
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- picked up the parcel at the office
+        -^- Try up to 3 routes [*] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [*]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [*] -- moving, now at Route A (2/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  4 | root RUNNING | battery  19% | Route A (3/4)    | parcel carried       | route A | obstacle no  | doing: MoveToDestination  (moving, now at Route A (3/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 24%
+        --> GoToDock [-]
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- picked up the parcel at the office
+        -^- Try up to 3 routes [*] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [*]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [*] -- moving, now at Route A (3/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  5 | root RUNNING | battery  18% | Route A (1/4)    | parcel carried       | route A | obstacle no  | doing: GoToDock  (driving to the dock, now at Route A (1/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [*]
+        -^- Battery low? [✓] -- failure -> success
+            --> BatteryOK [✕] -- battery 19%
+        --> GoToDock [*] -- driving to the dock, now at Route A (1/4)
+    {-} Deliver parcel [-]
+        --> ParcelAvailable [-] -- parcel waiting
+        --> PickParcel [-] -- picked up the parcel at the office
+        -^- Try up to 3 routes [-] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [-]
+                [o] Clear path or re-route [-]
+                    --> PathClear [-] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [-] -- moving, now at Route A (3/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  6 | root RUNNING | battery  17% | Dock             | parcel carried       | route A | obstacle no  | doing: GoToDock  (driving to the dock, now at Dock)
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [*]
+        -^- Battery low? [✓] -- failure -> success
+            --> BatteryOK [✕] -- battery 18%
+        --> GoToDock [*] -- driving to the dock, now at Dock
+    {-} Deliver parcel [-]
+        --> ParcelAvailable [-] -- parcel waiting
+        --> PickParcel [-] -- picked up the parcel at the office
+        -^- Try up to 3 routes [-] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [-]
+                [o] Clear path or re-route [-]
+                    --> PathClear [-] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [-] -- moving, now at Route A (3/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  7 | root RUNNING | battery  47% | Dock             | parcel carried       | route A | obstacle no  | doing: GoToDock  (charging 47%)
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [*]
+        -^- Battery low? [✓] -- failure -> success
+            --> BatteryOK [✕] -- battery 17%
+        --> GoToDock [*] -- charging 47%
+    {-} Deliver parcel [-]
+        --> ParcelAvailable [-] -- parcel waiting
+        --> PickParcel [-] -- picked up the parcel at the office
+        -^- Try up to 3 routes [-] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [-]
+                [o] Clear path or re-route [-]
+                    --> PathClear [-] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [-] -- moving, now at Route A (3/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  8 | root RUNNING | battery  77% | Dock             | parcel carried       | route A | obstacle no  | doing: GoToDock  (charging 77%)
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [*]
+        -^- Battery low? [✓] -- failure -> success
+            --> BatteryOK [✕] -- battery 47% (charging)
+        --> GoToDock [*] -- charging 77%
+    {-} Deliver parcel [-]
+        --> ParcelAvailable [-] -- parcel waiting
+        --> PickParcel [-] -- picked up the parcel at the office
+        -^- Try up to 3 routes [-] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [-]
+                [o] Clear path or re-route [-]
+                    --> PathClear [-] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [-] -- moving, now at Route A (3/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick  9 | root SUCCESS | battery 100% | Dock             | parcel carried       | route A | obstacle no  | doing: GoToDock  (battery full (100%))
+[o] Campus Delivery Robot [✓]
+    [-] Recharge if battery low [✓]
+        -^- Battery low? [✓] -- failure -> success
+            --> BatteryOK [✕] -- battery 77% (charging)
+        --> GoToDock [✓] -- battery full (100%)
+    {-} Deliver parcel [-]
+        --> ParcelAvailable [-] -- parcel waiting
+        --> PickParcel [-] -- picked up the parcel at the office
+        -^- Try up to 3 routes [-] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [-]
+                [o] Clear path or re-route [-]
+                    --> PathClear [-] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [-] -- moving, now at Route A (3/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick 10 | root RUNNING | battery  95% | Office           | parcel carried       | route A | obstacle no  | doing: MoveToDestination  (moving, now at Office)
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 100%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [*] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [*]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [*] -- moving, now at Office
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick 11 | root RUNNING | battery  90% | Route A (1/4)    | parcel carried       | route A | obstacle no  | doing: MoveToDestination  (moving, now at Route A (1/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 95%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [*] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [*]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [*] -- moving, now at Route A (1/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick 12 | root RUNNING | battery  85% | Route A (2/4)    | parcel carried       | route A | obstacle no  | doing: MoveToDestination  (moving, now at Route A (2/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 90%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [*] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [*]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [*] -- moving, now at Route A (2/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick 13 | root RUNNING | battery  80% | Route A (3/4)    | parcel carried       | route A | obstacle no  | doing: MoveToDestination  (moving, now at Route A (3/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 85%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [*] -- running [status: 0 failure from 3]
+            {-} Drive to room 204 [*]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [*] -- moving, now at Route A (3/4)
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle at dock [-]
+
+tick 14 | root RUNNING | battery  75% | Staff room 204   | parcel delivered     | route A | obstacle no  | doing: ReturnToDock  (job done at Staff room 204, turning back to the dock)
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 80%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [✓] -- succeeded [status: 0 failure from 3]
+            {-} Drive to room 204 [✓]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [✓] -- arrived at Staff room 204
+        --> DeliverParcel [✓] -- parcel delivered to Staff room 204
+        --> ReturnToDock [*] -- job done at Staff room 204, turning back to the dock
+    --> Idle at dock [-]
+
+tick 15 | root RUNNING | battery  74% | Route A (2/4)    | parcel delivered     | route A | obstacle no  | doing: ReturnToDock  (returning, now at Route A (2/4))
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 75%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [✓] -- succeeded [status: 0 failure from 3]
+            {-} Drive to room 204 [✓]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [✓] -- arrived at Staff room 204
+        --> DeliverParcel [✓] -- parcel delivered to Staff room 204
+        --> ReturnToDock [*] -- returning, now at Route A (2/4)
+    --> Idle at dock [-]
+
+tick 16 | root RUNNING | battery  73% | Office           | parcel delivered     | route A | obstacle no  | doing: ReturnToDock  (returning, now at Office)
+[o] Campus Delivery Robot [*]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 74%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [*]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [✓] -- succeeded [status: 0 failure from 3]
+            {-} Drive to room 204 [✓]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [✓] -- arrived at Staff room 204
+        --> DeliverParcel [✓] -- parcel delivered to Staff room 204
+        --> ReturnToDock [*] -- returning, now at Office
+    --> Idle at dock [-]
+
+tick 17 | root SUCCESS | battery  72% | Dock             | parcel delivered     | route A | obstacle no  | doing: ReturnToDock  (returning, now at Dock)
+[o] Campus Delivery Robot [✓]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 73%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [✓]
+        --> ParcelAvailable [✓] -- parcel carried
+        --> PickParcel [✓] -- parcel already on board
+        -^- Try up to 3 routes [✓] -- succeeded [status: 0 failure from 3]
+            {-} Drive to room 204 [✓]
+                [o] Clear path or re-route [✓]
+                    --> PathClear [✓] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [✓] -- arrived at Staff room 204
+        --> DeliverParcel [✓] -- parcel delivered to Staff room 204
+        --> ReturnToDock [✓] -- returning, now at Dock
+    --> Idle at dock [-]
+
+tick 18 | root SUCCESS | battery  72% | Dock             | parcel delivered     | route A | obstacle no  | doing: Idle at dock  (at the dock)
+[o] Campus Delivery Robot [✓]
+    [-] Recharge if battery low [✕]
+        -^- Battery low? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 72%
+        --> GoToDock [-] -- battery full (100%)
+    {-} Deliver parcel [✕]
+        --> ParcelAvailable [✕] -- parcel delivered
+        --> PickParcel [-] -- parcel already on board
+        -^- Try up to 3 routes [-] -- succeeded [status: 0 failure from 3]
+            {-} Drive to room 204 [-]
+                [o] Clear path or re-route [-]
+                    --> PathClear [-] -- route A clear
+                    -^- Wait max 3 ticks [-]
+                        --> WaitForObstacleToClear [-]
+                    --> TakeAnotherRoute [-]
+                --> MoveToDestination [-] -- arrived at Staff room 204
+        --> DeliverParcel [-] -- parcel delivered to Staff room 204
+        --> ReturnToDock [-] -- returning, now at Dock
+    --> Idle at dock [✓] -- at the dock
+
+----------------------------------------------------------------------------------------------------
+ RESULT e): parcel delivered, robot at Dock, battery 72%, job finished at tick 17, routes tried ['A']
+Blackboard Data
+    /battery       : 72
+    /blocked_routes: []
+    /charging      : False
+    /distance      : 0
+    /obstacle      : False
+    /parcel        : delivered
+    /position      : Dock
+    /route         : A
+    /tried_routes  : ['A']
+
+ Blackboard keys written during this run (from the py_trees activity stream):
+   battery         <- GoToDock, MoveToDestination, PickParcel, ReturnToDock
+   charging        <- GoToDock
+   distance        <- GoToDock, MoveToDestination, PickParcel, ReturnToDock
+   obstacle        <- Sensors
+   parcel          <- DeliverParcel, PickParcel
+   position        <- GoToDock, MoveToDestination, PickParcel, ReturnToDock

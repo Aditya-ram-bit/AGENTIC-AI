@@ -1,0 +1,19 @@
+[o] Campus Delivery Robot
+    [-] Recharge if battery low
+        -^- Battery low?
+            --> BatteryOK
+        --> GoToDock
+    {-} Deliver parcel
+        --> ParcelAvailable
+        --> PickParcel
+        -^- Try up to 3 routes
+            {-} Drive to room 204
+                [o] Clear path or re-route
+                    --> PathClear
+                    -^- Wait max 3 ticks
+                        --> WaitForObstacleToClear
+                    --> TakeAnotherRoute
+                --> MoveToDestination
+        --> DeliverParcel
+        --> ReturnToDock
+    --> Idle at dock

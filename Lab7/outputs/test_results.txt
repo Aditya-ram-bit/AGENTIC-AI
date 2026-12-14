@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- 
+testpaths: tests
+collecting ... collected 17 items
+
+tests/test_lab7.py::test_root_is_a_selector_without_memory_with_recharge_first PASSED [  5%]
+tests/test_lab7.py::test_delivery_is_a_sequence_with_the_five_steps PASSED [ 11%]
+tests/test_lab7.py::test_all_required_behaviour_classes_exist_and_extend_behaviour PASSED [ 17%]
+tests/test_lab7.py::test_three_decorators PASSED                         [ 23%]
+tests/test_lab7.py::test_behaviours_declare_their_blackboard_keys PASSED [ 29%]
+tests/test_lab7.py::test_conditions_read_only_and_never_run PASSED       [ 35%]
+tests/test_lab7.py::test_the_four_lab_values_are_on_the_blackboard_and_written_by_behaviours PASSED [ 41%]
+tests/test_lab7.py::test_move_runs_for_several_ticks_and_uses_battery_each_tick PASSED [ 47%]
+tests/test_lab7.py::test_tree_is_printed_after_every_tick PASSED         [ 52%]
+tests/test_lab7.py::test_tree_images PASSED                              [ 58%]
+tests/test_lab7.py::test_a_normal_delivery PASSED                        [ 64%]
+tests/test_lab7.py::test_b_low_battery_recharges_before_anything_else PASSED [ 70%]
+tests/test_lab7.py::test_c_obstacle_waits_then_takes_another_route PASSED [ 76%]
+tests/test_lab7.py::test_d_obstacle_clears_robot_keeps_its_route PASSED  [ 82%]
+tests/test_lab7.py::test_e_recharge_interrupts_the_delivery_and_it_resumes PASSED [ 88%]
+tests/test_lab7.py::test_f_every_route_blocked_gives_up_safely PASSED    [ 94%]
+tests/test_lab7.py::test_unknown_scenario PASSED                         [100%]
+
+============================== 17 passed in 6.01s ==============================

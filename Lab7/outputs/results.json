@@ -1,0 +1,1201 @@
+[
+  {
+    "scenario": "a",
+    "title": "Normal delivery",
+    "expected": "picks up, drives route A, delivers, returns to the dock",
+    "start_battery": 100,
+    "finished_at_tick": 8,
+    "ticks_run": 9,
+    "final_parcel": "delivered",
+    "final_position": "Dock",
+    "final_battery": 76,
+    "routes_tried": [
+      "A"
+    ],
+    "recharged": false,
+    "waited_ticks": 0,
+    "blackboard_writers": {
+      "battery": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "distance": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "obstacle": [
+        "Sensors"
+      ],
+      "parcel": [
+        "DeliverParcel",
+        "PickParcel"
+      ],
+      "position": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ]
+    },
+    "ticks": [
+      {
+        "tick": 1,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "PickParcel",
+        "message": "driving to the office, now at Office"
+      },
+      {
+        "tick": 2,
+        "root": "RUNNING",
+        "battery": 94,
+        "position": "Route A (1/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (1/4)"
+      },
+      {
+        "tick": 3,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (2/4)"
+      },
+      {
+        "tick": 4,
+        "root": "RUNNING",
+        "battery": 84,
+        "position": "Route A (3/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (3/4)"
+      },
+      {
+        "tick": 5,
+        "root": "RUNNING",
+        "battery": 79,
+        "position": "Staff room 204",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "job done at Staff room 204, turning back to the dock"
+      },
+      {
+        "tick": 6,
+        "root": "RUNNING",
+        "battery": 78,
+        "position": "Route A (2/4)",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Route A (2/4)"
+      },
+      {
+        "tick": 7,
+        "root": "RUNNING",
+        "battery": 77,
+        "position": "Office",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Office"
+      },
+      {
+        "tick": 8,
+        "root": "SUCCESS",
+        "battery": 76,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Dock"
+      },
+      {
+        "tick": 9,
+        "root": "SUCCESS",
+        "battery": 76,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "Idle at dock",
+        "message": "at the dock"
+      }
+    ]
+  },
+  {
+    "scenario": "b",
+    "title": "Low battery at the start",
+    "expected": "recharges to 100% first, then delivers",
+    "start_battery": 15,
+    "finished_at_tick": 11,
+    "ticks_run": 12,
+    "final_parcel": "delivered",
+    "final_position": "Dock",
+    "final_battery": 76,
+    "routes_tried": [
+      "A"
+    ],
+    "recharged": true,
+    "waited_ticks": 0,
+    "blackboard_writers": {
+      "battery": [
+        "GoToDock",
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "charging": [
+        "GoToDock"
+      ],
+      "distance": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "obstacle": [
+        "Sensors"
+      ],
+      "parcel": [
+        "DeliverParcel",
+        "PickParcel"
+      ],
+      "position": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ]
+    },
+    "ticks": [
+      {
+        "tick": 1,
+        "root": "RUNNING",
+        "battery": 45,
+        "position": "Dock",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "charging 45%"
+      },
+      {
+        "tick": 2,
+        "root": "RUNNING",
+        "battery": 75,
+        "position": "Dock",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "charging 75%"
+      },
+      {
+        "tick": 3,
+        "root": "SUCCESS",
+        "battery": 100,
+        "position": "Dock",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "battery full (100%)"
+      },
+      {
+        "tick": 4,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "PickParcel",
+        "message": "driving to the office, now at Office"
+      },
+      {
+        "tick": 5,
+        "root": "RUNNING",
+        "battery": 94,
+        "position": "Route A (1/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (1/4)"
+      },
+      {
+        "tick": 6,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (2/4)"
+      },
+      {
+        "tick": 7,
+        "root": "RUNNING",
+        "battery": 84,
+        "position": "Route A (3/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (3/4)"
+      },
+      {
+        "tick": 8,
+        "root": "RUNNING",
+        "battery": 79,
+        "position": "Staff room 204",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "job done at Staff room 204, turning back to the dock"
+      },
+      {
+        "tick": 9,
+        "root": "RUNNING",
+        "battery": 78,
+        "position": "Route A (2/4)",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Route A (2/4)"
+      },
+      {
+        "tick": 10,
+        "root": "RUNNING",
+        "battery": 77,
+        "position": "Office",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Office"
+      },
+      {
+        "tick": 11,
+        "root": "SUCCESS",
+        "battery": 76,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Dock"
+      },
+      {
+        "tick": 12,
+        "root": "SUCCESS",
+        "battery": 76,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "Idle at dock",
+        "message": "at the dock"
+      }
+    ]
+  },
+  {
+    "scenario": "c",
+    "title": "Obstacle on the path",
+    "expected": "stops, waits 3 ticks, takes route B, delivers",
+    "start_battery": 100,
+    "finished_at_tick": 17,
+    "ticks_run": 18,
+    "final_parcel": "delivered",
+    "final_position": "Dock",
+    "final_battery": 55,
+    "routes_tried": [
+      "A",
+      "B"
+    ],
+    "recharged": false,
+    "waited_ticks": 3,
+    "blackboard_writers": {
+      "battery": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "blocked_routes": [
+        "Sensors"
+      ],
+      "distance": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock",
+        "TakeAnotherRoute"
+      ],
+      "obstacle": [
+        "Sensors",
+        "TakeAnotherRoute"
+      ],
+      "parcel": [
+        "DeliverParcel",
+        "PickParcel"
+      ],
+      "position": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock",
+        "TakeAnotherRoute"
+      ],
+      "route": [
+        "TakeAnotherRoute"
+      ],
+      "tried_routes": [
+        "TakeAnotherRoute"
+      ]
+    },
+    "ticks": [
+      {
+        "tick": 1,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "PickParcel",
+        "message": "driving to the office, now at Office"
+      },
+      {
+        "tick": 2,
+        "root": "RUNNING",
+        "battery": 94,
+        "position": "Route A (1/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (1/4)"
+      },
+      {
+        "tick": 3,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (2/4)"
+      },
+      {
+        "tick": 4,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "MoveToDestination",
+        "message": "obstacle on route A, stopped at Route A (2/4)"
+      },
+      {
+        "tick": 5,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route A to clear"
+      },
+      {
+        "tick": 6,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route A to clear"
+      },
+      {
+        "tick": 7,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route A to clear"
+      },
+      {
+        "tick": 8,
+        "root": "RUNNING",
+        "battery": 84,
+        "position": "Route B (1/6)",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route B (1/6)"
+      },
+      {
+        "tick": 9,
+        "root": "RUNNING",
+        "battery": 79,
+        "position": "Route B (2/6)",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route B (2/6)"
+      },
+      {
+        "tick": 10,
+        "root": "RUNNING",
+        "battery": 74,
+        "position": "Route B (3/6)",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route B (3/6)"
+      },
+      {
+        "tick": 11,
+        "root": "RUNNING",
+        "battery": 69,
+        "position": "Route B (4/6)",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route B (4/6)"
+      },
+      {
+        "tick": 12,
+        "root": "RUNNING",
+        "battery": 64,
+        "position": "Route B (5/6)",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route B (5/6)"
+      },
+      {
+        "tick": 13,
+        "root": "RUNNING",
+        "battery": 59,
+        "position": "Staff room 204",
+        "parcel": "delivered",
+        "route": "B",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "job done at Staff room 204, turning back to the dock"
+      },
+      {
+        "tick": 14,
+        "root": "RUNNING",
+        "battery": 58,
+        "position": "Route B (4/6)",
+        "parcel": "delivered",
+        "route": "B",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Route B (4/6)"
+      },
+      {
+        "tick": 15,
+        "root": "RUNNING",
+        "battery": 57,
+        "position": "Route B (2/6)",
+        "parcel": "delivered",
+        "route": "B",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Route B (2/6)"
+      },
+      {
+        "tick": 16,
+        "root": "RUNNING",
+        "battery": 56,
+        "position": "Office",
+        "parcel": "delivered",
+        "route": "B",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Office"
+      },
+      {
+        "tick": 17,
+        "root": "SUCCESS",
+        "battery": 55,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "B",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Dock"
+      },
+      {
+        "tick": 18,
+        "root": "SUCCESS",
+        "battery": 55,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "B",
+        "obstacle": false,
+        "doing": "Idle at dock",
+        "message": "at the dock"
+      }
+    ]
+  },
+  {
+    "scenario": "d",
+    "title": "Extra: obstacle clears while waiting",
+    "expected": "stops, waits, continues on route A when the path is clear",
+    "start_battery": 100,
+    "finished_at_tick": 10,
+    "ticks_run": 11,
+    "final_parcel": "delivered",
+    "final_position": "Dock",
+    "final_battery": 76,
+    "routes_tried": [
+      "A"
+    ],
+    "recharged": false,
+    "waited_ticks": 1,
+    "blackboard_writers": {
+      "battery": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "blocked_routes": [
+        "Sensors"
+      ],
+      "distance": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "obstacle": [
+        "Sensors"
+      ],
+      "parcel": [
+        "DeliverParcel",
+        "PickParcel"
+      ],
+      "position": [
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ]
+    },
+    "ticks": [
+      {
+        "tick": 1,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "PickParcel",
+        "message": "driving to the office, now at Office"
+      },
+      {
+        "tick": 2,
+        "root": "RUNNING",
+        "battery": 94,
+        "position": "Route A (1/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (1/4)"
+      },
+      {
+        "tick": 3,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (2/4)"
+      },
+      {
+        "tick": 4,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "MoveToDestination",
+        "message": "obstacle on route A, stopped at Route A (2/4)"
+      },
+      {
+        "tick": 5,
+        "root": "RUNNING",
+        "battery": 89,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route A to clear"
+      },
+      {
+        "tick": 6,
+        "root": "RUNNING",
+        "battery": 84,
+        "position": "Route A (3/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (3/4)"
+      },
+      {
+        "tick": 7,
+        "root": "RUNNING",
+        "battery": 79,
+        "position": "Staff room 204",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "job done at Staff room 204, turning back to the dock"
+      },
+      {
+        "tick": 8,
+        "root": "RUNNING",
+        "battery": 78,
+        "position": "Route A (2/4)",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Route A (2/4)"
+      },
+      {
+        "tick": 9,
+        "root": "RUNNING",
+        "battery": 77,
+        "position": "Office",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Office"
+      },
+      {
+        "tick": 10,
+        "root": "SUCCESS",
+        "battery": 76,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Dock"
+      },
+      {
+        "tick": 11,
+        "root": "SUCCESS",
+        "battery": 76,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "Idle at dock",
+        "message": "at the dock"
+      }
+    ]
+  },
+  {
+    "scenario": "e",
+    "title": "Extra: battery runs low during the delivery",
+    "expected": "recharge interrupts the delivery, then it resumes with the parcel",
+    "start_battery": 35,
+    "finished_at_tick": 17,
+    "ticks_run": 18,
+    "final_parcel": "delivered",
+    "final_position": "Dock",
+    "final_battery": 72,
+    "routes_tried": [
+      "A"
+    ],
+    "recharged": true,
+    "waited_ticks": 0,
+    "blackboard_writers": {
+      "battery": [
+        "GoToDock",
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "charging": [
+        "GoToDock"
+      ],
+      "distance": [
+        "GoToDock",
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ],
+      "obstacle": [
+        "Sensors"
+      ],
+      "parcel": [
+        "DeliverParcel",
+        "PickParcel"
+      ],
+      "position": [
+        "GoToDock",
+        "MoveToDestination",
+        "PickParcel",
+        "ReturnToDock"
+      ]
+    },
+    "ticks": [
+      {
+        "tick": 1,
+        "root": "RUNNING",
+        "battery": 34,
+        "position": "Office",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": false,
+        "doing": "PickParcel",
+        "message": "driving to the office, now at Office"
+      },
+      {
+        "tick": 2,
+        "root": "RUNNING",
+        "battery": 29,
+        "position": "Route A (1/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (1/4)"
+      },
+      {
+        "tick": 3,
+        "root": "RUNNING",
+        "battery": 24,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (2/4)"
+      },
+      {
+        "tick": 4,
+        "root": "RUNNING",
+        "battery": 19,
+        "position": "Route A (3/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (3/4)"
+      },
+      {
+        "tick": 5,
+        "root": "RUNNING",
+        "battery": 18,
+        "position": "Route A (1/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "driving to the dock, now at Route A (1/4)"
+      },
+      {
+        "tick": 6,
+        "root": "RUNNING",
+        "battery": 17,
+        "position": "Dock",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "driving to the dock, now at Dock"
+      },
+      {
+        "tick": 7,
+        "root": "RUNNING",
+        "battery": 47,
+        "position": "Dock",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "charging 47%"
+      },
+      {
+        "tick": 8,
+        "root": "RUNNING",
+        "battery": 77,
+        "position": "Dock",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "charging 77%"
+      },
+      {
+        "tick": 9,
+        "root": "SUCCESS",
+        "battery": 100,
+        "position": "Dock",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "GoToDock",
+        "message": "battery full (100%)"
+      },
+      {
+        "tick": 10,
+        "root": "RUNNING",
+        "battery": 95,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Office"
+      },
+      {
+        "tick": 11,
+        "root": "RUNNING",
+        "battery": 90,
+        "position": "Route A (1/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (1/4)"
+      },
+      {
+        "tick": 12,
+        "root": "RUNNING",
+        "battery": 85,
+        "position": "Route A (2/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (2/4)"
+      },
+      {
+        "tick": 13,
+        "root": "RUNNING",
+        "battery": 80,
+        "position": "Route A (3/4)",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": false,
+        "doing": "MoveToDestination",
+        "message": "moving, now at Route A (3/4)"
+      },
+      {
+        "tick": 14,
+        "root": "RUNNING",
+        "battery": 75,
+        "position": "Staff room 204",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "job done at Staff room 204, turning back to the dock"
+      },
+      {
+        "tick": 15,
+        "root": "RUNNING",
+        "battery": 74,
+        "position": "Route A (2/4)",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Route A (2/4)"
+      },
+      {
+        "tick": 16,
+        "root": "RUNNING",
+        "battery": 73,
+        "position": "Office",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Office"
+      },
+      {
+        "tick": 17,
+        "root": "SUCCESS",
+        "battery": 72,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "ReturnToDock",
+        "message": "returning, now at Dock"
+      },
+      {
+        "tick": 18,
+        "root": "SUCCESS",
+        "battery": 72,
+        "position": "Dock",
+        "parcel": "delivered",
+        "route": "A",
+        "obstacle": false,
+        "doing": "Idle at dock",
+        "message": "at the dock"
+      }
+    ]
+  },
+  {
+    "scenario": "f",
+    "title": "Extra: every route blocked",
+    "expected": "tries all routes, gives up after 3 attempts, returns to the dock",
+    "start_battery": 100,
+    "finished_at_tick": 14,
+    "ticks_run": 15,
+    "final_parcel": "undeliverable",
+    "final_position": "Dock",
+    "final_battery": 98,
+    "routes_tried": [
+      "A",
+      "B",
+      "C"
+    ],
+    "recharged": false,
+    "waited_ticks": 9,
+    "blackboard_writers": {
+      "battery": [
+        "Idle at dock",
+        "PickParcel"
+      ],
+      "distance": [
+        "Idle at dock",
+        "PickParcel",
+        "TakeAnotherRoute"
+      ],
+      "obstacle": [
+        "Sensors",
+        "TakeAnotherRoute"
+      ],
+      "parcel": [
+        "PickParcel",
+        "TakeAnotherRoute"
+      ],
+      "position": [
+        "Idle at dock",
+        "PickParcel",
+        "TakeAnotherRoute"
+      ],
+      "route": [
+        "TakeAnotherRoute"
+      ],
+      "tried_routes": [
+        "TakeAnotherRoute"
+      ]
+    },
+    "ticks": [
+      {
+        "tick": 1,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "waiting",
+        "route": "A",
+        "obstacle": true,
+        "doing": "PickParcel",
+        "message": "driving to the office, now at Office"
+      },
+      {
+        "tick": 2,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route A to clear"
+      },
+      {
+        "tick": 3,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route A to clear"
+      },
+      {
+        "tick": 4,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "A",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route A to clear"
+      },
+      {
+        "tick": 5,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": true,
+        "doing": "MoveToDestination",
+        "message": "obstacle on route B, stopped at Office"
+      },
+      {
+        "tick": 6,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route B to clear"
+      },
+      {
+        "tick": 7,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route B to clear"
+      },
+      {
+        "tick": 8,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "B",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route B to clear"
+      },
+      {
+        "tick": 9,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "C",
+        "obstacle": true,
+        "doing": "MoveToDestination",
+        "message": "obstacle on route C, stopped at Office"
+      },
+      {
+        "tick": 10,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "C",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route C to clear"
+      },
+      {
+        "tick": 11,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "C",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route C to clear"
+      },
+      {
+        "tick": 12,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "carried",
+        "route": "C",
+        "obstacle": true,
+        "doing": "WaitForObstacleToClear",
+        "message": "waiting for route C to clear"
+      },
+      {
+        "tick": 13,
+        "root": "RUNNING",
+        "battery": 99,
+        "position": "Office",
+        "parcel": "undeliverable",
+        "route": "C",
+        "obstacle": true,
+        "doing": "Idle at dock",
+        "message": "job done at Office, turning back to the dock"
+      },
+      {
+        "tick": 14,
+        "root": "SUCCESS",
+        "battery": 98,
+        "position": "Dock",
+        "parcel": "undeliverable",
+        "route": "C",
+        "obstacle": true,
+        "doing": "Idle at dock",
+        "message": "returning, now at Dock"
+      },
+      {
+        "tick": 15,
+        "root": "SUCCESS",
+        "battery": 98,
+        "position": "Dock",
+        "parcel": "undeliverable",
+        "route": "C",
+        "obstacle": true,
+        "doing": "Idle at dock",
+        "message": "at the dock"
+      }
+    ]
+  }
+]
