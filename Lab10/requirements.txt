@@ -1,0 +1,6 @@
+# Lab 10 - prompt engineering with evaluation rubrics (Python 3.10+)
+openai>=1.40          # client for Gemini's OpenAI-compatible endpoint
+pandas>=2.0
+matplotlib>=3.8       # bar chart
+python-dotenv>=1.0
+pytest>=8.0

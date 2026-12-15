@@ -1,0 +1,32 @@
+{
+  "correctness": {
+    "name": "Correctness",
+    "1": "Two or more marked answers are wrong, or facts in the questions are false.",
+    "3": "One marked answer is wrong or debatable; the rest are correct.",
+    "5": "Every marked answer and every fact in the questions and explanations is correct."
+  },
+  "options_quality": {
+    "name": "Exactly one correct option and good distractors",
+    "1": "Several questions have 0 or 2+ correct options, or distractors are silly / obviously wrong.",
+    "3": "Exactly one correct option everywhere, but some distractors are weak or easy to rule out.",
+    "5": "Exactly one correct option everywhere and every distractor is a believable mistake a student could make."
+  },
+  "clarity": {
+    "name": "Clarity",
+    "1": "Questions are confusing, ambiguous or have grammar errors that change the meaning.",
+    "3": "Mostly clear; one or two questions need a second reading.",
+    "5": "Every question is short, clear and can only be read one way."
+  },
+  "difficulty_match": {
+    "name": "Difficulty matches the label",
+    "1": "Labels are missing or clearly wrong (a hard question is pure recall).",
+    "3": "Most labels fit; one or two are off by one level.",
+    "5": "Every label fits: easy = recall, medium = apply/compare, hard = reason about a new case."
+  },
+  "format": {
+    "name": "Format (valid JSON, all fields present)",
+    "1": "Not JSON, or JSON that cannot be parsed.",
+    "3": "Parses after removing extra text/fences, or one field is missing in some questions.",
+    "5": "Valid JSON as returned, 5 questions, every field present for every question."
+  }
+}

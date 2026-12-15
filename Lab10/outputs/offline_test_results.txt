@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+configfile: pytest.ini
+testpaths: tests
+plugins: langsmith-0.16.12, anyio-4.16.0
+collecting ... collected 15 items
+
+tests/test_lab10.py::test_five_prompt_versions_each_add_one_technique PASSED [  6%]
+tests/test_lab10.py::test_rubric_has_5_criteria_with_levels_1_3_5 PASSED [ 13%]
+tests/test_lab10.py::test_auto_checks[text0-True] PASSED                 [ 20%]
+tests/test_lab10.py::test_auto_checks[text1-True] PASSED                 [ 26%]
+tests/test_lab10.py::test_auto_checks[text2-False] PASSED                [ 33%]
+tests/test_lab10.py::test_auto_checks[text3-False] PASSED                [ 40%]
+tests/test_lab10.py::test_auto_checks[text4-False] PASSED                [ 46%]
+tests/test_lab10.py::test_auto_checks[not json at all-False] PASSED      [ 53%]
+tests/test_lab10.py::test_strict_json_and_letter_answers PASSED          [ 60%]
+tests/test_lab10.py::test_run_makes_75_outputs_at_temperature_07_and_resumes PASSED [ 66%]
+tests/test_lab10.py::test_checks_pass_rates_by_version PASSED            [ 73%]
+tests/test_lab10.py::test_judge_parsing PASSED                           [ 80%]
+tests/test_lab10.py::test_judge_prompt_contains_rubric_and_output PASSED [ 86%]
+tests/test_lab10.py::test_judge_compare_and_report PASSED                [ 93%]
+tests/test_lab10.py::test_no_key_in_code PASSED                          [100%]
+
+============================== 15 passed in 0.66s ==============================
