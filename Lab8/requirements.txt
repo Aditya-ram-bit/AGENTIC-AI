@@ -1,0 +1,4 @@
+# Lab 8 - CampusBot (tested with Python 3.12/3.13)
+openai>=1.40          # client for Gemini's OpenAI-compatible endpoint
+python-dotenv>=1.0    # reads GEMINI_API_KEY from .env
+pytest>=8.0           # offline tests (tests/)

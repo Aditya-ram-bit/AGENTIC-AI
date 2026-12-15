@@ -1,0 +1,37 @@
+{
+  "college": "CHRIST (Deemed to be University), Delhi NCR - School of Sciences (demo data, not real records)",
+  "rooms": {
+    "Lab 1": {"capacity": 40, "type": "computer lab"},
+    "Lab 2": {"capacity": 40, "type": "computer lab"},
+    "Lab 3": {"capacity": 30, "type": "computer lab"},
+    "Seminar Hall": {"capacity": 120, "type": "hall"},
+    "Discussion Room A": {"capacity": 8, "type": "group study room"},
+    "Discussion Room B": {"capacity": 8, "type": "group study room"}
+  },
+  "timetable_6BDA": {
+    "Monday":    ["09:00-11:30 Agentic AI (A502-B)", "12:30-15:30 Software Engineering and Testing (A502-B)"],
+    "Tuesday":   ["09:00-11:30 Agentic AI (A502-B)", "12:30-15:30 Software Engineering and Testing (A502-B)"],
+    "Wednesday": ["09:00-11:30 Agentic AI (A502-B)", "12:30-15:30 Software Engineering and Testing (A502-B)"],
+    "Thursday":  ["09:00-11:30 Software Engineering and Testing (A502-B)", "12:30-15:30 Agentic AI (A502-B)"],
+    "Friday":    ["09:00-11:30 Software Engineering and Testing (A502-B)", "12:30-15:30 Agentic AI (A502-B)"],
+    "Saturday":  ["09:00-11:00 Software Engineering and Testing (A502-B)", "11:00-13:00 Agentic AI (A502-B)"],
+    "Sunday":    []
+  },
+  "library": [
+    {"title": "Artificial Intelligence: A Modern Approach", "author": "Russell and Norvig", "copies": 4, "available": 1, "shelf": "AI-03"},
+    {"title": "Software Engineering: A Practitioner's Approach", "author": "Pressman", "copies": 6, "available": 0, "shelf": "SE-11", "next_return": "2026-12-19"},
+    {"title": "Hands-On Machine Learning", "author": "Geron", "copies": 3, "available": 2, "shelf": "ML-07"},
+    {"title": "Deep Learning", "author": "Goodfellow, Bengio and Courville", "copies": 2, "available": 1, "shelf": "DL-02"},
+    {"title": "Python Crash Course", "author": "Matthes", "copies": 5, "available": 3, "shelf": "PY-01"},
+    {"title": "Designing Machine Learning Systems", "author": "Huyen", "copies": 2, "available": 0, "shelf": "ML-12", "next_return": "2026-12-22"}
+  ],
+  "students": {
+    "24215202": {"name": "Aditya Ram", "class": "6BDA", "marks": {"Agentic AI CIA-1": 17, "Software Engineering CIA-1": 18}},
+    "24215231": {"name": "Rahul", "class": "6BDA", "marks": {"Agentic AI CIA-1": 15, "Software Engineering CIA-1": 16}},
+    "24215245": {"name": "Meera", "class": "6BDA", "marks": {"Agentic AI CIA-1": 19, "Software Engineering CIA-1": 17}}
+  },
+  "bookings": [
+    {"id": "B001", "student_id": "24215231", "room": "Lab 1", "date": "2026-12-17", "start_time": "14:00", "hours": 2},
+    {"id": "B002", "student_id": "24215245", "room": "Seminar Hall", "date": "2026-12-18", "start_time": "10:00", "hours": 1}
+  ]
+}

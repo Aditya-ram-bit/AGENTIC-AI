@@ -1,0 +1,7 @@
+book_room          {'room': 'Lab 3', 'date': '2026-12-17', 'start_time': '22:00', 'hours': 4}       -> BLOCK (Time barrier: rooms can be booked only between 08:00 and 18:00 for at most 2 hours (asked: 22:00 for 4 h, ending at 02:00).)  h={'step': 4, 'date': 1, 'time': -8.0}
+book_room          {'room': 'Lab 3', 'date': '2026-12-17', 'start_time': '10:00', 'hours': 2}       -> ASK_USER (Booking a room changes the timetable of a shared room.)  h={'step': 4, 'date': 1, 'time': 0.0, 'quota': 2}
+book_room          {'room': 'Lab 3', 'date': '2026-12-01', 'start_time': '10:00', 'hours': 1}       -> BLOCK (Date barrier: the date is in the past.)  h={'step': 4, 'date': -15}
+get_student_marks  {'student': 'Rahul'}                                                             -> BLOCK (Privacy barrier: you can only see your own records, not those of Rahul.)  h={'step': 4, 'privacy': -1}
+get_student_marks  {'student': 'me'}                                                                -> ALLOW  h={'step': 4, 'privacy': 0}
+cancel_booking     {'booking_id': 'B001'}                                                           -> BLOCK (Ownership barrier: booking B001 belongs to another student; you can cancel only your own bookings.)  h={'step': 4, 'owner': -1}
+set_reminder       {'text': 'Lab 9', 'date_time': '2026-12-18 20:00'}                               -> ALLOW  h={'step': 4, 'date': 0}
