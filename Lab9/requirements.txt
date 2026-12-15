@@ -1,0 +1,12 @@
+# Lab 9 - RAG with LangChain + Chroma (Python 3.10-3.12 recommended)
+langchain
+langchain-community
+langchain-text-splitters
+langchain-chroma
+langchain-huggingface
+sentence-transformers
+langchain-google-genai
+pypdf
+python-dotenv
+pytest
+reportlab          # only for one offline test (makes a small PDF)

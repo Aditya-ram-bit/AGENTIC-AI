@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+configfile: pytest.ini
+testpaths: tests
+plugins: langsmith-0.16.12, anyio-4.16.0
+collecting ... collected 10 items
+
+tests/test_lab9.py::test_load_and_split_with_metadata PASSED             [ 10%]
+tests/test_lab9.py::test_pdf_loader_gives_human_page_numbers PASSED      [ 20%]
+tests/test_lab9.py::test_chunk_size_changes_the_number_of_chunks PASSED  [ 30%]
+tests/test_lab9.py::test_store_persists_and_reloads_without_reembedding PASSED [ 40%]
+tests/test_lab9.py::test_chain_puts_context_with_sources_into_the_prompt PASSED [ 50%]
+tests/test_lab9.py::test_mmr_and_k_settings PASSED                       [ 60%]
+tests/test_lab9.py::test_grading PASSED                                  [ 70%]
+tests/test_lab9.py::test_question_set_is_7_plus_3_and_answers_point_to_real_files PASSED [ 80%]
+tests/test_lab9.py::test_experiments_runs_every_setting PASSED           [ 90%]
+tests/test_lab9.py::test_no_key_or_database_in_git PASSED                [100%]
+
+============================== 10 passed in 1.26s ==============================
