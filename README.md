@@ -18,6 +18,9 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 | 5 | Building an AutoGen Multi-Agent System with Group Chat Collaboration | [`LAB_5-AUTOGEN-DEEPFAKE-INVESTIGATION-SQUAD`](LAB_5-AUTOGEN-DEEPFAKE-INVESTIGATION-SQUAD/README.md) | Media Forensics & Deepfake Investigation Squad: 5 AutoGen agents in a SelectorGroupChat, real forensic tools (EXIF, ELA, perceptual hash), reviewer feedback loop, termination conditions, free Groq/Gemini/Ollama |
 | 6 | Implementing CrewAI Role-Based Agents with Task Coordination | [`Lab6`](Lab6/README.md) | Placement Preparation Crew: 3 role-based CrewAI agents + a Placement Officer manager, context chaining, sequential vs hierarchical process, step/task callbacks, log file, usage metrics, report PDF builder, free Groq API |
 | 7 | Implementing Behavior Trees with Python for Autonomous Agents | [`Lab7`](Lab7/README.md) | Campus delivery robot with py_trees: Selector root with recharge priority, delivery Sequence, Inverter/Retry/Timeout decorators, blackboard + sensor pre-tick handler, tick loop with unicode_tree, 6 scenarios, Graphviz diagrams, BT vs FSM |
+| 8 | Developing a GPT Assistant with Actions and Control Barriers | [`Lab8`](Lab8/README.md) | CampusBot: 7 tools with JSON schemas (Gemini function calling), control barrier layer with 6 barriers written as h(x) ≥ 0 (step, time, quota, privacy, date, ownership), "Confirm? (yes/no)", `actions_log.csv`, 8 test prompts with vs without barriers, 23 offline tests |
+| 9 | Building a RAG System with LangChain and Vector Databases | [`Lab9`](Lab9/README.md) | CampusBot document assistant: 3 public UGC/NEP documents (62 pages), PyPDFLoader, RecursiveCharacterTextSplitter, MiniLM embeddings, persisted Chroma with file/page metadata, grounded chain with citations, 10-question evaluation, chunk size / k / MMR experiments |
+| 10 | Systematic Prompt Engineering with Evaluation Rubrics | [`Lab10`](Lab10/README.md) | CampusBot quiz generator: 5-criterion rubric, prompt versions v1 → v5 (role, JSON format, few-shot, self-check), 75 runs, automatic JSON/answer checks, human vs LLM-as-judge scoring, results table and chart |
 
 ## Learner-centric activities (LCA)
 
@@ -25,6 +28,7 @@ objectives, implementation steps, how to run it, testing results, screenshots an
 |---|----------|--------|------------|
 | 2 | Build Your Own Intelligent AI Agent Using a Free API | [`LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING`](LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/README.md) | Groq (free), function calling with JSON schemas, native functions, Semantic Kernel, agent testing |
 | 4 | Design a Safe Robot Brain (Unit 4, no code) | [`LCA_ACTIVITY_4-SAFE-ROBOT-BRAIN`](LCA_ACTIVITY_4-SAFE-ROBOT-BRAIN/README.md) | Canteen Order Robot: back-chaining, behaviour tree (3 selectors, 3 sequences, 7 conditions, 10 actions), execution traces, guardrails, control barrier h(x), assistant tools · PDF submission |
+| 5 | Plan a Campus Assistant with Memory and RAG (Unit 5, no code) | [`LCA_ACTIVITY_5-HOSTEL-HELPDESK-RAG-PLAN`](LCA_ACTIVITY_5-HOSTEL-HELPDESK-RAG-PLAN/README.md) | HostelMate: persona card, 4 memory types + compression, fixed vs heading chunking, semantic search, conversational RAG pipeline, prompt v1 → v2 with rubric, deployment plan · PDF submission |
 
 Labs 1–2 and LCA Activity 2 share one theme, helping college students with their studies (🎓 StudyBuddy →
 Student Performance Agent). Lab 3 is a movie recommendation system, chosen from the lab's list of applications;
@@ -43,8 +47,12 @@ AGENTIC-AI/
 ├── LAB_5-AUTOGEN-DEEPFAKE-INVESTIGATION-SQUAD/  ← Lab 5 (AutoGen multi-agent group chat)
 ├── Lab6/                               ← Lab 6 (CrewAI placement preparation crew)
 ├── Lab7/                               ← Lab 7 (py_trees behavior tree: campus delivery robot)
+├── Lab8/                               ← Lab 8 (CampusBot: function calling + control barriers)
+├── Lab9/                               ← Lab 9 (RAG with LangChain + Chroma)
+├── Lab10/                              ← Lab 10 (prompt engineering with evaluation rubrics)
 ├── LCA_ACTIVITY_2-AI-AGENT-FUNCTION-CALLING/   ← LCA Activity 2
-└── LCA_ACTIVITY_4-SAFE-ROBOT-BRAIN/            ← LCA Activity 4 (behaviour tree design, PDF)
+├── LCA_ACTIVITY_4-SAFE-ROBOT-BRAIN/            ← LCA Activity 4 (behaviour tree design, PDF)
+└── LCA_ACTIVITY_5-HOSTEL-HELPDESK-RAG-PLAN/    ← LCA Activity 5 (memory + RAG plan, PDF)
 ```
 
 Labs 1 and 2 were first submitted in their own repositories, which are still available:
@@ -67,6 +75,8 @@ have a **Google Colab notebook**. API keys are read from Colab Secrets, environm
 | Lab 5 | Groq free tier (or Gemini free tier, or local Ollama) | `GROQ_API_KEY` |
 | Lab 6 | Groq free tier instead of local Ollama (Ollama and Gemini still work) | `GROQ_API_KEY` |
 | Lab 7 | none (py_trees runs locally) | – |
+| Lab 8, Lab 10 | Google Gemini free tier (OpenAI-compatible endpoint) | `GEMINI_API_KEY` |
+| Lab 9 | Gemini free tier for answers; embeddings run locally (MiniLM) | `GEMINI_API_KEY` |
 
 ## Security
 
